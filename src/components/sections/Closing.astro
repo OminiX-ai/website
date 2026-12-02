@@ -1,0 +1,35 @@
+---
+// Closing + footer night band (DESIGN.md §6 #13). The whole wordmark is the last thing on the page,
+// cropped at the edge as a faint one-color "horizon"; it assembles when it scrolls into view.
+import NightBand from 'components/ui/NightBand.astro';
+import Logo from 'components/ui/Logo.astro';
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const c = s.closing;
+---
+
+<NightBand variant="closing" class="closing" labelledby="closing-title">
+  <div class="wrap">
+    <span class="eyebrow"><Shape name="dot" color="var(--color-teal)" />{c.eyebrow}</span>
+    <h2 class="title" id="closing-title"><Phrases text={c.title} locale={locale} /></h2>
+    <div class="ctas">
+      <a class="btn btn-primary" href="#quickstart">{c.cta} <span aria-hidden="true">→</span></a>
+      <a class="btn btn-outline" href="https://github.com/OminiX-ai" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh" /></svg>{c.github}</a>
+    </div>
+    <footer class="ft">
+      <span>{c.copyright.before}<a class="org" href="https://github.com/moxin-org" rel="noopener">{c.copyright.org}</a>{c.copyright.after}</span>
+      <nav aria-label={locale === 'zh' ? '页脚' : 'Footer'}>
+        <a href="https://github.com/OminiX-ai" rel="noopener">{c.nav.github}</a>
+        <a href="https://docs.ominix.ai" rel="noopener">{c.nav.docs}</a>
+        <a href="#quickstart">{c.nav.quickstart}</a>
+        <span>{c.license}</span>
+      </nav>
+    </footer>
+  </div>
+  <div class="horizon" aria-hidden="true"><Logo animate="view" decorative /></div>
+</NightBand>

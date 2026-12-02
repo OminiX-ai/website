@@ -1,0 +1,163 @@
+---
+// Voice out card (DESIGN.md §5 "Voice player", §6 #2): real Qwen3-TTS clips made by OminiX-API.
+// Each locale plays only its own clips (voice-samples.json → locales). English: one voice, no picker.
+// No voice-cloning demo. Everything is rendered at build time; the script only drives playback.
+import voiceSamples from 'data/voice-samples.json';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+
+interface Clip {
+  id: string; label: string; tag?: string; lang: string; text: string; voice: string; speed: number;
+  speaking_rate: number; gen_s: number; audio_s: number; rtf: number; src: string; fallback: string; peaks: number[];
+}
+const doc = voiceSamples as unknown as { generated: string; locales: Record<Locale, { presets: string[] }>; clips: Clip[] };
+const byId = new Map(doc.clips.map((c) => [c.id, c]));
+const v = encodeURIComponent(doc.generated); // cache-buster: a regenerated clip set gets a new URL
+const clips = doc.locales[locale].presets.map((id) => {
+  const c = byId.get(id);
+  if (!c) throw new Error(`voice-samples.json: missing clip ${id}`);
+  const style = c.id.includes('excited') ? (c.tag ?? '').toLowerCase() : '';
+  return {
+    id: c.id, label: c.label, tag: c.tag ?? '', lang: c.lang, text: c.text, audio_s: c.audio_s, peaks: c.peaks,
+    m4a: `/audio/${c.src}?v=${v}`, wav: `/audio/${c.fallback}?v=${v}`,
+    meta: s.voiceMeta({ voice: c.voice, style, speed: c.speed, speaking_rate: c.speaking_rate, gen_s: c.gen_s }),
+    rtf: c.rtf,
+  };
+});
+const first = clips[0];
+const rtfs = clips.map((c) => c.rtf);
+const lo = Math.min(...rtfs).toFixed(1), hi = Math.max(...rtfs).toFixed(1);
+const metric = lo === hi ? `${lo}×` : `${lo}–${hi}×`;
+const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+const data = { play: s.modalities.voice.play, pause: s.modalities.voice.pause, clips };
+---
+
+<article class="card b-tts reveal" data-c="rose" id="voice">
+  <div class="vo">
+    <div>
+      <span class="chip chip-rose"><i class="d"></i>{s.modalities.chips.voice}</span>
+      <h3><Phrases text={s.modalities.voice.title} locale={locale} /></h3>
+      <p>{s.modalities.voice.body}</p>
+    </div>
+    <div class="vo-stage">
+      {clips.length > 1 && (
+        <div class="vo-pick" role="radiogroup" aria-label={s.modalities.voice.picker}>
+          {clips.map((c, i) => (
+            <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-clip={c.id}>
+              {c.label}{locale === 'en' && c.tag && <small>{c.tag}</small>}
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="vo-player">
+        <button type="button" class="vo-play" aria-label={`${s.modalities.voice.play} ${first.label}`}>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" /></svg>
+        </button>
+        <div class="vo-wave" aria-hidden="true"></div>
+        <span class="vo-time">0:00 / {fmt(first.audio_s)}</span>
+      </div>
+      <p class="vo-text" lang={first.lang}>“{first.text}”</p>
+      <div class="vo-meta">{first.meta}</div>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="metric">{metric}<small>{s.modalities.voice.metric}</small></span>
+    <span class="endpoint">POST /v1/audio/speech</span>
+  </div>
+  <audio preload="none"></audio>
+  <script type="application/json" class="vo-data" set:html={JSON.stringify(data)} />
+</article>
+
+<script>
+  interface ClipData { id: string; label: string; lang: string; text: string; audio_s: number; peaks: number[]; m4a: string; wav: string; meta: string }
+  const card = document.getElementById('voice');
+  const raw = card?.querySelector('.vo-data')?.textContent;
+  if (card && raw) {
+    const data = JSON.parse(raw) as { play: string; pause: string; clips: ClipData[] };
+    const clips = new Map(data.clips.map((c) => [c.id, c]));
+    const audio = card.querySelector('audio')!;
+    const btn = card.querySelector<HTMLButtonElement>('.vo-play')!;
+    const wave = card.querySelector<HTMLElement>('.vo-wave')!;
+    const time = card.querySelector<HTMLElement>('.vo-time')!;
+    const text = card.querySelector<HTMLElement>('.vo-text')!;
+    const meta = card.querySelector<HTMLElement>('.vo-meta')!;
+    const useM4a = audio.canPlayType('audio/mp4; codecs="mp4a.40.2"') !== '';
+    const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    let clip = data.clips[0];
+    let loaded = '';
+    let raf = 0;
+
+    const resample = (peaks: number[], n: number) =>
+      Array.from({ length: n }, (_, i) => {
+        const a = Math.floor((i * peaks.length) / n), b = Math.max(a + 1, Math.floor(((i + 1) * peaks.length) / n));
+        return Math.max(...peaks.slice(a, b));
+      });
+    const draw = () => {
+      const n = Math.max(16, Math.min(clip.peaks.length, Math.floor(wave.clientWidth / 5)));
+      wave.innerHTML = resample(clip.peaks, n).map((p) => `<i style="height:${Math.round(p * 100)}%"></i>`).join('');
+    };
+    const paint = (frac: number) => {
+      const bars = wave.querySelectorAll('i'), lit = Math.round(frac * bars.length);
+      bars.forEach((b, i) => b.classList.toggle('on', i < lit));
+    };
+    const setPlaying = (on: boolean) => {
+      btn.classList.toggle('is-playing', on);
+      btn.setAttribute('aria-label', `${on ? data.pause : data.play} ${clip.label}`);
+    };
+    const tick = () => {
+      paint(audio.currentTime / (audio.duration || clip.audio_s));
+      time.textContent = `${fmt(audio.currentTime)} / ${fmt(clip.audio_s)}`;
+      if (!audio.paused) raf = requestAnimationFrame(tick);
+    };
+    const play = (at = 0) => {
+      if (loaded !== clip.id) { audio.src = useM4a ? clip.m4a : clip.wav; loaded = clip.id; }
+      if (at) audio.currentTime = at * (audio.duration || clip.audio_s);
+      audio.play().then(() => { setPlaying(true); cancelAnimationFrame(raf); tick(); }).catch(() => {});
+    };
+    const select = (id: string) => {
+      const next = clips.get(id);
+      if (!next) return;
+      audio.pause();
+      clip = next;
+      draw(); paint(0);
+      time.textContent = `0:00 / ${fmt(clip.audio_s)}`;
+      text.textContent = `“${clip.text}”`;
+      text.lang = clip.lang;
+      meta.textContent = clip.meta;
+      setPlaying(false);
+      card.querySelectorAll<HTMLButtonElement>('.vo-pick button').forEach((b) => {
+        const on = b.dataset.clip === id;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+    };
+
+    draw();
+    btn.addEventListener('click', () => (loaded === clip.id && !audio.paused ? audio.pause() : play()));
+    wave.addEventListener('click', (e) => {
+      const r = wave.getBoundingClientRect();
+      play(Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width)));
+    });
+    audio.addEventListener('pause', () => { setPlaying(false); tick(); });
+    audio.addEventListener('ended', () => { setPlaying(false); paint(1); });
+
+    // Picker (Chinese page): a radiogroup; arrow keys move between voices.
+    const radios = [...card.querySelectorAll<HTMLButtonElement>('.vo-pick button')];
+    radios.forEach((b, i) => {
+      b.addEventListener('click', () => { select(b.dataset.clip!); play(); });
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const nb = radios[(i + d + radios.length) % radios.length];
+        nb.focus(); select(nb.dataset.clip!);
+      });
+    });
+    addEventListener('resize', () => { const f = audio.duration ? audio.currentTime / audio.duration : 0; draw(); paint(loaded === clip.id ? f : 0); });
+  }
+</script>

@@ -1,30 +1,48 @@
 ---
+// Per-locale SEO (DESIGN.md §7.4): self-canonical, hreflang alternates, localized og:*.
+import { locales, type Locale } from 'i18n/index';
+
 interface Props {
   title: string;
   description: string;
+  locale?: Locale;
   ogImage?: string;
-  canonicalUrl?: string;
+  /** Path of this page in each locale, for hreflang. Omit on pages that exist in one language only. */
+  alternates?: Record<Locale, string>;
 }
 
-const { title, description, ogImage, canonicalUrl } = Astro.props;
-const siteUrl = Astro.site?.toString() ?? 'https://www.ominix.ai';
-const canonical = canonicalUrl ?? Astro.url.href;
-const og = ogImage ?? `${siteUrl}og.png`;
+const { title, description, locale = 'en', ogImage, alternates } = Astro.props;
+const site = (Astro.site?.toString() ?? 'https://www.ominix.ai/').replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, site + '/').href;
+const og = new URL(ogImage ?? locales[locale].ogImage, site + '/').href;
+const ogLocale = locales[locale].ogLocale;
+const otherLocale = locale === 'en' ? locales.zh.ogLocale : locales.en.ogLocale;
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#041918" />
 
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+{alternates && <>
+  <link rel="alternate" hreflang="en" href={new URL(alternates.en, site + '/').href} />
+  <link rel="alternate" hreflang="zh-CN" href={new URL(alternates.zh, site + '/').href} />
+  <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, site + '/').href} />
+</>}
 
 <meta property="og:type" content="website" />
+<meta property="og:site_name" content="OminiX" />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
+<meta property="og:locale" content={ogLocale} />
+{alternates && <meta property="og:locale:alternate" content={otherLocale} />}
 <meta property="og:image" content={og} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
@@ -32,5 +50,4 @@ const og = ogImage ?? `${siteUrl}og.png`;
 <meta name="twitter:image" content={og} />
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="preload" href="/fonts/GeistVF.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/GeistMonoVF.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />

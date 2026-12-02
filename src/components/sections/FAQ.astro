@@ -1,23 +1,28 @@
 ---
-import Section from 'components/layout/Section.astro';
-import Container from 'components/layout/Container.astro';
-import FAQItem from './FAQItem.astro';
-import faq from 'data/faq.json';
+// FAQ (DESIGN.md §5 "FAQ item", §6 #12): native <details>, "+" rotates into "×".
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const f = s.faq;
 ---
 
-<Section id="faq" padY="lg">
-  <Container narrow>
-    <div class="mb-12 lg:mb-16" data-animate>
-      <p class="font-mono text-[16px] uppercase tracking-[0.08em] text-neutral-2">Questions</p>
-      <h2 class="mt-3 text-[28px] tracking-[-0.03em] text-text-bright md:text-[36px] lg:text-[48px]">
-        FAQ
-      </h2>
+<section class="sec" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><Shape name="quad" color="var(--color-rose)" />{f.eyebrow}</span>
+      <h2 class="title" id="faq-title"><Phrases text={f.title} locale={locale} /></h2>
     </div>
-
-    <div data-animate>
-      {faq.map((item) => (
-        <FAQItem question={item.question} answer={item.answer} />
+    <div class="faq reveal">
+      {f.items.map((it) => (
+        <details>
+          <summary>{it.q}<span class="pm" aria-hidden="true"></span></summary>
+          <p>{it.a}</p>
+        </details>
       ))}
     </div>
-  </Container>
-</Section>
+  </div>
+</section>

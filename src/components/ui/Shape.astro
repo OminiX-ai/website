@@ -1,0 +1,12 @@
+---
+// One of the logo's primitives from /shapes.svg (DESIGN.md §4.4). Decorative: always aria-hidden.
+export type ShapeName = 'dot' | 'arch' | 'cup' | 'block' | 'pip' | 'double-arch' | 'wave' | 'quad' | 'ring';
+const VIEWBOX: Record<ShapeName, string> = {
+  dot: '0 0 200 200', arch: '0 0 200 400', cup: '0 0 200 400', block: '0 0 200 200', pip: '0 0 200 400',
+  'double-arch': '0 0 400 400', wave: '0 0 400 400', quad: '0 0 400 400', ring: '0 0 200 200',
+};
+interface Props { name: ShapeName; class?: string; color?: string }
+const { name, class: className, color } = Astro.props;
+---
+<svg class:list={['shape', className]} viewBox={VIEWBOX[name]} aria-hidden="true" focusable="false"
+     style={color ? `color:${color}` : undefined}><use href={`/shapes.svg#${name}`} /></svg>

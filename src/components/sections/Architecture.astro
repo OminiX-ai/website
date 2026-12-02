@@ -1,42 +1,58 @@
 ---
-import SvgSection from 'components/ui/SvgSection.astro';
-import ArchitectureFlow from 'components/ArchitectureFlow.jsx';
+// Architecture (DESIGN.md §6 #4): an HTML layer stack instead of React Flow.
+// Studio → API → backends [MLX · Ascend · CUDA (roadmap)] → model crates colored by modality.
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const a = s.architecture;
+const chips = s.modalities.chips;
+const link = (c1: string, c2: string) => [c1, c2];
 ---
 
-<SvgSection id="architecture">
-  <!-- Text panel -->
-  <div class="glass-panel mb-8 reveal">
-    <p class="font-mono text-[16px] uppercase tracking-[0.08em] text-neutral-2">Architecture</p>
-    <h2 class="mt-3 text-[28px] tracking-[-0.03em] md:text-[36px] lg:text-[48px]">
-      Full-stack on-device AI
-    </h2>
-    <p class="mt-4 max-w-2xl text-[16px] leading-relaxed text-neutral-2">
-      Four-layer architecture: OminiX Studio desktop app connects to the API Server,
-      which dispatches inference to MLX (Apple Silicon), Ascend (Huawei NPU), or CUDA backends.
-      Each backend runs specialized model crates for LLM, TTS, ASR, and image generation.
-    </p>
-    <div class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-      <div class="flex items-start gap-3">
-        <span class="mt-1 block size-1.5 shrink-0 rounded-full bg-title" />
-        <p class="text-[16px] text-text"><strong class="font-normal text-text-bright">OminiX Studio</strong> — desktop app</p>
-      </div>
-      <div class="flex items-start gap-3">
-        <span class="mt-1 block size-1.5 shrink-0 rounded-full bg-heading" />
-        <p class="text-[16px] text-text"><strong class="font-normal text-text-bright">OminiX API</strong> — OpenAI-compatible server</p>
-      </div>
-      <div class="flex items-start gap-3">
-        <span class="mt-1 block size-1.5 shrink-0 rounded-full bg-heading" />
-        <p class="text-[16px] text-text"><strong class="font-normal text-text-bright">MLX / Ascend / CUDA</strong> — inference backends</p>
-      </div>
-      <div class="flex items-start gap-3">
-        <span class="mt-1 block size-1.5 shrink-0 rounded-full bg-accent" />
-        <p class="text-[16px] text-text"><strong class="font-normal text-text-bright">Model Crates</strong> — LLM, TTS, ASR, Image Gen</p>
-      </div>
+<section class="sec" id="architecture" aria-labelledby="architecture-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><Shape name="pip" color="var(--color-ink)" />{a.eyebrow}</span>
+      <h2 class="title" id="architecture-title"><Phrases text={a.title} locale={locale} /></h2>
+      <p class="lede">{a.lede}</p>
     </div>
-  </div>
 
-  <!-- Full-width React Flow diagram -->
-  <div class="glass-panel reveal">
-    <ArchitectureFlow client:only="react" />
+    <ol class="stack reveal" style="list-style:none;padding:0;margin:0">
+      <li class="layer">
+        <span class="tag">{a.tags.app}</span>
+        <div class="node app"><img src="/brand/studio-app-icon.png" alt="" width="36" height="36" /><div><b>{a.studio.name}</b><span>{a.studio.desc}</span></div></div>
+      </li>
+      <li class="link" aria-hidden="true">{link('#16A39C', '#CA5879').map((c) => <i style={`background:${c}`}></i>)}</li>
+      <li class="layer">
+        <span class="tag">{a.tags.server}</span>
+        <div class="node"><b>{a.api.name}</b><span>{a.api.desc}</span></div>
+      </li>
+      <li class="link" aria-hidden="true">{link('#FBD220', '#CE412B').map((c) => <i style={`background:${c}`}></i>)}</li>
+      <li class="layer">
+        <span class="tag">{a.tags.backends}</span>
+        <div class="node-row">
+          {a.backends.map((b) => (
+            <div class:list={['node', { future: b.roadmap }]}>
+              <b>{b.name}</b><span>{b.desc}</span>
+              {b.roadmap && <span class="chip chip-sun"><i class="d"></i>{a.roadmap}</span>}
+            </div>
+          ))}
+        </div>
+      </li>
+      <li class="link" aria-hidden="true">{link('#16A39C', '#FBD220').map((c) => <i style={`background:${c}`}></i>)}</li>
+      <li class="layer">
+        <span class="tag">{a.tags.crates}</span>
+        <div class="crate-row">
+          <span class="chip chip-teal"><i class="d"></i>{chips.language}</span>
+          <span class="chip chip-verm"><i class="d"></i>{chips.speech}</span>
+          <span class="chip chip-sun"><i class="d"></i>{chips.vision}</span>
+          <span class="chip chip-rose"><i class="d"></i>{chips.voice}</span>
+        </div>
+      </li>
+    </ol>
   </div>
-</SvgSection>
+</section>

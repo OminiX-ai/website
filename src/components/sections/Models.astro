@@ -1,0 +1,35 @@
+---
+// Models night band (DESIGN.md §6 #5): the real crate list from OminiX-MLX (§10.1), grouped by modality.
+import NightBand from 'components/ui/NightBand.astro';
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const chips = s.modalities.chips;
+// Model names are never translated (DESIGN.md §7.2).
+const groups = [
+  { name: chips.language, color: '#16A39C', models: ['Qwen3', 'Qwen3.5', 'GLM-4', 'GLM-4-MoE', 'GLM-4.7-Flash', 'Mixtral', 'Mistral', 'Gemma 4', 'MiniCPM-SALA'] },
+  { name: chips.speech, color: '#CE412B', models: ['Qwen3-ASR', 'Paraformer', 'FunASR-Nano', 'FunASR-Qwen4B'] },
+  { name: chips.vision, color: '#FBD220', models: ['FLUX.2-klein', 'Z-Image', 'Qwen-Image', 'Qwen3-VL', 'Moxin-7B VLM', 'DeepSeek-OCR-2'] },
+  { name: chips.voice, color: '#CA5879', models: ['Qwen3-TTS', 'GPT-SoVITS', 'Step-Audio-2'] },
+];
+---
+
+<NightBand variant="models" id="models" class="models" labelledby="models-title">
+  <div class="wrap">
+    <span class="eyebrow"><Shape name="quad" color="var(--color-rose)" />{s.models.eyebrow}</span>
+    <h2 class="title" id="models-title"><Phrases text={s.models.title} locale={locale} /></h2>
+    <p class="lede" style="margin-inline:auto">{s.models.lede}</p>
+    <div class="model-groups reveal">
+      {groups.map((g) => (
+        <div class="grp">
+          <h3><i style={`background:${g.color}`}></i>{g.name}<b>{g.models.length}</b></h3>
+          <ul>{g.models.map((name) => <li>{name}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</NightBand>

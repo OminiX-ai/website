@@ -1,0 +1,35 @@
+---
+// Hardware (DESIGN.md §6 #8): chip tiles with a block glyph; teal "Supported", sunflower-soft "Roadmap".
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const h = s.hardware;
+---
+
+<section class="sec" id="hardware" aria-labelledby="hardware-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><Shape name="block" color="var(--color-ink)" />{h.eyebrow}</span>
+      <h2 class="title" id="hardware-title"><Phrases text={h.title} locale={locale} /></h2>
+      <p class="lede">{h.lede}</p>
+    </div>
+    <ul class="tiles reveal" style="list-style:none;padding:0;margin:0">
+      {h.tiles.map((tile) => (
+        <li class="card tile" data-c={tile.roadmap ? 'sun' : 'teal'}>
+          <div class="top">
+            <Shape name="block" />
+            {tile.roadmap
+              ? <span class="chip chip-sun"><i class="d"></i>{h.roadmap}</span>
+              : <span class="chip chip-teal"><i class="d"></i>{h.supported}</span>}
+          </div>
+          <h3>{tile.name}</h3>
+          <p>{tile.desc}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
