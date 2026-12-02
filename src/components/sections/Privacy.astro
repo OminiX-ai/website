@@ -1,0 +1,40 @@
+---
+// Privacy (DESIGN.md §6 #7): three dot bullets + a teal ring ("your device") with the four
+// modality dots orbiting inside; outside, a dashed cloud with a crossed-out arrow.
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const pv = s.privacy;
+const dots = [['#16A39C', 0], ['#CE412B', 90], ['#FBD220', 180], ['#CA5879', 270]] as const;
+---
+
+<section class="sec alt" id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap privacy">
+    <div class="reveal">
+      <span class="eyebrow"><Shape name="dot" color="var(--color-teal)" />{pv.eyebrow}</span>
+      <h2 class="title" id="privacy-title"><Phrases text={pv.title} locale={locale} /></h2>
+      <p class="lede">{pv.lede}</p>
+      <ul class="points">
+        {pv.points.map((pt) => <li><Shape name="dot" /><div><h3>{pt.title}</h3><p>{pt.body}</p></div></li>)}
+      </ul>
+    </div>
+    <svg class="circle-diagram reveal" viewBox="0 0 400 400" role="img" aria-label={pv.diagram.alt}>
+      <path class="cloud" d="M290 84H362A22 22 0 0 0 366 41A32 32 0 0 0 306 30A28 28 0 0 0 290 84Z" />
+      <text x="330" y="70" text-anchor="middle">{pv.diagram.cloud}</text>
+      <path class="arrow" d="M288 126L314 98M314 98l-11 1M314 98l-1 11" />
+      <path class="strike" d="M292 102l20 18" />
+      <circle class="ring" cx="200" cy="236" r="140" />
+      <g class="orbit">
+        {dots.map(([c, deg]) => {
+          const r = 92, a = (deg * Math.PI) / 180;
+          return <circle cx={200 + r * Math.cos(a)} cy={236 + r * Math.sin(a)} r="15" fill={c} />;
+        })}
+      </g>
+      <text class="label" x="200" y="241" text-anchor="middle">{pv.diagram.device}</text>
+    </svg>
+  </div>
+</section>

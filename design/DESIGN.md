@@ -575,3 +575,18 @@ const { variant, id, class: className } = Astro.props;
 | Native-speaker review of the Chinese copy (`preview-zh.html`) | Machine-quality Chinese must not ship | Edits go into `src/i18n/zh.ts` |
 | Name or license of the display typeface in the Studio / MLX / API lockups | Only needed if new product names must be typeset | — |
 | Ascend lockup (optional) | Only if Ascend becomes a product card again | Same construction as the other lockups |
+
+## 12. Implementation notes: where the build deviates from this spec
+
+The redesign is implemented on the `redesign` branch. These are the places where it differs from the text above, and why.
+
+| Where | Spec says | Implemented | Why |
+|---|---|---|---|
+| `voice-samples.json` | Copy it to `public/audio/` | Lives in `src/data/` and is imported at build time; only the `.m4a` / `.wav` files are in `public/audio/` | The player's data (clips, peaks, meta line) is rendered into the page, so the browser never fetches the JSON. Reading it from `public/` with `fs` broke whenever the dev server was started from another folder. |
+| Header on phones (≤480 px) | GitHub button icon-only | GitHub button moves into the menu sheet | With the quad menu button (§5), logo + language switch + theme + GitHub + menu didn't fit at 375 px; the menu button was pushed off-screen. Between 481 and 640 px the GitHub button is icon-only. |
+| Products, Studio card | Also show `studio-app-icon.png` | The app icon sits at the bottom right, next to "View repository" | The Studio lockup is about 340 px wide at 40 px tall, so an icon beside it overflowed the card. |
+| Comparison | Preview shows 4 rows | All 8 rows from the previous site (modalities, voice cloning, image generation, OpenAI API, Apple silicon, Ascend NPU, Python dependencies, runtime) | Keeps the existing content; the preview only showed a sample. |
+| Performance | Preview shows Z-Image only for vision, no Ascend group | Adds FLUX.2-klein (~5 s, 13 GB) and an Ascend 910B group (Qwen3-8B 42 tok/s, Llama2-7B 50 tok/s) | §6 #6 asks for the Ascend group; FLUX is the old site's number, now labelled by model (§10.3). |
+| Dependencies | Optional: drop `@google/genai`, `@xyflow/react`; move `playwright` to dev | Done, and also dropped `@astrojs/react`, `react`, `react-dom` | Nothing uses React once the architecture diagram is HTML. |
+| Chinese copy outside the preview | `preview-zh.html` is the source | Architecture, privacy, hardware, use cases, FAQ and the three feature bullets were translated for the build (`src/i18n/zh.ts`) | They are not in the preview. They need the same native-speaker review as the rest (§11). |
+| Content changed per §10 | Confirm with the team | Hardware adds an Apple M5 tile; the FAQ hardware answer says M1–M5; the FAQ model answer uses the real crate list; the translation use case credits Qwen3-ASR (30 languages) instead of Paraformer | Applied the §10 facts so the page doesn't contradict itself; each still needs the team's confirmation. |

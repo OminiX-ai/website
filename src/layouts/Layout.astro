@@ -1,63 +1,83 @@
 ---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import 'styles/global.css';
 import Seo from 'components/Seo.astro';
 import Header from 'components/layout/Header.astro';
-import Footer from 'components/layout/Footer.astro';
-import 'styles/global.css';
+import { locales, type Locale } from 'i18n/index';
 
 interface Props {
   title: string;
   description: string;
+  locale?: Locale;
   ogImage?: string;
+  alternates?: Record<Locale, string>;
+  /** Pages without a night-band hero start with the solid (scrolled) header. */
+  solidHeader?: boolean;
 }
 
-const { title, description, ogImage } = Astro.props;
+const { title, description, locale = 'en', ogImage, alternates, solidHeader = false } = Astro.props;
+const s = locales[locale];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={s.htmlLang} class="no-js">
   <head>
-    <!-- Prevent flash of wrong theme -->
     <script is:inline>
-      (function() {
-        var theme = localStorage.getItem('theme');
-        if (theme === 'dark' || theme === 'light') {
-          document.documentElement.setAttribute('data-theme', theme);
-        }
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        try {
+          var theme = localStorage.getItem('theme');
+          if (theme === 'dark' || theme === 'light') d.setAttribute('data-theme', theme);
+        } catch (e) {}
       })();
     </script>
-    <Seo title={title} description={description} ogImage={ogImage} />
+    <Seo title={title} description={description} locale={locale} ogImage={ogImage} alternates={alternates} />
   </head>
-  <body class="flex min-h-screen flex-col">
-    <Header />
-    <main class="flex-1">
+  <body>
+    <a class="skip" href="#main">{s.ui.skip}</a>
+    <Header locale={locale} solid={solidHeader} />
+    <main id="main">
       <slot />
     </main>
-    <Footer />
 
-    <!-- Scroll-reveal animations (factory.ai style) -->
-    <script is:inline>
-      (function() {
-        var observer = new IntersectionObserver(function(entries) {
-          entries.forEach(function(entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('revealed');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    <script>
+      // Header: transparent over the hero, frosted after 24 px of scroll (DESIGN.md §5).
+      const header = document.querySelector<HTMLElement>('.site-header');
+      if (header && !header.hasAttribute('data-solid')) {
+        const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
+        addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
 
-        document.querySelectorAll('.reveal').forEach(function(el) {
-          observer.observe(el);
+      // Scroll reveal + footer wordmark assembly on scroll-in (DESIGN.md §4.7).
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add(e.target.hasAttribute('data-play-on-view') ? 'play-in' : 'in');
+            io.unobserve(e.target);
+          }),
+        { threshold: 0.12 },
+      );
+      document.querySelectorAll('.reveal, [data-play-on-view]').forEach((el) => io.observe(el));
+
+      // Copy buttons (install line, terminal).
+      document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+        const label = btn.textContent ?? '';
+        btn.addEventListener('click', async () => {
+          const target = document.getElementById(btn.dataset.copy ?? '');
+          const text = (target?.innerText ?? '').replace(/^\$\s*/, '').trim();
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = btn.dataset.copied ?? label;
+          } catch {
+            btn.textContent = btn.dataset.copyFail ?? label;
+          }
+          setTimeout(() => (btn.textContent = label), 1600);
         });
-
-        // Re-observe on navigation
-        var mo = new MutationObserver(function() {
-          document.querySelectorAll('.reveal:not(.revealed)').forEach(function(el) {
-            observer.observe(el);
-          });
-        });
-        mo.observe(document.body, { childList: true, subtree: true });
-      })();
+      });
     </script>
   </body>
 </html>

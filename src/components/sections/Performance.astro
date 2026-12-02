@@ -1,52 +1,65 @@
 ---
-import Section from 'components/layout/Section.astro';
-import Container from 'components/layout/Container.astro';
+// Performance (DESIGN.md §5 "Benchmark bars", §6 #6): grouped by modality, each group with its own scale.
+// A visually hidden table carries the same numbers for screen readers.
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
 
-const benchmarks = [
-  { model: 'Qwen3-4B', hardware: 'M3 Max', throughput: '45 tok/s', memory: '8 GB' },
-  { model: 'GLM4-9B-4bit', hardware: 'M3 Max', throughput: '35 tok/s', memory: '6 GB' },
-  { model: 'Paraformer', hardware: 'M3 Max', throughput: '18x real-time', memory: '500 MB' },
-  { model: 'Qwen3-TTS', hardware: 'M3 Max', throughput: '2.3x real-time', memory: '1.8 GB' },
-  { model: 'Qwen3-8B', hardware: 'Ascend 910B', throughput: '42 tok/s', memory: '\u2014' },
-  { model: 'Llama2-7B', hardware: 'Ascend 910B', throughput: '50 tok/s', memory: '\u2014' },
-  { model: 'FLUX.2-klein', hardware: 'M3 Max', throughput: '~5s/image', memory: '13 GB' },
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const p = s.performance;
+type Bar = { model: string; mem: string; label: string; pct: number; hw: string };
+const groups: { title: string; color?: string; fill: string; ink?: boolean; bars: Bar[] }[] = [
+  { title: p.groups.language, color: 'var(--color-teal)', fill: 'f-teal', bars: [
+    { model: 'Qwen3-4B', mem: '8 GB', label: '45 tok/s', pct: 90, hw: 'M3 Max' },
+    { model: 'GLM4-9B 4-bit', mem: '6 GB', label: '35 tok/s', pct: 70, hw: 'M3 Max' },
+  ] },
+  { title: p.groups.speech, color: 'var(--color-vermilion)', fill: 'f-verm', bars: [
+    { model: 'Paraformer', mem: '500 MB', label: p.values.paraformer, pct: 100, hw: 'M3 Max' },
+  ] },
+  { title: p.groups.voice, color: 'var(--color-rose)', fill: 'f-rose', bars: [
+    { model: 'Qwen3-TTS', mem: '1.8 GB', label: p.values.tts, pct: 58, hw: 'M3 Max' },
+  ] },
+  { title: p.groups.vision, color: 'var(--color-sunflower)', fill: 'f-sun', bars: [
+    { model: 'Z-Image-Turbo', mem: '3 GB · 4-bit', label: p.values.zimage, pct: 36, hw: 'M3 Max' },
+    { model: 'FLUX.2-klein', mem: '13 GB', label: p.values.flux, pct: 60, hw: 'M3 Max' },
+  ] },
+  { title: p.groups.ascend, ink: true, fill: 'f-ink', bars: [
+    { model: 'Qwen3-8B', mem: '—', label: '42 tok/s', pct: 84, hw: 'Ascend 910B' },
+    { model: 'Llama2-7B', mem: '—', label: '50 tok/s', pct: 100, hw: 'Ascend 910B' },
+  ] },
 ];
 ---
 
-<Section id="performance" padY="lg">
-  <Container>
-    <div class="mb-12 lg:mb-16" data-animate>
-      <p class="font-mono text-[16px] uppercase tracking-[0.08em] text-neutral-2">Performance</p>
-      <h2 class="mt-3 text-[28px] tracking-[-0.03em] md:text-[36px] lg:text-[48px]">
-        Benchmarks
-      </h2>
-      <p class="mt-4 max-w-xl text-[16px] leading-relaxed text-neutral-2">
-        Real-world throughput on Apple Silicon and Ascend NPU hardware.
-        Pure Rust inference with zero overhead from Python or garbage collection.
-      </p>
+<section class="sec" id="performance" aria-labelledby="performance-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><Shape name="wave" color="var(--color-sunflower)" />{p.eyebrow}</span>
+      <h2 class="title" id="performance-title"><Phrases text={p.title} locale={locale} /></h2>
     </div>
-
-    <div class="overflow-x-auto" data-animate>
-      <table class="w-full border-collapse">
-        <thead>
-          <tr class="border-b border-surface-3">
-            <th class="px-4 py-3 text-left font-mono text-[15px] uppercase tracking-[0.08em] text-neutral-2">Model</th>
-            <th class="px-4 py-3 text-left font-mono text-[15px] uppercase tracking-[0.08em] text-neutral-2">Hardware</th>
-            <th class="px-4 py-3 text-left font-mono text-[15px] uppercase tracking-[0.08em] text-accent">Throughput</th>
-            <th class="px-4 py-3 text-left font-mono text-[15px] uppercase tracking-[0.08em] text-neutral-2">Memory</th>
-          </tr>
-        </thead>
-        <tbody>
-          {benchmarks.map((row) => (
-            <tr class="border-b border-surface-3 transition-colors duration-200 hover:bg-surface-1">
-              <td class="px-4 py-3 font-mono text-[16px] text-text-bright">{row.model}</td>
-              <td class="px-4 py-3 font-mono text-[16px] text-neutral-2">{row.hardware}</td>
-              <td class="px-4 py-3 font-mono text-[16px] text-accent">{row.throughput}</td>
-              <td class="px-4 py-3 font-mono text-[16px] text-neutral-2">{row.memory}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div class="reveal" aria-hidden="true">
+      {groups.map((g) => (
+        <div class="bargrp">
+          <p>{g.ink ? <Shape name="block" /> : <i style={`background:${g.color}`}></i>}{g.title}</p>
+          <div class="bars">
+            {g.bars.map((b) => (
+              <div class="bar">
+                <span class="n">{b.model}{b.mem !== '—' && <small>{b.mem}</small>}</span>
+                <div class="track"><div class:list={['fill', g.fill]} style={`width:${b.pct}%`}>{b.label}</div></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p class="footnote">{p.footnote}</p>
     </div>
-  </Container>
-</Section>
+    <div class="sr-only"><table>
+      <caption>{p.table.caption}. {p.footnote}</caption>
+      <thead><tr><th scope="col">{p.table.model}</th><th scope="col">{p.table.hardware}</th><th scope="col">{p.table.result}</th><th scope="col">{p.table.memory}</th></tr></thead>
+      <tbody>
+        {groups.flatMap((g) => g.bars).map((b) => <tr><th scope="row">{b.model}</th><td>{b.hw}</td><td>{b.label}</td><td>{b.mem}</td></tr>)}
+      </tbody>
+    </table></div>
+  </div>
+</section>

@@ -1,0 +1,9 @@
+---
+// Renders a headline so Chinese only breaks between phrases (DESIGN.md §7.5).
+// English renders as plain text ("|" markers are dropped).
+import { phrases, type Locale } from 'i18n/index';
+interface Props { text: string; locale: Locale }
+const { text, locale } = Astro.props;
+const parts = phrases(text);
+---
+{locale === 'zh' ? parts.map((p) => <span class="nw">{p}</span>) : parts.join('')}

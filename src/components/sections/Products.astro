@@ -1,0 +1,37 @@
+---
+// Products (DESIGN.md §6 #3): Studio, API, MLX, each led by its lockup (light/dark swap).
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const p = s.products;
+---
+
+<section class="sec alt" id="products" aria-labelledby="products-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><Shape name="arch" color="var(--color-vermilion)" />{p.eyebrow}</span>
+      <h2 class="title" id="products-title"><Phrases text={p.title} locale={locale} /></h2>
+    </div>
+    <div class="products">
+      {p.items.map((it) => (
+        <article class="card product reveal">
+          <div class="head">
+            <h3 class="sr-only">{it.name}</h3>
+            <img class="wm only-dark" src={`/brand/ominix-${it.key}-dark.png`} alt="" height="40" />
+            <img class="wm only-light" src={`/brand/ominix-${it.key}.png`} alt="" height="40" />
+          </div>
+          <p>{it.body}</p>
+          <ul>{it.bullets.map((b) => <li>{b}</li>)}</ul>
+          <div class="row">
+            <a class="link-arrow" href={it.href} rel="noopener">{p.repo} <span aria-hidden="true">→</span><span class="sr-only">: {it.name}</span></a>
+            {it.key === 'studio' && <img class="app-icon" src="/brand/studio-app-icon.png" alt="" width="40" height="40" />}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

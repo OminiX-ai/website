@@ -1,40 +1,104 @@
 ---
-import Section from 'components/layout/Section.astro';
-import Container from 'components/layout/Container.astro';
-import CodeBlock from 'components/ui/CodeBlock.astro';
+// Quick start (DESIGN.md §5 "Stepper" + "Terminal", §6 #11): curl / python / node tabs.
+// The python snippet is the openai-client example from the org README.
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import { locales, type Locale } from 'i18n/index';
 
-const code = `<span class="text-neutral-2"># Install OminiX API</span>
-curl -fsSL https://raw.githubusercontent.com/OminiX-ai/OminiX-API/main/install.sh | sh
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const q = s.quickstart;
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const hello = esc(q.hello);
+const tabs = [
+  {
+    id: 'curl',
+    html: `<span class="c">${esc(q.comments.install)}</span>
+<span class="k">curl</span> <span class="f">-fsSL</span> https://raw.githubusercontent.com/OminiX-ai/OminiX-API/main/install.sh | sh
 
-<span class="text-neutral-2"># Start the server</span>
-ominix-api
+<span class="c">${esc(q.comments.start)}</span>
+<span class="k">ominix-api</span>
 
-<span class="text-neutral-2"># Chat with LLM</span>
-curl http://localhost:8080/v1/chat/completions \\
-  -d '{"model":"qwen3","messages":[{"role":"user","content":"Hello!"}]}'
+<span class="c">${esc(q.comments.chat)}</span>
+<span class="k">curl</span> localhost:8080/v1/chat/completions \\
+  <span class="f">-d</span> <span class="s">'{"model":"qwen3","messages":[{"role":"user","content":"${hello}"}]}'</span>`,
+  },
+  {
+    id: 'python',
+    html: `<span class="k">import</span> openai
 
-<span class="text-neutral-2"># Transcribe audio</span>
-curl http://localhost:8080/v1/audio/transcriptions -F file=@audio.wav
+client = openai.OpenAI(base_url=<span class="s">"http://localhost:8080/v1"</span>, api_key=<span class="s">"not-needed"</span>)
+response = client.chat.completions.create(
+    model=<span class="s">"qwen3"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"${hello}"</span>}]
+)
+<span class="k">print</span>(response.choices[0].message.content)`,
+  },
+  {
+    id: 'node',
+    html: `<span class="k">import</span> OpenAI <span class="k">from</span> <span class="s">'openai'</span>;
 
-<span class="text-neutral-2"># Generate speech</span>
-curl http://localhost:8080/v1/audio/speech \\
-  -d '{"input":"Hello world","voice":"vivian"}' -o speech.wav`;
+<span class="k">const</span> client = <span class="k">new</span> OpenAI({ baseURL: <span class="s">'http://localhost:8080/v1'</span>, apiKey: <span class="s">'not-needed'</span> });
+<span class="k">const</span> response = <span class="k">await</span> client.chat.completions.create({
+  model: <span class="s">'qwen3'</span>,
+  messages: [{ role: <span class="s">'user'</span>, content: <span class="s">'${hello}'</span> }],
+});
+console.log(response.choices[0].message.content);`,
+  },
+];
+const stepColors = ['var(--color-teal)', 'var(--color-sunflower)', 'var(--color-rose)'];
 ---
 
-<Section id="quickstart" background="secondary" padY="lg">
-  <Container narrow>
-    <div class="mb-12 lg:mb-16" data-animate>
-      <p class="font-mono text-[16px] uppercase tracking-[0.08em] text-neutral-2">Get Started</p>
-      <h2 class="mt-3 text-[28px] tracking-[-0.03em] text-text-bright md:text-[36px] lg:text-[48px]">
-        Run AI on your device in 60 seconds
-      </h2>
-      <p class="mt-4 max-w-xl text-[16px] leading-relaxed text-neutral-2">
-        One command to install, one command to start. No Docker, no Python, no complex setup.
-      </p>
+<section class="sec alt" id="quickstart" aria-labelledby="quickstart-title">
+  <div class="wrap wrap-narrow">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><Shape name="cup" color="var(--color-teal)" />{q.eyebrow}</span>
+      <h2 class="title" id="quickstart-title"><Phrases text={q.title} locale={locale} /></h2>
     </div>
+    <ol class="steps reveal">
+      {q.steps.map((step, i) => <li><b style={`background:${stepColors[i]}`}>{i + 1}</b>{step}</li>)}
+    </ol>
+    <div class="term reveal">
+      <div class="bar-top">
+        <i style="background:#CE412B"></i><i style="background:#FBD220"></i><i style="background:#16A39C"></i><span>~/ominix</span>
+        <div class="tabs" role="tablist" aria-label={q.tabsLabel}>
+          {tabs.map((tb, i) => (
+            <button type="button" role="tab" id={`qs-tab-${tb.id}`} aria-controls={`qs-${tb.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{tb.id}</button>
+          ))}
+        </div>
+        <button type="button" class="copy-btn" data-copy="qs-curl" data-copied={s.ui.copied} data-copy-fail={s.ui.copyFail}>{s.ui.copy}</button>
+      </div>
+      {tabs.map((tb, i) => (
+        <pre id={`qs-${tb.id}`} role="tabpanel" aria-labelledby={`qs-tab-${tb.id}`} tabindex="0" hidden={i !== 0}><code set:html={tb.html} /></pre>
+      ))}
+    </div>
+  </div>
+</section>
 
-    <div data-animate>
-      <CodeBlock code={code} />
-    </div>
-  </Container>
-</Section>
+<script>
+  // Tabs: click or arrow keys; the copy button copies the visible panel.
+  const tablist = document.querySelector<HTMLElement>('#quickstart [role="tablist"]');
+  const tabs = [...(tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+  const copy = document.querySelector<HTMLButtonElement>('#quickstart .copy-btn');
+  const activate = (tab: HTMLButtonElement, focus = false) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !on;
+    });
+    if (copy) copy.dataset.copy = tab.getAttribute('aria-controls')!;
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); activate(tabs[(i + d + tabs.length) % tabs.length], true); }
+      if (e.key === 'Home') { e.preventDefault(); activate(tabs[0], true); }
+      if (e.key === 'End') { e.preventDefault(); activate(tabs[tabs.length - 1], true); }
+    });
+  });
+</script>

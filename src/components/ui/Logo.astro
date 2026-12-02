@@ -1,13 +1,17 @@
 ---
-interface Props {
-  class?: string;
-}
-
-const { class: className } = Astro.props;
+// The OminiX wordmark, rebuilt as exact SVG geometry (DESIGN.md §3.1, §8.3).
+// "i" glyphs use currentColor (ink); every glyph has a class for the assembly animation.
+// Styles live in global.css (.ominix-logo, .play-in, [data-play-on-view]).
+interface Props { class?: string; animate?: 'load' | 'view'; label?: string; decorative?: boolean }
+const { class: className, animate, label = 'OminiX', decorative = false } = Astro.props;
 ---
-
-<div class:list={['flex items-center gap-1', className]}>
-  <span class="font-mono text-[16px] uppercase tracking-[0.08em] text-text-bright">
-    OMINIX<span class="text-blue-500">.</span>
-  </span>
-</div>
+<svg viewBox="0 0 2000 400" class:list={['ominix-logo', { 'play-in': animate === 'load' }, className]}
+     data-play-on-view={animate === 'view' ? '' : undefined}
+     {...(decorative ? { 'aria-hidden': 'true', focusable: 'false' } : { role: 'img', 'aria-label': label })}>
+  <circle class="g g-o" cx="200" cy="200" r="200" fill="#16A39C"/>
+  <path class="g g-m" d="M400 400V100a100 100 0 0 1 200 0a100 100 0 0 1 200 0v300z" fill="#CE412B"/>
+  <g class="g g-i1" fill="currentColor"><circle cx="900" cy="100" r="100"/><rect x="800" y="200" width="200" height="200"/></g>
+  <path class="g g-n" d="M1000 400V100a100 100 0 0 1 200 0v300zM1200 0h200v300a100 100 0 0 1-200 0z" fill="#FBD220"/>
+  <g class="g g-i2" fill="currentColor"><circle cx="1500" cy="100" r="100"/><rect x="1400" y="200" width="200" height="200"/></g>
+  <g class="g-x" fill="#CA5879"><circle cx="1700" cy="100" r="100"/><circle cx="1900" cy="100" r="100"/><circle cx="1700" cy="300" r="100"/><circle cx="1900" cy="300" r="100"/></g>
+</svg>

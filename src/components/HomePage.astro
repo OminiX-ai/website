@@ -1,0 +1,38 @@
+---
+// The home page, shared by / (en) and /zh/ (zh). Section order: DESIGN.md §6.
+import Layout from 'layouts/Layout.astro';
+import Hero from 'components/sections/Hero.astro';
+import Modalities from 'components/sections/Modalities.astro';
+import Products from 'components/sections/Products.astro';
+import Architecture from 'components/sections/Architecture.astro';
+import Models from 'components/sections/Models.astro';
+import Performance from 'components/sections/Performance.astro';
+import Privacy from 'components/sections/Privacy.astro';
+import Hardware from 'components/sections/Hardware.astro';
+import Comparison from 'components/sections/Comparison.astro';
+import UseCases from 'components/sections/UseCases.astro';
+import QuickStart from 'components/sections/QuickStart.astro';
+import FAQ from 'components/sections/FAQ.astro';
+import Closing from 'components/sections/Closing.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+---
+
+<Layout title={s.meta.title} description={s.meta.description} locale={locale} alternates={{ en: locales.en.home, zh: locales.zh.home }}>
+  <Hero locale={locale} />
+  <Modalities locale={locale} />
+  <Products locale={locale} />
+  <Architecture locale={locale} />
+  <Models locale={locale} />
+  <Performance locale={locale} />
+  <Privacy locale={locale} />
+  <Hardware locale={locale} />
+  <Comparison locale={locale} />
+  <UseCases locale={locale} />
+  <QuickStart locale={locale} />
+  <FAQ locale={locale} />
+  <Closing locale={locale} />
+</Layout>

@@ -1,0 +1,70 @@
+---
+// Modalities bento (DESIGN.md §6 #2): four senses, each in its logo color, with real outputs.
+import Shape from 'components/ui/Shape.astro';
+import Phrases from 'components/ui/Phrases.astro';
+import VoicePlayer from './VoicePlayer.astro';
+import { locales, type Locale } from 'i18n/index';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = locales[locale];
+const m = s.modalities;
+---
+
+<section class="sec" id="modalities" aria-labelledby="modalities-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><Shape name="dot" color="var(--color-teal)" />{m.eyebrow}</span>
+      <h2 class="title" id="modalities-title"><Phrases text={m.title} locale={locale} /></h2>
+      <p class="lede">{m.lede}</p>
+    </div>
+
+    <div class="bento">
+      <article class="card b-llm reveal" data-c="teal">
+        <Shape name="dot" class="corner" color="var(--color-teal)" />
+        <span class="chip chip-teal"><i class="d"></i>{m.chips.language}</span>
+        <h3>{m.llm.title}</h3>
+        <p>{m.llm.body}</p>
+        <div class="chatmock" aria-hidden="true">
+          <div class="bubble u">{m.llm.user}</div>
+          <div class="bubble a">{m.llm.assistant}<span class="caret"></span></div>
+        </div>
+        <div class="foot"><span class="metric">45<small>{m.llm.metric}</small></span><span class="endpoint">POST /v1/chat/completions</span></div>
+      </article>
+
+      <article class="card b-img reveal" data-c="sun">
+        <span class="chip chip-sun"><i class="d"></i>{m.chips.vision}</span>
+        <h3>{m.vision.title}</h3>
+        <p>{m.vision.body}</p>
+        <div class="arches">
+          <figure>
+            <div class="arch"><img src="/images/showcase/zimage-black-cat.webp" alt={m.vision.alt1} width="512" height="512" loading="lazy" decoding="async" /></div>
+            <figcaption class="cap">{m.vision.cap1}</figcaption>
+          </figure>
+          <figure>
+            <div class="arch cup"><img src="/images/showcase/flux-klein-steam-train.webp" alt={m.vision.alt2} width="512" height="512" loading="lazy" decoding="async" /></div>
+            <figcaption class="cap">{m.vision.cap2}</figcaption>
+          </figure>
+        </div>
+        <div class="foot"><span class="endpoint">POST /v1/images/generations</span></div>
+      </article>
+
+      <article class="card b-asr reveal" data-c="verm">
+        <span class="chip chip-verm"><i class="d"></i>{m.chips.speech}</span>
+        <h3>{m.asr.title}</h3>
+        <div class="transcript" aria-hidden="true">
+          {m.asr.lines.map(([ts, line]) => <div><span>{ts}</span>{line}</div>)}
+        </div>
+        <div class="foot"><span class="metric">18×<small>{m.asr.metric}</small></span><span class="endpoint">POST /v1/audio/transcriptions</span></div>
+      </article>
+
+      <VoicePlayer locale={locale} />
+    </div>
+
+    <ul class="pips reveal">
+      {m.features.map((f) => (
+        <li><Shape name="pip" /><div><h3>{f.title}</h3><p>{f.body}</p></div></li>
+      ))}
+    </ul>
+  </div>
+</section>

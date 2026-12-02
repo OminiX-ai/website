@@ -1,0 +1,26 @@
+---
+// The three always-dark "night" bands (DESIGN.md §4.5): hero, models, closing + footer.
+// Large shapes are one-tone white ghosts (6–7 %); only the small accent dots keep brand color.
+import Shape from './Shape.astro';
+interface Props { variant: 'hero' | 'models' | 'closing'; id?: string; class?: string; labelledby?: string }
+const { variant, id, class: className, labelledby } = Astro.props;
+---
+<section id={id} aria-labelledby={labelledby} class:list={['night-band on-night', `nb-${variant}`, className]}>
+  <div class="dotgrid" aria-hidden="true"></div>
+  {variant === 'hero' && <>
+    <Shape name="dot" class="deco ghost d-circle" color="#fff" />
+    <Shape name="double-arch" class="deco ghost d-arch" color="#fff" />
+    <Shape name="wave" class="deco ghost d-wave" color="#fff" />
+    <Shape name="quad" class="deco ghost d-quad" color="#fff" />
+    <Shape name="dot" class="deco d-dot" color="#16A39C" />
+  </>}
+  {variant === 'models' && <>
+    <Shape name="quad" class="deco ghost d-quad" color="#fff" />
+    <Shape name="dot" class="deco ghost d-circle" color="#fff" />
+  </>}
+  {variant === 'closing' && <>
+    <Shape name="dot" class="deco d-dot1" color="#FBD220" />
+    <Shape name="dot" class="deco d-dot2" color="#CA5879" />
+  </>}
+  <slot />
+</section>
