@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wire Reference &amp; Schema — OASP (oasp/1.0-draft)</title>
+  <meta name="description" content="Interactive JSON-RPC 2.0 wire reference, JSON Schema Draft 2020-12 download, error code registry, and Milestone 1 conformance suite for OASP 1.0-draft.">
+  <link rel="stylesheet" href="site.css">
+  <script>
+    (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>OASP</span>
+        <span class="brand-sub">1.0-draft</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="spec.html">Formal Spec</a>
+        <a href="schema.html" aria-current="page">Wire Reference</a>
+        <a href="#errors">Error Registry</a>
+        <a href="#conformance">Conformance</a>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="btn-ghost" data-theme-toggle>Light</button>
+        <a class="btn-primary" href="spec.html">Read RFC Spec</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block:38px 72px">
+    <div style="margin-bottom:28px">
+      <div class="stamp">
+        <span class="dot" aria-hidden="true"></span>
+        <strong>WIRE REFERENCE &amp; MACHINE ARTIFACTS</strong>
+        <span class="sep">/</span>
+        <span>oasp/1.0-draft</span>
+      </div>
+      <h1 style="font-size:clamp(32px,4vw,48px);margin-block:14px 12px">Wire Reference &amp; Schemas</h1>
+      <p class="hero-lead" style="max-width:720px">
+        Searchable reference for every JSON-RPC 2.0 method, server push notification, application error
+        code, and Milestone 1 conformance fixture in <code>oasp/1.0-draft</code>. Press <code>/</code>
+        anywhere to filter.
+      </p>
+    </div>
+
+    <!-- Machine-Readable Download Cards -->
+    <div class="grid-3" style="margin-bottom:34px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="pill accent">RFC 2119 Markdown</span>
+          <span class="mono" style="font-size:11px;color:var(--quiet)">14 Sections</span>
+        </div>
+        <h3>Formal Specification</h3>
+        <p style="margin-bottom:14px">Complete normative Markdown specification ready for git versioning and RFC review.</p>
+        <a class="btn-outline" href="downloads/oasp-1.0-draft.md" download>Download oasp-1.0-draft.md ↓</a>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="pill ref">JSON Schema 2020-12</span>
+          <span class="mono" style="font-size:11px;color:var(--quiet)">$defs</span>
+        </div>
+        <h3>Machine-Readable Schema</h3>
+        <p style="margin-bottom:14px">Strict Draft 2020-12 definitions for requests, results, errors, schedules, ACLs, and engine state.</p>
+        <a class="btn-outline" href="downloads/oasp-1.0-draft.schema.json" download>Download oasp-1.0-draft.schema.json ↓</a>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="pill good">Milestone 1 Suite</span>
+          <span class="mono" style="font-size:11px;color:var(--quiet)">10 Cases</span>
+        </div>
+        <h3>Conformance Fixtures</h3>
+        <p style="margin-bottom:14px">Machine-checked protocol test suite covering hello, idempotency, ACL clamping, replay, and groups.</p>
+        <a class="btn-outline" href="downloads/conformance-phase1.json" download>Download conformance-phase1.json ↓</a>
+      </div>
+    </div>
+
+    <!-- Interactive Reference Explorer -->
+    <div id="schema-ref">
+      <div class="search-bar">
+        <input
+          id="ref-search"
+          class="search-input"
+          type="search"
+          placeholder="Filter methods, params, error codes (e.g. -32014, ctx.fork, wrr_floor, replay) — press /"
+          aria-label="Filter OASP wire reference"
+        >
+        <div id="ref-pills" class="tabs" role="tablist" aria-label="Filter by category">
+          <button type="button" class="active" data-cat="All">All</button>
+          <button type="button" data-cat="Session">Session</button>
+          <button type="button" data-cat="Context">Context</button>
+          <button type="button" data-cat="Task">Task</button>
+          <button type="button" data-cat="Group">Group</button>
+          <button type="button" data-cat="Telemetry">Telemetry</button>
+          <button type="button" data-cat="Notifications">Notifications</button>
+        </div>
+      </div>
+      <div id="ref-count" class="mono" style="font-size:12px;color:var(--muted);margin-bottom:18px"></div>
+
+      <!-- RPC Methods -->
+      <section style="margin-bottom:42px" id="methods">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>JSON-RPC 2.0 Methods</h2>
+            <p>Every request carries <code>"jsonrpc": "2.0"</code>, caller-assigned <code>"id"</code>, <code>"method"</code>, and <code>"params"</code>.</p>
+          </div>
+          <span class="tag">Client → Server</span>
+        </div>
+        <div id="ref-methods"></div>
+      </section>
+
+      <!-- Server Push Notifications -->
+      <section style="margin-bottom:42px" id="notifications">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>Server Push Notifications</h2>
+            <p>Full-duplex notifications omit <code>"id"</code> and interleave freely with pipelined RPC responses.</p>
+          </div>
+          <span class="tag">Server → Client</span>
+        </div>
+        <div id="ref-notifs"></div>
+      </section>
+
+      <!-- Standard Error Registry -->
+      <section style="margin-bottom:42px;scroll-margin-top:80px" id="errors">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>Application Error Registry (§13)</h2>
+            <p>Reserved JSON-RPC 2.0 application error codes (<code>-32003</code> through <code>-32040</code>) with structured <code>error.data</code>.</p>
+          </div>
+          <span class="tag">12 Error Codes</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Symbolic Name</th>
+                <th>Normative Condition</th>
+                <th>Structured <code>error.data</code></th>
+              </tr>
+            </thead>
+            <tbody id="ref-errors"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Milestone 1 Conformance Suite -->
+      <section style="scroll-margin-top:80px" id="conformance">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>Milestone 1 Conformance Fixtures</h2>
+            <p>Every independent engine claiming <code>oasp/1.0</code> must pass all 10 conformance cases in <a href="downloads/conformance-phase1.json" download style="color:var(--accent-bright)">conformance-phase1.json</a>.</p>
+          </div>
+          <span class="tag">10 Normative Cases</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fixture ID</th>
+                <th>Profile</th>
+                <th>Verification Contract</th>
+              </tr>
+            </thead>
+            <tbody id="ref-conf"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <div>
+        <strong style="color:var(--ink)">OASP</strong> — Open Agentic Session Protocol ·
+        <span class="mono">OASP-SPEC-1.0-DRAFT</span> (2026-12-03)
+      </div>
+      <div class="foot-links">
+        <a href="index.html">Overview</a>
+        <a href="spec.html">Formal Spec</a>
+        <a href="downloads/oasp-1.0-draft.md" download>Spec Markdown ↓</a>
+        <a href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
+        <a href="downloads/conformance-phase1.json" download>M1 Conformance JSON ↓</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="spec-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

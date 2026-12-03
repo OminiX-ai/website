@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OASP — Open Agentic Session Protocol (oasp/1.0-draft)</title>
+  <meta name="description" content="Open Agentic Session Protocol (OASP): an open JSON-RPC 2.0 session, KV-cache context tree, priority/deadline scheduling, correlated group, and telemetry protocol for on-premise inference engines.">
+  <link rel="stylesheet" href="site.css">
+  <script>
+    (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>OASP</span>
+        <span class="brand-sub">1.0-draft</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="spec.html">Formal Spec</a>
+        <a href="schema.html">Wire Reference</a>
+        <a href="#wire-explorer">Wire Explorer</a>
+        <a href="#sched-sim">Scheduler Sim</a>
+        <a href="#benchmarks">Benchmarks</a>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="btn-ghost" data-theme-toggle>Light</button>
+        <a class="btn-primary" href="spec.html">Read RFC Spec</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <div class="stamp">
+            <span class="dot" aria-hidden="true"></span>
+            <strong>OASP-SPEC-1.0-DRAFT</strong>
+            <span class="sep">/</span>
+            <span>JSON-RPC 2.0</span>
+            <span class="sep">/</span>
+            <span>UDS + WebSocket</span>
+          </div>
+          <h1>The missing <em>Agent ↔ Inference</em> protocol.</h1>
+          <p class="hero-lead">
+            <strong>Open Agentic Session Protocol (OASP)</strong> elevates KV-cache context trees,
+            priority &amp; split-deadline scheduling, explicit-boundary multi-agent groups,
+            principal ACL ceilings, and closed-loop engine telemetry to first-class wire primitives
+            for local and LAN/RDMA inference clusters.
+          </p>
+          <div class="hero-cta">
+            <a class="btn-primary" href="spec.html">Read Formal Specification</a>
+            <a class="btn-outline" href="schema.html">Interactive Wire Reference</a>
+            <a class="btn-ghost" href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
+          </div>
+          <div class="hero-meta">
+            <span>Protocol <strong>oasp/1.0-draft</strong></span>
+            <span>Spec <strong>RFC 2119 / 8174</strong></span>
+            <span>Schema <strong>Draft 2020-12</strong></span>
+            <span>Conformance <strong>10 M1 Fixtures</strong></span>
+          </div>
+        </div>
+
+        <aside class="stack-card" aria-label="Four-boundary agent stack">
+          <div class="card-kicker">
+            <span>Four-Boundary Agent Ecosystem</span>
+            <span class="pill accent">Layer 4 · Inference</span>
+          </div>
+          <div class="boundary-list">
+            <div class="boundary-row">
+              <span class="boundary-edge">Agent ↔ UI</span>
+              <span class="boundary-proto">OUP / AG-UI</span>
+              <span class="boundary-desc">Streaming surfaces, approvals, transcript replay</span>
+            </div>
+            <div class="boundary-row">
+              <span class="boundary-edge">Agent ↔ Tools</span>
+              <span class="boundary-proto">MCP</span>
+              <span class="boundary-desc">Tool discovery, sandboxed execution, resources</span>
+            </div>
+            <div class="boundary-row">
+              <span class="boundary-edge">Agent ↔ Agent</span>
+              <span class="boundary-proto">A2A</span>
+              <span class="boundary-desc">Peer delegation, artifacts, multi-agent handoff</span>
+            </div>
+            <div class="boundary-row active">
+              <span class="boundary-edge">Agent ↔ Engine</span>
+              <span class="boundary-proto">OASP 1.0</span>
+              <span class="boundary-desc">KV context trees, priority/EDF scheduler, groups, telemetry</span>
+            </div>
+          </div>
+          <dl class="rig-specs">
+            <div>
+              <dt>117 µs</dt>
+              <dd>Same-host UDS <code>ctx.inspect</code> p50 RTT</dd>
+            </div>
+            <div>
+              <dt>28 ms</dt>
+              <dd>3,918-tok L2 NVMe KV restore across restart</dd>
+            </div>
+            <div>
+              <dt>18 RPCs</dt>
+              <dd>4 primitives · 4 push streams · 12 errors</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+    </div>
+
+    <!-- Split Control Plane Architecture -->
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Split Control Plane Architecture</h2>
+            <p>
+              Gateways own identity, ACL ceilings, replica KV-affinity placement, and OpenAI facades.
+              Engines own sub-millisecond priority/EDF queues, chunk preemption, KV tiering, and TP/RDMA collectives.
+            </p>
+          </div>
+          <span class="tag">§2.2 · Split Control Plane</span>
+        </div>
+
+        <div class="diagram-box" role="img" aria-label="OASP split control plane architecture connecting agent runtimes over UDS or WebSocket to OminiX-API meta-scheduler and hardware inference engines">
+          <svg viewBox="0 0 1120 350" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff8067"/>
+              </marker>
+              <marker id="arr-ref" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#a9b6ef"/>
+              </marker>
+              <marker id="arr-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9ad7b4"/>
+              </marker>
+            </defs>
+
+            <!-- Column 1: Clients -->
+            <rect x="14" y="18" width="250" height="314" rx="12" fill="var(--bg-elev)" stroke="var(--line)" stroke-width="1.2"/>
+            <text x="32" y="44" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="600">AGENT RUNTIMES &amp; CLIENTS</text>
+
+            <rect x="30" y="64" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
+            <text x="44" y="88" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">Coding &amp; Swarm Agents</text>
+            <text x="44" y="107" fill="var(--muted)" font-family="var(--mono)" font-size="11">octos · Harbor · multi-branch</text>
+
+            <rect x="30" y="136" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
+            <text x="44" y="160" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">Live Voice / Interactive UI</text>
+            <text x="44" y="179" fill="var(--muted)" font-family="var(--mono)" font-size="11">LLM + ASR + TTS · prio 220</text>
+
+            <rect x="30" y="208" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
+            <text x="44" y="232" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">OpenAI / Legacy SDKs</text>
+            <text x="44" y="251" fill="var(--muted)" font-family="var(--mono)" font-size="11">/v1/responses · /v1/ominix/ws</text>
+
+            <text x="32" y="294" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">UDS (0600/0660 NDJSON)</text>
+            <text x="32" y="311" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">WS/WSS (/v1/oasp/ws + binary)</text>
+
+            <!-- Arrows Col 1 -> Col 2 -->
+            <line x1="264" y1="120" x2="344" y2="120" stroke="#ff8067" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+            <text x="272" y="110" fill="#ff9e88" font-family="var(--mono)" font-size="10.5" font-weight="600">oasp/1.0</text>
+
+            <line x1="264" y1="237" x2="344" y2="237" stroke="#a9b6ef" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-ref)"/>
+            <text x="273" y="227" fill="#a9b6ef" font-family="var(--mono)" font-size="10">adapters</text>
+
+            <!-- Column 2: Gateway / Meta-Scheduler -->
+            <rect x="350" y="18" width="320" height="314" rx="12" fill="var(--bg-elev)" stroke="#ff8067" stroke-opacity="0.55" stroke-width="1.4"/>
+            <text x="368" y="44" fill="#ff9e88" font-family="var(--mono)" font-size="11" font-weight="700">GATEWAY / META-SCHEDULER (OminiX-API)</text>
+
+            <rect x="368" y="64" width="284" height="52" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
+            <text x="382" y="86" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">Principals, ACLs &amp; Ceilings (§4)</text>
+            <text x="382" y="104" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">SO_PEERCRED · Bearer · clamp / -32003</text>
+
+            <rect x="368" y="128" width="284" height="56" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
+            <text x="382" y="150" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">Durable Session &amp; Group Coordinator (§6, §9)</text>
+            <text x="382" y="168" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">idempotency · bounded replay · seal/race/quorum</text>
+
+            <rect x="368" y="196" width="284" height="56" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
+            <text x="382" y="218" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">KV-Affinity Router &amp; Facades (§12)</text>
+            <text x="382" y="236" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">kv/residency · store×cache_retention matrix</text>
+
+            <rect x="368" y="264" width="284" height="48" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-opacity="0.45"/>
+            <text x="382" y="285" fill="var(--ink)" font-family="var(--mono)" font-size="11" font-weight="650">Epoch: ep_1796256800 · Profiles: L0/L1/L2</text>
+            <text x="382" y="302" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">Replay 2,048 ev / 300s · Idem 900s</text>
+
+            <!-- Arrows Col 2 -> Col 3 -->
+            <line x1="670" y1="95" x2="758" y2="95" stroke="#ff8067" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="670" y1="175" x2="758" y2="175" stroke="#9ad7b4" stroke-width="1.8" marker-start="url(#arr-good)" marker-end="url(#arr-good)"/>
+            <line x1="670" y1="255" x2="758" y2="255" stroke="#a9b6ef" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ref)"/>
+            <text x="676" y="85" fill="#ff9e88" font-family="var(--mono)" font-size="10">dispatch</text>
+            <text x="676" y="165" fill="#9ad7b4" font-family="var(--mono)" font-size="10">engine/state</text>
+            <text x="676" y="245" fill="#a9b6ef" font-family="var(--mono)" font-size="10">kv/residency</text>
+
+            <!-- Column 3: Inference Engines -->
+            <rect x="764" y="18" width="342" height="314" rx="12" fill="var(--bg-elev)" stroke="var(--line)" stroke-width="1.2"/>
+            <text x="782" y="44" fill="#9ad7b4" font-family="var(--mono)" font-size="11" font-weight="700">HARDWARE INFERENCE ENGINES</text>
+
+            <rect x="780" y="64" width="310" height="76" rx="8" fill="var(--panel)" stroke="#9ad7b4" stroke-opacity="0.55"/>
+            <text x="794" y="86" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">dsv41-serve (4× Mac Studio RDMA)</text>
+            <text x="794" y="105" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">Priority/EDF · wrr_floor · pause_in_slot</text>
+            <text x="794" y="123" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">L1 GPU ↔ L1.5 RAM ↔ L2 NVMe striped slabs</text>
+
+            <rect x="780" y="152" width="310" height="72" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
+            <text x="794" y="174" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">OminiX-MLX (Unified Multimodal)</text>
+            <text x="794" y="193" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">LLM · VLM · ASR · TTS · Embeddings</text>
+            <text x="794" y="211" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">shm:// zero-copy · unified GPU arbiter</text>
+
+            <rect x="780" y="236" width="310" height="76" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
+            <text x="794" y="258" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">SGLang / vLLM / llama.cpp Backends</text>
+            <text x="794" y="277" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">Native OASP UDS or thin bridge worker</text>
+            <text x="794" y="295" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">Portable across L0 → L1 → L2 profiles</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Four Core Primitives -->
+    <section class="section" id="primitives">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Four First-Class Protocol Primitives</h2>
+            <p>
+              Everything an agent orchestrator needs to treat local GPU memory and compute as a
+              deterministic, multi-tenant execution fabric—without breaking HTTP/JSON-RPC simplicity.
+            </p>
+          </div>
+          <span class="tag">§7 – §10 · Normative Surface</span>
+        </div>
+
+        <div class="grid-4">
+          <article class="card prim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="pill good">Primitive 1</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">§7</span>
+            </div>
+            <h3>Context Trees (<code>ctx.*</code>)</h3>
+            <p>
+              Immutable, ACL-scoped KV-cache prefix handles with boundary-trimmed eager warm-up,
+              exact engine <code>token_count</code>, pin leases, cooperative <code>tool_wait</code> /
+              <code>prefetch</code> hints, and atomic subtree cascade cleanup.
+            </p>
+            <div class="prim-methods">
+              <code>ctx.fork</code>
+              <code>ctx.inspect</code>
+              <code>ctx.pin</code>
+              <code>ctx.hint</code>
+              <code>ctx.drop</code>
+            </div>
+          </article>
+
+          <article class="card prim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="pill accent">Primitive 2</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">§8</span>
+            </div>
+            <h3>Schedulable Tasks (<code>task.*</code>)</h3>
+            <p>
+              Five workload classes (<code>interactive</code>→<code>background</code>),
+              <code>0..255</code> priority with privilege ceiling clamping, split TTFT &amp;
+              completion deadlines, chunk preemption, idempotency keys, and atomic replay-to-live reconnect.
+            </p>
+            <div class="prim-methods">
+              <code>task.submit</code>
+              <code>task.reprioritize</code>
+              <code>task.cancel</code>
+              <code>task.attach</code>
+            </div>
+          </article>
+
+          <article class="card prim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="pill ref">Primitive 3</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">§9</span>
+            </div>
+            <h3>Correlated Groups (<code>group.*</code>)</h3>
+            <p>
+              Explicit membership boundaries (<code>expected_members</code> or <code>group.seal</code>)
+              for <code>all</code>, <code>quorum(k)</code>, and <code>race</code>. Triggers in-engine
+              sibling cancellation, impossible-quorum fail-fast, and straggler boosts.
+            </p>
+            <div class="prim-methods">
+              <code>group.create</code>
+              <code>group.seal</code>
+              <code>group.status</code>
+              <code>group.cancel</code>
+            </div>
+          </article>
+
+          <article class="card prim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="pill warn">Primitive 4</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">§10</span>
+            </div>
+            <h3>Closed-Loop Telemetry</h3>
+            <p>
+              Real-time server-pushed <code>engine/state</code> (per-class TTFT estimates, active slots,
+              preemption &amp; starvation counters, overload flag) and <code>kv/residency</code> tier
+              transitions for adaptive routing.
+            </p>
+            <div class="prim-methods">
+              <code>engine/state</code>
+              <code>engine/state.get</code>
+              <code>kv/residency</code>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Wire Explorer -->
+    <section class="section" id="wire-explorer">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Interactive JSON-RPC 2.0 Wire Explorer</h2>
+            <p>
+              Inspect live request/response pairs from the <code>oasp/1.0-draft</code> wire contract—every
+              payload below matches the reference <code>OminiX-API</code> &amp; <code>dsv41-serve</code> implementation.
+            </p>
+          </div>
+          <span class="tag">§3, §5 – §10 · Wire Frames</span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Wire examples" data-wire-tabs></div>
+
+        <div class="card" style="margin-top:14px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px">
+            <div>
+              <h3 data-wire-title style="margin-bottom:4px">Connection Handshake &amp; Capability Negotiation</h3>
+              <p data-wire-summary></p>
+            </div>
+            <a class="btn-ghost" href="schema.html">Browse all 18 methods →</a>
+          </div>
+          <div class="grid-2">
+            <div class="code-wrap">
+              <div class="code-bar">
+                <span>Client → Server (JSON-RPC 2.0 Request)</span>
+                <button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre class="code" data-wire-req></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar">
+                <span>Server → Client (JSON-RPC 2.0 Result)</span>
+                <button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre class="code" data-wire-res></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Scheduler & Ceiling Simulator -->
+    <section class="section" id="sched-sim">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Interactive Scheduler &amp; Privilege Ceiling Simulator</h2>
+            <p>
+              Explore how OASP §4.3 principal clamping, §8.3 split-deadline shedding, and §11.1–11.2
+              <code>eff_prio</code> scoring + <code>wrr_floor</code> starvation protection interact in real time.
+            </p>
+          </div>
+          <span class="tag">§4.3, §8.3, §11 · Normative Math</span>
+        </div>
+
+        <div class="card">
+          <div class="sim-grid">
+            <div>
+              <div class="sim-controls">
+                <div class="field">
+                  <label for="sim-class">Workload Class</label>
+                  <select id="sim-class">
+                    <option value="interactive">interactive (220)</option>
+                    <option value="control">control (190)</option>
+                    <option value="agent" selected>agent (140)</option>
+                    <option value="batch">batch (80)</option>
+                    <option value="background">background (20)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sim-prio">Requested Priority (0–255)</label>
+                  <input id="sim-prio" type="number" min="0" max="255" value="160">
+                </div>
+                <div class="field">
+                  <label for="sim-ceiling">Principal Ceiling (max_priority)</label>
+                  <input id="sim-ceiling" type="number" min="0" max="255" value="180">
+                </div>
+                <div class="field">
+                  <label for="sim-policy">Deadline Policy</label>
+                  <select id="sim-policy">
+                    <option value="best_effort">best_effort (EDF only)</option>
+                    <option value="drop_if_missed" selected>drop_if_missed (-32020)</option>
+                    <option value="abort_if_missed">abort_if_missed</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sim-ttft">ttft_deadline_ms (0 = none)</label>
+                  <input id="sim-ttft" type="number" min="0" max="60000" step="50" value="1000">
+                </div>
+                <div class="field">
+                  <label for="sim-est">Engine estimated_ttft_ms</label>
+                  <input id="sim-est" type="number" min="0" max="60000" step="50" value="650">
+                </div>
+                <div class="field" style="grid-column:span 2">
+                  <label for="sim-wait">Queue Wait Duration: <span data-sim-wait-val style="color:var(--ink)">3s</span> (wrr_floor triggers ≥ 10s)</label>
+                  <input id="sim-wait" type="range" min="0" max="15" step="1" value="3">
+                </div>
+                <div class="field" style="grid-column:span 2;flex-direction:row;align-items:center;gap:9px">
+                  <input id="sim-straggler" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent)">
+                  <label for="sim-straggler" style="text-transform:none;font-size:12.5px;color:var(--ink);cursor:pointer">
+                    Group <code>straggler_boost</code> active (sealed &amp; ≥ 75% complete → +25 boost)
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-out">
+              <div class="sim-verdict">
+                <div>
+                  <div class="kpi-label">Evaluated Priority / Status</div>
+                  <div class="sim-score" data-sim-eff>186</div>
+                </div>
+                <div data-sim-badge></div>
+              </div>
+
+              <div class="sim-bars">
+                <div class="sim-bar-row">
+                  <span>Clamped Base</span>
+                  <div class="sim-track"><div class="sim-fill ref" data-bar-base></div></div>
+                  <span style="text-align:right" data-val-base>160</span>
+                </div>
+                <div class="sim-bar-row">
+                  <span>Aging + Slack + Strag</span>
+                  <div class="sim-track"><div class="sim-fill warn" data-bar-boost></div></div>
+                  <span style="text-align:right" data-val-boost>+26</span>
+                </div>
+                <div class="sim-bar-row">
+                  <span>Final eff_prio</span>
+                  <div class="sim-track"><div class="sim-fill good" data-bar-eff></div></div>
+                  <span style="text-align:right" data-val-eff>186</span>
+                </div>
+              </div>
+
+              <div class="code-wrap">
+                <div class="code-bar">
+                  <span>Simulated Server Evaluation</span>
+                  <button type="button" class="copy-btn">Copy</button>
+                </div>
+                <pre class="code" data-sim-json style="padding:11px 13px;font-size:11.8px"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Measured Benchmarks -->
+    <section class="section" id="benchmarks">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Reference Implementation Verification</h2>
+            <p>
+              Live Phase 1 verification on 4 × Mac Studio M5 Ultra (256 GB unified memory each,
+              Thunderbolt 5 RDMA, DeepSeek-V4.1-Flash) running <code>OminiX-API</code> + <code>dsv41-serve</code>.
+            </p>
+          </div>
+          <span class="tag">§14 · Measured Results</span>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="kpi">
+            <div class="kpi-label">UDS Control RTT (p50)</div>
+            <div class="kpi-val">117 µs</div>
+            <div class="kpi-sub"><code>ctx.inspect</code> over local NDJSON UDS (target &lt; 250 µs)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">L2 NVMe KV Restore</div>
+            <div class="kpi-val">28 ms</div>
+            <div class="kpi-sub">3,918 tokens restored across full engine restart</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Deadline Shedding</div>
+            <div class="kpi-val accent">28.3 ms</div>
+            <div class="kpi-sub"><code>-32020</code> fast-fail before consuming any GPU slot</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Production KV Hit Rate</div>
+            <div class="kpi-val">98.4%</div>
+            <div class="kpi-sub">94.5%–98.4% across 4,213 live agent requests · 0 failures</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Verification Check</th>
+                <th>Profile</th>
+                <th>Measured Result</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Same-host UDS control-plane round-trip (<code>ctx.inspect</code>)</td>
+                <td class="mono">oasp.core.v1</td>
+                <td><strong>117 µs p50</strong> (sub-quarter-millisecond overhead)</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td>L2 striped NVMe KV restore after full process restart</td>
+                <td class="mono">oasp.core.v1</td>
+                <td><strong>3,918 tokens in 28 ms</strong> (<code>kv_tier: "l2_striped_ssd"</code>)</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td><code>pause_in_slot</code> chunk preemption (interactive vs 10-chunk background)</td>
+                <td class="mono">oasp.sched.v1</td>
+                <td>Interactive finished in <strong>1,659 ms</strong>; background resumed cleanly (5,858 ms)</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Pre-admission <code>ttft_deadline_ms: 50</code> fast-fail (<code>drop_if_missed</code>)</td>
+                <td class="mono">oasp.sched.v1</td>
+                <td>Rejected in <strong>28.3 ms</strong> with <code>-32020</code> before slot allocation</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td><code>race</code> group sibling cancellation + late submit guard</td>
+                <td class="mono">oasp.group.v1</td>
+                <td>Winner completed; <strong>2 siblings cancelled in-engine</strong>; 4th rejected (<code>-32014</code>)</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Cross-transport UDS → LAN WS <code>task.attach</code> replay</td>
+                <td class="mono">oasp.core.v1</td>
+                <td>Replayed <strong>4 UDS events</strong> over <code>/v1/oasp/ws</code> with zero gaps/duplicates</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Automated test &amp; conformance suites</td>
+                <td class="mono">L0 + L1</td>
+                <td><strong>28/28</strong> gateway conformance tests + <strong>32/32</strong> engine tests</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conformance Profiles -->
+    <section class="section" id="profiles">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Progressive Conformance Profiles</h2>
+            <p>
+              Implementations adopt OASP incrementally and negotiate capabilities in <code>oasp/hello</code>.
+              The <code>oasp/1.0</code> stable string is held open until at least two independent engines pass Milestone 1.
+            </p>
+          </div>
+          <span class="tag">§1.2 · Capability Matrix</span>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill good">L0 · Milestone 1</span>
+              <code style="font-size:11px">oasp.core.v1</code>
+            </div>
+            <h3>Core Session &amp; Context</h3>
+            <p>
+              <code>oasp/hello</code> epoch &amp; limit negotiation, <code>ctx.fork/inspect/drop</code>,
+              exact <code>token_count</code>, idempotent <code>task.submit/cancel/attach</code>, bounded
+              replay (<code>-32013</code>), and principal ACL isolation (<code>-32003</code>).
+            </p>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill ref">L1 · Co-Scheduling</span>
+              <code style="font-size:11px">oasp.sched.v1 + group</code>
+            </div>
+            <h3>Scheduler, Groups &amp; Telemetry</h3>
+            <p>
+              Workload classes, <code>0..255</code> priority + ceiling clamping, split TTFT/completion
+              deadlines, <code>pause_in_slot</code> preemption, <code>wrr_floor</code> starvation
+              protection, <code>group.create/seal/cancel</code>, and <code>engine/state</code> push.
+            </p>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill warn">L2 · Cluster &amp; Multimodal</span>
+              <code style="font-size:11px">oasp.cluster + mm</code>
+            </div>
+            <h3>Multi-Replica &amp; Cross-Modality</h3>
+            <p>
+              Cluster-wide <code>kv/residency</code> placement, <code>checkpoint_l15</code> slot
+              reclamation (<code>task.pause/resume</code>), unified LLM/VLM/ASR/TTS scheduling, and
+              <code>shm://</code> / WS binary zero-copy media references.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <div>
+        <strong style="color:var(--ink)">OASP</strong> — Open Agentic Session Protocol ·
+        <span class="mono">OASP-SPEC-1.0-DRAFT</span> (2026-12-03)
+      </div>
+      <div class="foot-links">
+        <a href="spec.html">Formal Spec</a>
+        <a href="schema.html">Wire Reference</a>
+        <a href="downloads/oasp-1.0-draft.md" download>Spec Markdown ↓</a>
+        <a href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
+        <a href="downloads/conformance-phase1.json" download>M1 Conformance JSON ↓</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="spec-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
