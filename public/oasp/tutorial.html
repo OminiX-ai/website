@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OASP 101 — 14-Minute Interactive Animated Course for CS Students</title>
-  <meta name="description" content="A 14-minute interactive, animated systems tutorial for college computer science students explaining OASP: KV-cache prefix trees, GPU priority/EDF scheduling, pause_in_slot preemption, multi-agent race groups, atomic replay, and a runnable Python client.">
+  <title>OASP 101 — 16-Minute Interactive Animated Course for CS Students</title>
+  <meta name="description" content="A 16-minute interactive, animated systems tutorial for college computer science students explaining why OASP exists, Chat Completions vs Responses vs OASP, KV prefix trees, GPU scheduling, multi-agent groups, atomic replay, and a runnable Python client.">
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/tutorial.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/tutorial.html">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/tutorial.html">
@@ -40,7 +40,7 @@
     </div>
     <div class="wrap mobile-nav" aria-label="Mobile navigation">
       <a href="index.html">Overview</a>
-      <a href="tutorial.html" aria-current="page">Course (14m)</a>
+      <a href="tutorial.html" aria-current="page">Course (16m)</a>
       <a href="spec.html">Formal Spec</a>
       <a href="schema.html">Wire Reference</a>
     </div>
@@ -50,9 +50,9 @@
     <div class="doc-shell">
       <!-- Sticky Course Syllabus Rail -->
       <aside class="toc" aria-label="Course syllabus">
-        <div class="toc-title">OASP 101 · 14 MIN COURSE</div>
+        <div class="toc-title">OASP 101 · 16 MIN COURSE</div>
         <a href="#intro" class="active">Course Overview</a>
-        <a href="#ch1">Ch 1 · Inference as an OS (2m)</a>
+        <a href="#ch1">Ch 1 · Why OASP? 3 Generations (4m)</a>
         <a href="#ch2">Ch 2 · KV Prefix Trees (3m)</a>
         <a href="#ch3">Ch 3 · GPU Scheduling (3m)</a>
         <a href="#ch4">Ch 4 · Multi-Agent Groups (2.5m)</a>
@@ -62,7 +62,7 @@
         <div class="progress-box">
           <div class="progress-label">
             <span id="read-prog-pct">Progress 0%</span>
-            <span id="quiz-stat">Quizzes 0/4</span>
+            <span id="quiz-stat">Quizzes 0/5</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="read-prog-fill"></div>
@@ -78,22 +78,23 @@
             <span class="dot" aria-hidden="true"></span>
             <strong>CS SYSTEMS INTERACTIVE COURSE</strong>
             <span class="sep">/</span>
-            <span>~14 MINUTES</span>
+            <span>~16 MINUTES</span>
             <span class="sep">/</span>
-            <span>4 LIVE ANIMATIONS + 4 QUIZZES</span>
+            <span>5 LIVE ANIMATIONS + 5 QUIZZES</span>
           </div>
           <h1 style="font-size:clamp(30px,4vw,48px);margin:0 0 14px">OASP 101: Operating Systems for Local LLM Agents</h1>
           <p class="hero-lead" style="max-width:740px">
             If you have taken an undergraduate <strong>Operating Systems</strong> or <strong>Computer Networks</strong>
-            course, you already know half of OASP. In the next 14 minutes, you will learn <em>why</em> cloud-style
-            HTTP chat APIs stall local GPUs, step through <strong>4 interactive animated systems diagrams</strong>,
-            test your intuition with 4 checkpoint quizzes, and build a working OASP client in 45 lines of Python.
+            course, you already know half of OASP. In the next 16 minutes, you will first understand <em>who</em> built
+            <code>/v1/chat/completions</code>, <code>/v1/responses</code>, and <code>OASP</code>—and the exact problems
+            each generation solves—then step through <strong>5 interactive animated systems diagrams</strong>, test your
+            intuition with 5 quizzes, and write a working OASP client in 45 lines of Python.
           </p>
 
           <div class="course-meta" style="margin-top:18px">
             <span class="pill good">Level: Undergrad / Grad CS</span>
             <span class="pill ref">Prereqs: Basic HTTP, OS &amp; JSON</span>
-            <span class="pill accent">Duration: 14 min</span>
+            <span class="pill accent">Duration: 16 min</span>
             <span class="pill warn">Protocol: oasp/1.0-draft</span>
           </div>
 
@@ -110,24 +111,166 @@
 
         <!-- CHAPTER 1 -->
         <section id="ch1">
-          <div class="chapter-badge">Chapter 1 <span class="time-pill">~2 min</span></div>
-          <h2><span class="sec-num">01</span> Why Inference Engines Need an Operating System</h2>
+          <div class="chapter-badge">Chapter 1 <span class="time-pill">~4 min</span></div>
+          <h2><span class="sec-num">01</span> Why Do We Need OASP? Three Generations of Agent ↔ LLM Protocols</h2>
           <p>
-            Imagine trying to run 20 concurrent programs on Linux if the kernel had <strong>no virtual memory</strong>,
-            <strong>no process priorities</strong>, <strong>no preemption</strong>, and <strong>no <code>SIGKILL</code></strong>.
-            Every time a program paused for disk I/O, it would throw away its RAM and recompute from scratch. A background
-            backup script would freeze your mouse cursor until it finished.
-          </p>
-          <p>
-            That is literally how modern AI agents talk to local LLMs over <code>/v1/chat/completions</code> today.
-            HTTP completion endpoints were built for stateless cloud billing—one user asking one question at a time.
-            The moment you run a coding agent (reading a 50,000-token repository), a multi-agent swarm (spawning 4
-            parallel workers), and a live voice assistant on the same Mac Studio or Linux GPU cluster, the missing OS
-            abstractions hurt immediately.
+            Every protocol exists because a specific group of engineers had a specific bottleneck to solve.
+            To understand <strong>why OASP is necessary</strong>—and why neither <code>/v1/chat/completions</code>
+            nor <code>/v1/responses</code> can replace it—you have to look at <strong>who</strong> each protocol was
+            built for, <strong>what problem</strong> it was trying to solve, and <strong>what hidden assumption</strong>
+            breaks when you run modern multi-agent systems on your own GPUs.
           </p>
 
+          <h3>1.1 Who Built Each Protocol &amp; What Problem Were They Solving?</h3>
+          <div class="grid-3" style="margin-block:14px 18px">
+            <article class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span class="pill danger">Gen 1 · 2023</span>
+                <code style="font-size:11px">/v1/chat/completions</code>
+              </div>
+              <h3>Stateless Cloud Chatbot RPC</h3>
+              <ul class="wwh-list">
+                <li><strong>Who it was built for:</strong> Cloud API providers &amp; web app developers building single-turn or simple chat UIs over the public internet.</li>
+                <li><strong>Problem it solved:</strong> Horizontal cloud scaling and simple per-token billing. Any cloud load balancer can route Turn 5 to any random GPU server because the client sends the entire <code>messages[]</code> transcript every time.</li>
+                <li><strong>Hidden assumption:</strong> Every HTTP call is independent, equally urgent, and runs against an "infinite" remote cloud pool where the caller never controls VRAM or GPU scheduling.</li>
+                <li><strong>Where it breaks for agents:</strong> 40-turn coding loops re-send megabytes of JSON every turn, multi-branch swarms recompute the same 14K–60K prefix <em>N</em> times, and blind FIFO queues freeze live users behind background jobs.</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span class="pill warn">Gen 2 · 2025</span>
+                <code style="font-size:11px">/v1/responses</code>
+              </div>
+              <h3>Stateful Single-Agent Cloud Loop</h3>
+              <ul class="wwh-list">
+                <li><strong>Who it was built for:</strong> Developers building <em>single-threaded</em> cloud agents using provider-hosted tools (web search, code interpreter, reasoning items).</li>
+                <li><strong>Problem it solved:</strong> Eliminated client-side history resending for one linear thread via <code>previous_response_id</code>, added server-side transcript storage (<code>store</code>), opaque cache hints (<code>prompt_cache_key</code>), and async polling.</li>
+                <li><strong>Hidden assumption:</strong> One agent = one linear chain talking to an opaque cloud provider whose scheduler, VRAM tiers, and replicas stay hidden behind a billing tier (<code>service_tier</code>).</li>
+                <li><strong>Where it still breaks locally:</strong> Still has <strong>no branching KV prefix trees</strong>, <strong>no workload classes / priorities / split deadlines / chunk preemption</strong>, <strong>no multi-agent <code>race</code>/<code>quorum</code> groups</strong>, <strong>no live hardware telemetry</strong>, and conflates transcript storage with GPU KV retention.</li>
+              </ul>
+            </article>
+
+            <article class="card" style="border-color:color-mix(in srgb, var(--accent) 55%, transparent)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span class="pill good">Gen 3 · 2026</span>
+                <code style="font-size:11px">OASP (1.0-draft)</code>
+              </div>
+              <h3>OS Control Plane for Agent ↔ Engine</h3>
+              <ul class="wwh-list">
+                <li><strong>Who it is built for:</strong> Agent runtime authors (coding agents, multi-agent swarms, voice pipelines) AND on-premise inference engine builders (<code>dsv41-serve</code>, <code>OminiX-MLX</code>, SGLang, vLLM, llama.cpp) running finite local/RDMA GPUs.</li>
+                <li><strong>Problem it solves:</strong> Turns local GPU memory and compute into a deterministic, multi-tenant OS fabric: explicit KV prefix trees, priority/deadline/preemptive scheduling, correlated swarm groups, kernel-UID security ceilings, and closed-loop telemetry.</li>
+                <li><strong>Key design insight:</strong> Just as <strong>MCP</strong> standardized Agent↔Tools and <strong>A2A</strong> standardized Agent↔Agent, <strong>OASP</strong> standardizes the missing <strong>Agent↔Inference Engine</strong> boundary—while cleanly hosting <code>/v1/responses</code> on top as a compatibility facade!</li>
+              </ul>
+            </article>
+          </div>
+
+          <h3>1.2 Watch All Three Generations Face the Same Real-World Collision</h3>
+          <p>
+            Suppose your university lab's Mac Studio or GPU server receives <strong>three workloads at the exact same second</strong>:
+            (1) a 40K-token background compaction job, (2) a 3-branch coding swarm reading the same repository, and
+            (3) a human asking a live voice question expecting <code>&lt; 300 ms</code> TTFT. Press <strong>Play</strong> to see how
+            Chat Completions, Responses, and OASP handle the exact same traffic:
+          </p>
+
+          <!-- ANIMATION 0: 3 GENERATIONS LIVE COMPARISON -->
+          <div class="anim-card" id="anim-generations">
+            <div class="anim-head">
+              <div class="anim-title">
+                <span class="pill accent">ANIMATION 0</span>
+                <span>Same Local GPU Workload under Chat Completions vs. Responses vs. OASP</span>
+              </div>
+              <div class="anim-controls">
+                <button type="button" class="anim-btn primary" data-anim-play>Play</button>
+                <button type="button" class="anim-btn" data-anim-prev>Prev</button>
+                <button type="button" class="anim-btn" data-anim-next>Next</button>
+                <button type="button" class="anim-btn" data-anim-speed>1.0x</button>
+                <button type="button" class="anim-btn" data-anim-reset>Reset</button>
+              </div>
+            </div>
+            <div class="anim-stage">
+              <svg viewBox="0 0 920 280" xmlns="http://www.w3.org/2000/svg">
+                <!-- Gen 1 Card -->
+                <g id="gen-card-cc" class="node-anim" opacity="0.75">
+                  <rect x="14" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
+                  <text x="28" y="38" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">GEN 1 · /v1/chat/completions</text>
+                  <text x="28" y="60" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• History: 3× full 14K resend</text>
+                  <text x="28" y="79" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• Queue: Blind FIFO (no preempt)</text>
+                  <text x="28" y="98" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• Swarm: Losers keep burning GPU</text>
+                  <text x="28" y="117" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• Tool Wait: Random LRU eviction</text>
+                  <rect x="28" y="142" width="256" height="16" rx="4" fill="#20242b"/>
+                  <rect id="gen-bar-cc" class="bar-anim" x="28" y="142" width="20" height="16" rx="4" fill="#f58b8b"/>
+                  <text id="gen-ttft-cc" x="28" y="180" fill="#f58b8b" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
+                  <text x="28" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Solves: Stateless cloud chatbot RPC</text>
+                </g>
+
+                <!-- Gen 2 Card -->
+                <g id="gen-card-rs" class="node-anim" opacity="0.75">
+                  <rect x="317" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
+                  <text x="331" y="38" fill="#f0c97a" font-family="var(--mono)" font-size="11.5" font-weight="700">GEN 2 · /v1/responses</text>
+                  <text x="331" y="60" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ 1 linear thread (prev_resp_id)</text>
+                  <text x="331" y="79" fill="#f0c97a" font-family="var(--mono)" font-size="10.5">✗ No branching KV tree / hints</text>
+                  <text x="331" y="98" fill="#f0c97a" font-family="var(--mono)" font-size="10.5">✗ No priority, deadline, preempt</text>
+                  <text x="331" y="117" fill="#f0c97a" font-family="var(--mono)" font-size="10.5">✗ No race/quorum group cancel</text>
+                  <rect x="331" y="142" width="256" height="16" rx="4" fill="#20242b"/>
+                  <rect id="gen-bar-rs" class="bar-anim" x="331" y="142" width="20" height="16" rx="4" fill="#f0c97a"/>
+                  <text id="gen-ttft-rs" x="331" y="180" fill="#f0c97a" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
+                  <text x="331" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Solves: Stateful single-agent cloud loop</text>
+                </g>
+
+                <!-- Gen 3 Card -->
+                <g id="gen-card-oa" class="node-anim" opacity="0.75">
+                  <rect x="620" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
+                  <text x="634" y="38" fill="#9ad7b4" font-family="var(--mono)" font-size="11.5" font-weight="700">GEN 3 · OASP (oasp/1.0-draft)</text>
+                  <text x="634" y="60" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ 1× ctx.fork tree (99% KV hit)</text>
+                  <text x="634" y="79" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ pause_in_slot + wrr_floor</text>
+                  <text x="634" y="98" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ group race cancels losers in-GPU</text>
+                  <text x="634" y="117" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ tool_wait L1↔L1.5 + replay</text>
+                  <rect x="634" y="142" width="256" height="16" rx="4" fill="#20242b"/>
+                  <rect id="gen-bar-oa" class="bar-anim" x="634" y="142" width="20" height="16" rx="4" fill="#9ad7b4"/>
+                  <text id="gen-ttft-oa" x="634" y="180" fill="#9ad7b4" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
+                  <text x="634" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Solves: Local multi-agent OS control plane</text>
+                </g>
+
+                <!-- Layered Coexistence Banner (Step 5) -->
+                <g id="gen-bridge" class="node-anim" opacity="0">
+                  <rect x="14" y="228" width="892" height="40" rx="8" fill="rgba(169,182,239,0.16)" stroke="#a9b6ef"/>
+                  <text x="460" y="252" text-anchor="middle" fill="#f4f1ea" font-family="var(--mono)" font-size="11.5" font-weight="700">COEXISTENCE: OminiX-API lowers /v1/chat/completions &amp; /v1/responses directly onto OASP — zero SDK lock-in!</text>
+                </g>
+              </svg>
+            </div>
+            <div class="anim-foot">
+              <div class="anim-step-dots" data-anim-dots></div>
+              <div class="anim-caption" data-anim-caption></div>
+            </div>
+          </div>
+
+          <h3>1.3 Four Real Day-1 Failures That Prove Why OASP Exists</h3>
+          <div class="grid-2" style="margin-block:12px 18px">
+            <article class="card">
+              <span class="pill danger" style="margin-bottom:6px">Failure 1 · Memory Waste</span>
+              <h3>The 6-Subagent Repo Swarm</h3>
+              <p>A coding orchestrator forks 6 workers to inspect different modules of the same 30K-token codebase. Under Chat Completions, the GPU recomputes <code>180,000</code> tokens. Under Responses, linear <code>previous_response_id</code> chains cannot explicitly warm once, pin L1, and cascade-drop dead subtrees.</p>
+            </article>
+            <article class="card">
+              <span class="pill warn" style="margin-bottom:6px">Failure 2 · Latency Collapse</span>
+              <h3>Voice Stalls Behind Background Evals</h3>
+              <p>A 40K-token memory-compaction prompt enters the GPU 10 ms before a user speaks. Without workload classes, deadlines, and chunk-level preemption, the user stares at a dead UI for 4+ seconds even though the background job could happily pause for 1.5 seconds.</p>
+            </article>
+            <article class="card">
+              <span class="pill ref" style="margin-bottom:6px">Failure 3 · The 10s pytest Trap</span>
+              <h3>Blind KV Thrashing During Tool Calls</h3>
+              <p>Your agent invokes <code>pytest</code> for 10 seconds. Neither Chat Completions nor Responses can tell the engine "I'll be gone 10 seconds—demote my 2 GB KV slab to Host RAM now, and prefetch it back at t=9.5s." Instead, KV either hogs VRAM or gets randomly evicted.</p>
+            </article>
+            <article class="card">
+              <span class="pill accent" style="margin-bottom:6px">Failure 4 · Zombie Fan-Out &amp; Drops</span>
+              <h3>Wasted Best-of-N Slots &amp; Lost Streams</h3>
+              <p>3 speculative branches race to fix a bug; Branch 2 solves it first, yet Branches 1 &amp; 3 keep chewing GPU decode steps until HTTP sockets close. Worse, if Wi-Fi blips mid-stream, SSE loses tokens or retries create duplicate generations without principal-scoped idempotency.</p>
+            </article>
+          </div>
+
           <div class="analogy-box">
-            <strong>CS Textbook Translation Table:</strong> Think of an OASP inference cluster as a tiny distributed OS kernel specialized for Transformer GPUs:
+            <strong>CS Textbook Translation Table:</strong> Think of OASP as bringing classic Operating System abstractions (Linux / OSTEP) to Transformer GPUs:
           </div>
 
           <div class="table-wrap" style="margin-block:14px 18px">
@@ -135,51 +278,56 @@
               <thead>
                 <tr>
                   <th>Classic OS Concept (OSTEP / Linux)</th>
-                  <th>Problem in Stateless LLM HTTP</th>
+                  <th>Missing in Chat Completions &amp; Responses</th>
                   <th>OASP 1.0 Primitive</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><strong>Copy-on-Write <code>fork()</code> &amp; Page Tables</strong></td>
-                  <td>Every subagent resends &amp; recomputes the same 14K-token prompt</td>
+                  <td>Resending prompts or linear-only chains without explicit trees</td>
                   <td><code>ctx.fork(warm:"eager")</code> immutable KV prefix trees</td>
                 </tr>
                 <tr>
                   <td><strong>Page Pinning &amp; Swap Hints (<code>mlock</code> / <code>madvise</code>)</strong></td>
-                  <td>LRU cache randomly evicts active agent KV during a slow tool call</td>
+                  <td>Random LRU eviction during slow tool calls</td>
                   <td><code>ctx.pin</code> leases + <code>ctx.hint("tool_wait" / "prefetch")</code></td>
                 </tr>
                 <tr>
                   <td><strong>Priority + EDF + Fair-Share Scheduler</strong></td>
-                  <td>Background compaction blocks interactive chat in a blind FIFO queue</td>
+                  <td>Blind FIFO or opaque cloud billing tier</td>
                   <td>5 classes, <code>0..255</code> priority, split deadlines, <code>wrr_floor</code></td>
                 </tr>
                 <tr>
                   <td><strong>Time-Slice Preemption</strong></td>
-                  <td>A 40K-token prefill holds the GPU hostage for seconds</td>
+                  <td>Long 40K prefills hold GPU hostage for seconds</td>
                   <td><code>pause_in_slot</code> chunk preemption &amp; L2 <code>checkpoint_l15</code></td>
                 </tr>
                 <tr>
                   <td><strong>Process Groups &amp; <code>SIGKILL</code></strong></td>
-                  <td>Losing branches in Best-of-N keep burning GPU slots after a winner finishes</td>
+                  <td>Losing branches in Best-of-N waste GPU slots</td>
                   <td><code>group.create(policy:"race")</code> + in-engine sibling cancellation</td>
                 </tr>
                 <tr>
                   <td><strong><code>/proc</code> Telemetry &amp; <code>SO_PEERCRED</code></strong></td>
-                  <td>Clients are blind to queue TTFT; local sockets lack multi-user ACLs</td>
+                  <td>Zero live queue/KV visibility; HTTP-key-only auth</td>
                   <td><code>engine/state</code>, <code>kv/residency</code>, kernel UID ACLs + ceilings</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <p>
-            Notice how OASP fits alongside the rest of the open agent stack: <strong>OUP / AG-UI</strong> handles
-            Agent↔UI, <strong>MCP</strong> handles Agent↔Tools, <strong>A2A</strong> handles Agent↔Agent, and
-            <strong>OASP</strong> standardizes the fourth missing edge—<strong>Agent↔Inference Engine</strong>—over
-            fast full-duplex JSON-RPC 2.0 (same-host Unix Domain Sockets at <code>117 µs</code> p50, or LAN/RDMA WebSockets).
-          </p>
+          <!-- Quiz 0 (New!) -->
+          <div class="quiz-card" data-correct="2" data-explain="/v1/responses solves linear single-agent state on cloud APIs, but it still cannot represent branching KV trees, workload priority/chunk preemption, multi-agent race/quorum groups, or closed-loop local GPU telemetry—which is why OASP exists as the underlying Agent↔Engine control plane.">
+            <div class="quiz-kicker">Checkpoint Quiz 1 / 5</div>
+            <div class="quiz-q">OpenAI's <code>/v1/responses</code> already has <code>previous_response_id</code> and <code>prompt_cache_key</code>. Why is OASP still needed on local or cluster GPUs?</div>
+            <div class="quiz-opts">
+              <button type="button" class="quiz-opt">A. Because <code>/v1/responses</code> cannot stream tokens or call tools.</button>
+              <button type="button" class="quiz-opt">B. Because OASP replaces JSON with a proprietary binary-only format.</button>
+              <button type="button" class="quiz-opt">C. Because <code>/v1/responses</code> models linear cloud threads—it lacks branching KV trees/hints, workload priority &amp; chunk preemption, multi-agent <code>race</code>/<code>quorum</code> groups, and live engine telemetry.</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
         </section>
 
         <!-- CHAPTER 2 -->
@@ -294,7 +442,7 @@
 
           <!-- Quiz 1 -->
           <div class="quiz-card" data-correct="1" data-explain="BPE tokenizers can merge the final token of the cached prefix with the first character of the child delta. Trimming the trailing boundary token during warm:'eager' guarantees exact token-ID prefix alignment (>= 99% L1 hit).">
-            <div class="quiz-kicker">Checkpoint Quiz 1 / 4</div>
+            <div class="quiz-kicker">Checkpoint Quiz 2 / 5</div>
             <div class="quiz-q">Why does OASP §7.1 require engines to trim trailing boundary tokens during <code>ctx.fork(warm: "eager")</code>?</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. To compress KV cache memory by 50% using quantization.</button>
@@ -404,7 +552,7 @@
 
           <!-- Quiz 2 -->
           <div class="quiz-card" data-correct="2" data-explain="Without wrr_floor, non-interactive tasks cap at eff_prio 199, so sustained interactive traffic (>= 200) could starve batch/background jobs forever. wrr_floor grants one guaranteed promotion to 255 after starvation_ms (default 10s).">
-            <div class="quiz-kicker">Checkpoint Quiz 2 / 4</div>
+            <div class="quiz-kicker">Checkpoint Quiz 3 / 5</div>
             <div class="quiz-q">Non-interactive tasks normally cap at <code>eff_prio = 199</code>. What prevents a <code>batch</code> task from starving forever under heavy <code>interactive</code> load?</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. Clients manually retry with priority 255 until accepted.</button>
@@ -497,7 +645,7 @@
 
           <!-- Quiz 3 -->
           <div class="quiz-card" data-correct="0" data-explain="With expected_members: 2 and quorum: 2, as soon as the 1st member fails, completed (0) + active (1) < required (2). OASP §9.2 immediately transitions the group to failed (quorum_unreachable) and cancels the remaining sibling if cancel_on_fail is true.">
-            <div class="quiz-kicker">Checkpoint Quiz 3 / 4</div>
+            <div class="quiz-kicker">Checkpoint Quiz 4 / 5</div>
             <div class="quiz-q">A group has <code>policy: {"quorum": 2}</code>, <code>expected_members: 2</code>, and <code>cancel_on_fail: true</code>. Member 1 fails while Member 2 is still decoding. What does an OASP server do?</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. Immediately emits <code>group.failed (quorum_unreachable)</code> and cancels Member 2 in-engine.</button>
@@ -591,7 +739,7 @@
 
           <!-- Quiz 4 -->
           <div class="quiz-card" data-correct="1" data-explain="Registering the subscriber with watermark min_live_seq = latest and snapshotting (after_seq, latest] INSIDE the same mutex lock makes it impossible for an event to slip between replay and live streaming or be delivered twice.">
-            <div class="quiz-kicker">Checkpoint Quiz 4 / 4</div>
+            <div class="quiz-kicker">Checkpoint Quiz 5 / 5</div>
             <div class="quiz-q">How does <code>task.attach</code> guarantee zero dropped events AND zero duplicate events during a live reconnect?</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. It pauses the entire GPU cluster for 1 second while replaying events.</button>

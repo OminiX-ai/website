@@ -117,6 +117,56 @@
   }
 
   // =========================================================================
+  // ANIMATION 0: Three Generations — Chat Completions vs Responses vs OASP
+  // =========================================================================
+  const genSteps = isZh
+    ? [
+        { short: "同一真实负载", text: "同一台本地 GPU 集群上同时来了 3 类请求：① 后台 40K 上下文压缩、② 3 路共享代码库的编程子智能体、③ 人类实时语音提问（要求 < 300ms 首字响应）。看看三代协议各自怎么应对！" },
+        { short: "第 1 代：Chat Completions", text: "Chat Completions（2023）为无状态云端聊天设计：每轮重发完整历史 → 3 路重复预填充；盲目 FIFO → 人类语音卡死在 40K 后台任务之后（TTFT > 4,200 ms）；落败分支继续白烧 GPU！" },
+        { short: "第 2 代：Responses API", text: "Responses（2025）为云端单智能体线性循环设计：previous_response_id 省去了单线程重发，但依然没有分支 KV 树、没有优先级/分块抢占、没有多智能体 race 取消——语音依然被后台堵死！" },
+        { short: "第 3 代：OASP 控制平面", text: "OASP（2026）为本地多智能体与有限 GPU 设计：ctx.fork 1 次预热 3 路共享；interactive 在分块边界抢占 background（TTFT 185 ms）；race 胜出后引擎内瞬间杀死 2 个落败分支！" },
+        { short: "分层共存：兼容演进", text: "无需重写旧代码：OminiX-API 网关把 /v1/chat/completions 与 /v1/responses 直接下沉翻译到 OASP 原语之上，旧 SDK 无缝兼容，原生智能体直连 OASP 获得全部控制力。" }
+      ]
+    : [
+        { short: "Same Live Workload", text: "One local GPU cluster receives 3 simultaneous workloads: (1) a 40K background compaction job, (2) a 3-branch coding swarm sharing one repo, and (3) a live human voice turn needing < 300 ms TTFT. Watch how each generation handles it!" },
+        { short: "Gen 1: Chat Completions", text: "Chat Completions (2023) solved stateless cloud chatbots: blind FIFO traps the human voice turn behind the 40K background job (TTFT > 4,200 ms), 3 branches recompute the same prefix 3×, and losing branches burn slots." },
+        { short: "Gen 2: Responses API", text: "Responses (2025) solved stateful single-agent cloud loops: previous_response_id avoids resending one linear thread, but it still lacks branching KV trees, priority/chunk preemption, and race sibling cancellation—voice still stalls!" },
+        { short: "Gen 3: OASP Control Plane", text: "OASP (2026) solves local multi-agent OS scheduling: ctx.fork warms once for all 3 branches, interactive preempts background at a 4K chunk boundary (185 ms TTFT), and race cancels 2 losers in-engine!" },
+        { short: "Layered Coexistence", text: "No forced rewrite: OminiX-API lowers /v1/chat/completions and /v1/responses directly onto OASP primitives—legacy SDKs keep working while native agent runtimes unlock full hardware control." }
+      ];
+
+  mountAnimator("anim-generations", genSteps, (svg, s) => {
+    const activeGen = [0, 1, 2, 3, 4][s];
+    // Highlight active column card (1=CC, 2=Resp, 3=OASP)
+    const strokes = [
+      ["#2d323a", "#2d323a", "#2d323a"],
+      ["#f58b8b", "#2d323a", "#2d323a"],
+      ["#2d323a", "#f0c97a", "#2d323a"],
+      ["#2d323a", "#2d323a", "#9ad7b4"],
+      ["#a9b6ef", "#a9b6ef", "#9ad7b4"]
+    ][s];
+    const opacities = [
+      ["0.75", "0.75", "0.75"],
+      ["1", "0.3", "0.3"],
+      ["0.3", "1", "0.3"],
+      ["0.3", "0.3", "1"],
+      ["0.92", "0.92", "1"]
+    ][s];
+    ["cc", "rs", "oa"].forEach((k, i) => {
+      setAttr(svg, `#gen-card-${k}`, "stroke", strokes[i]);
+      setAttr(svg, `#gen-card-${k}`, "opacity", opacities[i]);
+    });
+    // Voice TTFT meter widths (max 210: lower bar = faster!)
+    setAttr(svg, "#gen-bar-cc", "width", s >= 1 ? 205 : 20);
+    setAttr(svg, "#gen-bar-rs", "width", s >= 2 ? 195 : 20);
+    setAttr(svg, "#gen-bar-oa", "width", s >= 3 ? 28 : 20);
+    setText(svg, "#gen-ttft-cc", s >= 1 ? "Voice TTFT: ~4,200 ms (BLOCKED)" : "Voice TTFT: —");
+    setText(svg, "#gen-ttft-rs", s >= 2 ? "Voice TTFT: ~4,100 ms (BLOCKED)" : "Voice TTFT: —");
+    setText(svg, "#gen-ttft-oa", s >= 3 ? "Voice TTFT: 185 ms (PREEMPTED!)" : "Voice TTFT: —");
+    setAttr(svg, "#gen-bridge", "opacity", activeGen === 4 ? "1" : "0");
+  });
+
+  // =========================================================================
   // ANIMATION 1: KV Prefix Tree (ctx.fork) vs. Stateless Chat Completions
   // =========================================================================
   const kvSteps = isZh

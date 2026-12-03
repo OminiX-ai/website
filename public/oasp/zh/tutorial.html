@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OASP 101 — 面向高校计算机学生的 14 分钟动画互动教程</title>
-  <meta name="description" content="面向本科与研究生计算机学生的 14 分钟互动动画系统课：用操作系统视角彻底讲透 OASP 的 KV 前缀树、GPU 优先级/EDF 调度、分块抢占、多智能体竞态任务组、原子事件重放与可运行 Python 客户端。">
+  <title>OASP 101 — 面向高校计算机学生的 16 分钟动画互动教程</title>
+  <meta name="description" content="面向本科与研究生计算机学生的 16 分钟互动动画系统课：彻底讲透为什么需要 OASP、Chat Completions vs Responses vs OASP 分别由谁提出并解决什么问题，配套 5 组动画、5 道随堂测验与 Python 实战。">
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/tutorial.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/tutorial.html">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/tutorial.html">
@@ -40,7 +40,7 @@
     </div>
     <div class="wrap mobile-nav" aria-label="移动端导航">
       <a href="index.html">概览</a>
-      <a href="tutorial.html" aria-current="page">互动教程 (14分)</a>
+      <a href="tutorial.html" aria-current="page">互动教程 (16分)</a>
       <a href="spec.html">正式规范</a>
       <a href="schema.html">协议参考</a>
     </div>
@@ -50,9 +50,9 @@
     <div class="doc-shell">
       <!-- Sticky Course Syllabus Rail -->
       <aside class="toc" aria-label="课程大纲">
-        <div class="toc-title">OASP 101 · 14 分钟系统课</div>
+        <div class="toc-title">OASP 101 · 16 分钟系统课</div>
         <a href="#intro" class="active">课程导览</a>
-        <a href="#ch1">第 1 章 · 把推理引擎当 OS（2分）</a>
+        <a href="#ch1">第 1 章 · 为何需要 OASP？三代协议演进（4分）</a>
         <a href="#ch2">第 2 章 · KV 前缀树内存（3分）</a>
         <a href="#ch3">第 3 章 · 无饥饿 GPU 调度（3分）</a>
         <a href="#ch4">第 4 章 · 多智能体任务组（2.5分）</a>
@@ -62,7 +62,7 @@
         <div class="progress-box">
           <div class="progress-label">
             <span id="read-prog-pct">阅读进度 0%</span>
-            <span id="quiz-stat">测验进度 0/4</span>
+            <span id="quiz-stat">测验进度 0/5</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="read-prog-fill"></div>
@@ -78,21 +78,21 @@
             <span class="dot" aria-hidden="true"></span>
             <strong>计算机系统互动教程</strong>
             <span class="sep">/</span>
-            <span>约 14 分钟</span>
+            <span>约 16 分钟</span>
             <span class="sep">/</span>
-            <span>4 组交互动画 + 4 道随堂测验</span>
+            <span>5 组交互动画 + 5 道随堂测验</span>
           </div>
           <h1 style="font-size:clamp(30px,4vw,48px);margin:0 0 14px">OASP 101：本地大模型智能体的操作系统</h1>
           <p class="hero-lead" style="max-width:740px">
             如果你学过大学本科的<strong>《操作系统》</strong>或<strong>《计算机网络》</strong>，其实你已经掌握了一半 OASP 的核心思想。
-            在接下来的 14 分钟里，你会从第一性原理理解云端 HTTP 补全接口为何会拖慢本地 GPU，
-            亲手播放并单步调试 <strong>4 组动态系统架构动画</strong>，完成 4 道随堂自测，并用 45 行零依赖 Python 写出你的第一个 OASP 客户端。
+            在接下来的 16 分钟里，我们会先从第一性原理讲清楚 <code>/v1/chat/completions</code>、<code>/v1/responses</code> 与 <code>OASP</code>
+            分别<strong>为谁而造、解决什么问题、在何处失效</strong>，随后亲手操控 <strong>5 组动态系统架构动画</strong>、完成 5 道随堂自测，并用 45 行零依赖 Python 写出你的第一个 OASP 客户端。
           </p>
 
           <div class="course-meta" style="margin-top:18px">
             <span class="pill good">受众：计算机本科 / 研究生</span>
             <span class="pill ref">前置知识：基础 OS、HTTP 与 JSON</span>
-            <span class="pill accent">建议学时：14 分钟</span>
+            <span class="pill accent">建议学时：16 分钟</span>
             <span class="pill warn">协议版本：oasp/1.0-draft</span>
           </div>
 
@@ -109,22 +109,159 @@
 
         <!-- CHAPTER 1 -->
         <section id="ch1">
-          <div class="chapter-badge">第 1 章 <span class="time-pill">约 2 分钟</span></div>
-          <h2><span class="sec-num">01</span> 为什么本地推理引擎需要一台「操作系统」？</h2>
+          <div class="chapter-badge">第 1 章 <span class="time-pill">约 4 分钟</span></div>
+          <h2><span class="sec-num">01</span> 为什么必须有 OASP？三代「智能体 ↔ 大模型」协议的演进与分工</h2>
           <p>
-            想象一下：假如你电脑上的 Linux 内核<strong>没有虚拟内存</strong>、<strong>没有进程优先级</strong>、
-            <strong>没有时间片抢占</strong>，也<strong>没有 <code>SIGKILL</code></strong>。
-            每当程序等待磁盘 I/O 时，它必须丢掉所有内存数据下次从头重算；后台的压缩备份脚本一旦启动，你的鼠标键盘就得卡死好几秒。
-          </p>
-          <p>
-            这恰恰就是今天 AI 智能体通过 <code>/v1/chat/completions</code> 调用本地大模型的真实困境。
-            无状态 HTTP 补全接口原本是为云端按次计费设计的——假设只有一个用户一次发一条消息。
-            但当你在一台 Mac Studio 或实验室 GPU 集群上同时跑编程智能体（读 5 万 Token 仓库）、多智能体蜂群（4 路并发探索）和实时语音对话时，
-            缺失操作系统原语的代价会立刻暴露无遗。
+            每一代协议都不是凭空发明的，而是为了解决某个时代最痛的工程瓶颈。要彻底弄懂<strong>为什么需要 OASP</strong>、
+            以及为什么 <code>/v1/chat/completions</code> 和 <code>/v1/responses</code> 都无法替代它，
+            最有效的方法就是逐一拆解每一代协议：<strong>它是为谁设计的？它到底在解决什么问题？它的隐含假设在哪里失效了？</strong>
           </p>
 
+          <h3>1.1 三代协议分别「为谁而生、解决什么问题」？</h3>
+          <div class="grid-3" style="margin-block:14px 18px">
+            <article class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span class="pill danger">第 1 代 · 2023</span>
+                <code style="font-size:11px">/v1/chat/completions</code>
+              </div>
+              <h3>无状态云端聊天 RPC</h3>
+              <ul class="wwh-list">
+                <li><strong>服务对象：</strong> 公有云模型厂商与通过公网接入的 Web 聊天应用开发者。</li>
+                <li><strong>解决的问题：</strong> 云端水平扩展与按 Token 计费的极简性。客户端每轮上传完整 <code>messages[]</code>，云端负载均衡器可以把第 5 轮发给任意一台机器。</li>
+                <li><strong>隐含假设：</strong> 每次 HTTP 请求彼此独立、优先级完全相同，面对的是「无限大」的云端算力池，调用方无须关心显存或调度。</li>
+                <li><strong>智能体时代的崩塌点：</strong> 40 轮编程会话每轮重传数 MB JSON，多分支蜂群把同一份 14K–60K 仓库前缀重复预填充 <em>N</em> 次，盲目 FIFO 让后台任务直接卡死实时用户。</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span class="pill warn">第 2 代 · 2025</span>
+                <code style="font-size:11px">/v1/responses</code>
+              </div>
+              <h3>有状态云端单智能体循环</h3>
+              <ul class="wwh-list">
+                <li><strong>服务对象：</strong> 在云端平台构建<strong>单线程</strong>智能体、使用云商托管工具（搜索、代码解释器、推理项）的开发者。</li>
+                <li><strong>解决的问题：</strong> 通过 <code>previous_response_id</code> 省去单条对话链的客户端重发，引入服务端会话存储（<code>store</code>）、缓存提示键（<code>prompt_cache_key</code>）与后台轮询。</li>
+                <li><strong>隐含假设：</strong> 一个智能体 = 一条线性对话链，背后是不透明的云商黑盒——显存分层、副本路由和 GPU 调度只暴露成粗粒度计费档位（<code>service_tier</code>）。</li>
+                <li><strong>本地多智能体的缺口：</strong> 依然<strong>没有分支 KV 树与换页提示</strong>、<strong>没有负载分类 / 优先级 / 双截止时间 / 分块抢占</strong>、<strong>没有多智能体 <code>race</code>/<code>quorum</code> 任务组</strong>、<strong>没有闭环硬件遥测</strong>，且把文本存储与 KV 缓存耦合在一起。</li>
+              </ul>
+            </article>
+
+            <article class="card" style="border-color:color-mix(in srgb, var(--accent) 55%, transparent)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span class="pill good">第 3 代 · 2026</span>
+                <code style="font-size:11px">OASP（1.0-draft）</code>
+              </div>
+              <h3>智能体 ↔ 推理引擎的 OS 控制平面</h3>
+              <ul class="wwh-list">
+                <li><strong>服务对象：</strong> 智能体运行时开发者（编程智能体、蜂群编排器、实时语音应用）<strong>以及</strong>本地/私有化推理引擎团队（<code>dsv41-serve</code>、<code>OminiX-MLX</code>、SGLang、vLLM、llama.cpp）。</li>
+                <li><strong>解决的问题：</strong> 把有限的本地或集群 GPU 显存与算力变成确定性、多租户的操作系统执行底座——原生提供 KV 前缀树、优先级/截止时间/抢占调度、关联任务组、内核 UID 权限上限与闭环遥测。</li>
+                <li><strong>架构洞察：</strong> 正如 <strong>MCP</strong> 统一了「智能体↔工具」、<strong>A2A</strong> 统一了「智能体↔智能体」，<strong>OASP</strong> 补齐了最后一块开放标准「智能体↔推理引擎」——同时在网关层无损兼容 <code>/v1/responses</code>！</li>
+              </ul>
+            </article>
+          </div>
+
+          <h3>1.2 同一真实压力测试：看三代协议的现场差距</h3>
+          <p>
+            假设学校实验室的 Mac Studio 或 GPU 服务器在<strong>同一秒</strong>涌入三类任务：
+            ① 一条 40K Token 的后台上下文压缩任务、② 共享同一仓库的 3 路编程子智能体、③ 人类用户的实时语音提问（要求 <code>&lt; 300 ms</code> 首字响应）。
+            点击下方<strong>「播放动画」</strong>对比三代协议的真实表现：
+          </p>
+
+          <!-- ANIMATION 0 (ZH): 3 GENERATIONS LIVE COMPARISON -->
+          <div class="anim-card" id="anim-generations">
+            <div class="anim-head">
+              <div class="anim-title">
+                <span class="pill accent">交互动画 0</span>
+                <span>同一本地 GPU 混合负载：Chat Completions vs. Responses vs. OASP</span>
+              </div>
+              <div class="anim-controls">
+                <button type="button" class="anim-btn primary" data-anim-play>播放动画</button>
+                <button type="button" class="anim-btn" data-anim-prev>上一步</button>
+                <button type="button" class="anim-btn" data-anim-next>下一步</button>
+                <button type="button" class="anim-btn" data-anim-speed>1.0x</button>
+                <button type="button" class="anim-btn" data-anim-reset>重置</button>
+              </div>
+            </div>
+            <div class="anim-stage">
+              <svg viewBox="0 0 920 280" xmlns="http://www.w3.org/2000/svg">
+                <g id="gen-card-cc" class="node-anim" opacity="0.75">
+                  <rect x="14" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
+                  <text x="28" y="38" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">第 1 代 · /v1/chat/completions</text>
+                  <text x="28" y="60" fill="#a8adb7" font-family="var(--sans)" font-size="11">• 上下文：3 路重传完整 14K 前缀</text>
+                  <text x="28" y="79" fill="#a8adb7" font-family="var(--sans)" font-size="11">• 队列：盲目 FIFO（无法抢占）</text>
+                  <text x="28" y="98" fill="#a8adb7" font-family="var(--sans)" font-size="11">• 蜂群：落败分支继续空转 GPU</text>
+                  <text x="28" y="117" fill="#a8adb7" font-family="var(--sans)" font-size="11">• 工具等待：被 LRU 随机驱逐</text>
+                  <rect x="28" y="142" width="256" height="16" rx="4" fill="#20242b"/>
+                  <rect id="gen-bar-cc" class="bar-anim" x="28" y="142" width="20" height="16" rx="4" fill="#f58b8b"/>
+                  <text id="gen-ttft-cc" x="28" y="180" fill="#f58b8b" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
+                  <text x="28" y="200" fill="#7d8593" font-family="var(--sans)" font-size="10.5">面向：无状态云端聊天 RPC</text>
+                </g>
+
+                <g id="gen-card-rs" class="node-anim" opacity="0.75">
+                  <rect x="317" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
+                  <text x="331" y="38" fill="#f0c97a" font-family="var(--mono)" font-size="11.5" font-weight="700">第 2 代 · /v1/responses</text>
+                  <text x="331" y="60" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ 单条线性会话（prev_resp_id）</text>
+                  <text x="331" y="79" fill="#f0c97a" font-family="var(--sans)" font-size="11">✗ 无分支 KV 树与换页提示</text>
+                  <text x="331" y="98" fill="#f0c97a" font-family="var(--sans)" font-size="11">✗ 无优先级、双截止时间与抢占</text>
+                  <text x="331" y="117" fill="#f0c97a" font-family="var(--sans)" font-size="11">✗ 无 race/quorum 组内取消</text>
+                  <rect x="331" y="142" width="256" height="16" rx="4" fill="#20242b"/>
+                  <rect id="gen-bar-rs" class="bar-anim" x="331" y="142" width="20" height="16" rx="4" fill="#f0c97a"/>
+                  <text id="gen-ttft-rs" x="331" y="180" fill="#f0c97a" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
+                  <text x="331" y="200" fill="#7d8593" font-family="var(--sans)" font-size="10.5">面向：云端单智能体线性循环</text>
+                </g>
+
+                <g id="gen-card-oa" class="node-anim" opacity="0.75">
+                  <rect x="620" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
+                  <text x="634" y="38" fill="#9ad7b4" font-family="var(--mono)" font-size="11.5" font-weight="700">第 3 代 · OASP（1.0-draft）</text>
+                  <text x="634" y="60" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ ctx.fork 树 1 次预热（99% 命中）</text>
+                  <text x="634" y="79" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ pause_in_slot + wrr_floor</text>
+                  <text x="634" y="98" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ race 胜出后引擎内杀死落败者</text>
+                  <text x="634" y="117" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ tool_wait 分级换页 + 零丢包重放</text>
+                  <rect x="634" y="142" width="256" height="16" rx="4" fill="#20242b"/>
+                  <rect id="gen-bar-oa" class="bar-anim" x="634" y="142" width="20" height="16" rx="4" fill="#9ad7b4"/>
+                  <text id="gen-ttft-oa" x="634" y="180" fill="#9ad7b4" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
+                  <text x="634" y="200" fill="#7d8593" font-family="var(--sans)" font-size="10.5">面向：本地多智能体 OS 控制平面</text>
+                </g>
+
+                <g id="gen-bridge" class="node-anim" opacity="0">
+                  <rect x="14" y="228" width="892" height="40" rx="8" fill="rgba(169,182,239,0.16)" stroke="#a9b6ef"/>
+                  <text x="460" y="252" text-anchor="middle" fill="#f4f1ea" font-family="var(--sans)" font-size="12" font-weight="700">平滑共存：OminiX-API 将 /v1/chat/completions 与 /v1/responses 无损下沉至 OASP，无需抛弃现有 SDK！</text>
+                </g>
+              </svg>
+            </div>
+            <div class="anim-foot">
+              <div class="anim-step-dots" data-anim-dots></div>
+              <div class="anim-caption" data-anim-caption></div>
+            </div>
+          </div>
+
+          <h3>1.3 第一天就会撞上的四大真实故障（为什么不能靠打补丁解决）</h3>
+          <div class="grid-2" style="margin-block:12px 18px">
+            <article class="card">
+              <span class="pill danger" style="margin-bottom:6px">痛点 1 · 算力雪崩</span>
+              <h3>6 路编程子智能体同时读同一仓库</h3>
+              <p>编排器派出 6 个子智能体排查同一个 30K 代码库。用 Chat Completions，GPU 要白白重复预填充 <code>180,000</code> Token；用 Responses，线性 <code>previous_response_id</code> 无法显式一次预热、L1 锁页并在任务结束时级联销毁子树。</p>
+            </article>
+            <article class="card">
+              <span class="pill warn" style="margin-bottom:6px">痛点 2 · 延迟崩塌</span>
+              <h3>语音对话被后台压缩卡死 4 秒</h3>
+              <p>一条 40K 的后台记忆抽取请求比人类语音早 10 ms 进入引擎。没有负载分类、截止时间与分块抢占，用户只能盯着卡死的界面苦等 4 秒，而后台任务其实完全可以礼让 1.5 秒。</p>
+            </article>
+            <article class="card">
+              <span class="pill ref" style="margin-bottom:6px">痛点 3 · 10 秒 pytest 陷阱</span>
+              <h3>工具等待期间显存盲目抖动</h3>
+              <p>智能体跑单元测试需要 10 秒。Chat Completions 与 Responses 都无法通知引擎「我 10 秒后再回来，先把我的 2 GB KV 降级到主机内存，第 9.5 秒再预热回显存」——结果不是白占显存就是被 LRU 随机逐出。</p>
+            </article>
+            <article class="card">
+              <span class="pill accent" style="margin-bottom:6px">痛点 4 · 僵尸分支与断线</span>
+              <h3>Best-of-N 算力空转与 SSE 丢字</h3>
+              <p>3 路投机分支竞速修 Bug，分支 2 率先跑通，但分支 1 和 3 在 HTTP 断开前继续白烧解码步。更糟的是 Wi-Fi 抖动一下，SSE 流直接丢失 Token，重试还可能制造重复生成。</p>
+            </article>
+          </div>
+
           <div class="analogy-box">
-            <strong>操作系统教材对照表：</strong> 可以把 OASP 推理集群直接理解为一台专为 Transformer GPU 设计的迷你分布式内核：
+            <strong>操作系统教材对照表：</strong> 可以把 OASP 直接理解为把经典 Linux / OSTEP 操作系统抽象搬到 Transformer GPU 上：
           </div>
 
           <div class="table-wrap" style="margin-block:14px 18px">
@@ -132,24 +269,24 @@
               <thead>
                 <tr>
                   <th>经典 OS 概念（OSTEP / Linux）</th>
-                  <th>无状态 HTTP 接口的痛点</th>
+                  <th>Chat Completions 与 Responses 的缺失</th>
                   <th>OASP 1.0 对应原语</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><strong>写时复制 <code>fork()</code> 与页表</strong></td>
-                  <td>每个子智能体反复重发并重算同一份 14K 前缀</td>
+                  <td>反复重发全文或仅支持单线链，缺乏显式上下文树</td>
                   <td><code>ctx.fork(warm:"eager")</code> 不可变 KV 前缀树</td>
                 </tr>
                 <tr>
                   <td><strong>锁页与换页提示（<code>mlock</code> / <code>madvise</code>）</strong></td>
-                  <td>跑工具等待时 LRU 随机把活跃对话 KV 逐出显存</td>
+                  <td>工具等待期间被 LRU 随机逐出</td>
                   <td><code>ctx.pin</code> 租约 + <code>ctx.hint("tool_wait" / "prefetch")</code></td>
                 </tr>
                 <tr>
                   <td><strong>优先级 + EDF + 公平份额调度</strong></td>
-                  <td>后台压缩任务在 FIFO 队列里堵死实时语音/聊天</td>
+                  <td>盲目 FIFO 或不透明的云端计费档位</td>
                   <td>5 级负载分类、<code>0..255</code> 优先级、双截止时间与 <code>wrr_floor</code></td>
                 </tr>
                 <tr>
@@ -159,23 +296,29 @@
                 </tr>
                 <tr>
                   <td><strong>进程组与 <code>SIGKILL</code></strong></td>
-                  <td>Best-of-N 胜出后，落败分支仍继续白白空转 GPU</td>
-                  <td><code>group.create(policy:"race")</code> + 引擎内秒级兄弟取消</td>
+                  <td>Best-of-N 落败分支持续浪费 GPU 槽位</td>
+                  <td><code>group.create(policy:"race")</code> + 引擎内兄弟取消</td>
                 </tr>
                 <tr>
                   <td><strong><code>/proc</code> 遥测与 <code>SO_PEERCRED</code></strong></td>
-                  <td>客户端对排队时延盲人摸象；本地 socket 缺少多用户隔离</td>
+                  <td>对排队时延和 KV 驻留一无所知；仅靠 HTTP Key</td>
                   <td><code>engine/state</code>、<code>kv/residency</code>、内核 UID ACL 与权限钳制</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <p>
-            放在整个开放智能体生态里看，<strong>OUP / AG-UI</strong> 管界面、<strong>MCP</strong> 管工具、
-            <strong>A2A</strong> 管智能体互联，而 <strong>OASP</strong> 补齐了最后也是最贴近算力底座的一环——<strong>智能体 ↔ 推理引擎</strong>，
-            底层采用全双工 JSON-RPC 2.0（同机 Unix 域套接字仅 <code>117 µs</code> p50，跨机采用 LAN/RDMA WebSocket）。
-          </p>
+          <!-- Quiz 1 / 5 (ZH) -->
+          <div class="quiz-card" data-correct="2" data-explain="/v1/responses 解决了云端单智能体的线性状态维护，但依然缺少显式分支 KV 树与换页提示、工作负载优先级与分块抢占、多智能体 race/quorum 组内取消以及本地 GPU 闭环遥测——这正是 OASP 存在的根本原因。">
+            <div class="quiz-kicker">随堂测验 1 / 5</div>
+            <div class="quiz-q">OpenAI 的 <code>/v1/responses</code> 已经提供了 <code>previous_response_id</code> 和 <code>prompt_cache_key</code>，为什么本地/集群 GPU 上仍然需要 OASP？</div>
+            <div class="quiz-opts">
+              <button type="button" class="quiz-opt">A. 因为 <code>/v1/responses</code> 不支持流式输出或工具调用。</button>
+              <button type="button" class="quiz-opt">B. 因为 OASP 放弃了 JSON，强制使用私有二进制协议。</button>
+              <button type="button" class="quiz-opt">C. 因为 <code>/v1/responses</code> 面向云端单线会话，缺少分支 KV 树与换页提示、负载优先级与分块抢占、多智能体 <code>race</code>/<code>quorum</code> 任务组与闭环引擎遥测。</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
         </section>
 
         <!-- CHAPTER 2 -->
@@ -284,7 +427,7 @@
 
           <!-- Quiz 1 (ZH) -->
           <div class="quiz-card" data-correct="1" data-explain="BPE 分词器可能将根前缀末尾字符与子分叉开头字符合并为不同 Token ID。在 warm:'eager' 时裁剪末尾边界 Token，可保证子分叉与缓存实现 >= 99% 精确前缀对齐。">
-            <div class="quiz-kicker">随堂测验 1 / 4</div>
+            <div class="quiz-kicker">随堂测验 2 / 5</div>
             <div class="quiz-q">为什么 OASP §7.1 强制引擎在 <code>ctx.fork(warm: "eager")</code> 预热时裁剪末尾边界 Token？</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. 通过量化把 KV 显存占用直接压缩一半。</button>
@@ -386,7 +529,7 @@
 
           <!-- Quiz 2 (ZH) -->
           <div class="quiz-card" data-correct="2" data-explain="非交互任务正常封顶 199，若没有保底机制，持续不断的高优交互流量（>=200）会让低优任务永远饿死。wrr_floor 在等待超过 starvation_ms（默认 10 秒）后授予一次突破上限的 255 保底提权。">
-            <div class="quiz-kicker">随堂测验 2 / 4</div>
+            <div class="quiz-kicker">随堂测验 3 / 5</div>
             <div class="quiz-q">非交互任务老化后最高只能到 <code>eff_prio = 199</code>，那么持续不断的高优 <code>interactive</code> 流量下，什么机制防止 <code>batch</code> 任务永久饥饿？</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. 客户端不断用优先级 255 重试直到通过。</button>
@@ -468,7 +611,7 @@
 
           <!-- Quiz 3 (ZH) -->
           <div class="quiz-card" data-correct="0" data-explain="expected_members=2 且 quorum=2 时，第 1 个成员失败后 completed(0)+active(1) < required(2)，法定人数已不可能达成。OASP §9.2 要求立即跃迁为 failed（quorum_unreachable）并在 cancel_on_fail=true 时引擎内取消成员 2。">
-            <div class="quiz-kicker">随堂测验 3 / 4</div>
+            <div class="quiz-kicker">随堂测验 4 / 5</div>
             <div class="quiz-q">一个任务组配置了 <code>policy: {"quorum": 2}</code>、<code>expected_members: 2</code> 与 <code>cancel_on_fail: true</code>。成员 1 失败时成员 2 仍在解码，OASP 服务端会怎么做？</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. 立即推送 <code>group.failed (quorum_unreachable)</code> 并在引擎内取消成员 2。</button>
@@ -558,7 +701,7 @@
 
           <!-- Quiz 4 (ZH) -->
           <div class="quiz-card" data-correct="1" data-explain="在同一把任务互斥锁内同时完成 (after_seq, latest] 快照与实时订阅水位 min_live_seq = latest 注册，从并发逻辑上彻底消除事件漏发和重复投递的竞态窗口。">
-            <div class="quiz-kicker">随堂测验 4 / 4</div>
+            <div class="quiz-kicker">随堂测验 5 / 5</div>
             <div class="quiz-q"><code>task.attach</code> 是如何在断线重连并发竞态下保证「零遗漏、零重复」的？</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. 重放期间将整个 GPU 集群全局暂停 1 秒。</button>

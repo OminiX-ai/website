@@ -25,7 +25,7 @@
       </a>
       <nav aria-label="Primary">
         <a href="index.html" aria-current="page">Overview</a>
-        <a href="tutorial.html">Course (14m)</a>
+        <a href="tutorial.html">Course (16m)</a>
         <a href="#why-what-how">Why · What · How</a>
         <a href="#comparison">Compare APIs</a>
         <a href="spec.html">Formal Spec</a>
@@ -42,7 +42,7 @@
     </div>
     <div class="wrap mobile-nav" aria-label="Mobile navigation">
       <a href="index.html" aria-current="page">Overview</a>
-      <a href="tutorial.html">Course (14m)</a>
+      <a href="tutorial.html">Course (16m)</a>
       <a href="#why-what-how">Why/What/How</a>
       <a href="#comparison">Compare</a>
       <a href="spec.html">Spec</a>
@@ -71,7 +71,7 @@
             for local and LAN/RDMA inference clusters.
           </p>
           <div class="hero-cta">
-            <a class="btn-primary" href="tutorial.html">Start 14-Min Animated Course</a>
+            <a class="btn-primary" href="tutorial.html">Start 16-Min Animated Course</a>
             <a class="btn-outline" href="spec.html">Read Formal Specification</a>
             <a class="btn-outline" href="schema.html">Wire Reference</a>
             <a class="btn-ghost" href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
@@ -210,12 +210,30 @@
           <div>
             <h2>Comparing <code>/v1/chat/completions</code>, <code>/v1/responses</code> &amp; OASP</h2>
             <p>
-              OASP does not force you to abandon OpenAI SDKs: gateways lower <code>/v1/chat/completions</code>
-              and <code>/v1/responses</code> directly onto OASP primitives (§12.2), while native agent runtimes
-              speak OASP for full KV tree, scheduling, group, and telemetry control.
+              Each protocol generation was designed for a different audience and problem. OASP does not
+              force you to abandon OpenAI SDKs: gateways lower <code>/v1/chat/completions</code> and
+              <code>/v1/responses</code> onto OASP (§12.2), while native agent runtimes speak OASP directly.
             </p>
           </div>
           <span class="tag">§2, §12 · Protocol Comparison</span>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:18px">
+          <article class="card">
+            <span class="pill danger" style="margin-bottom:8px">Gen 1 · /v1/chat/completions</span>
+            <h3>Who &amp; What It Solved</h3>
+            <p><strong>Built for:</strong> Cloud providers &amp; web chat apps.<br><strong>Solves:</strong> Stateless horizontal routing &amp; per-token billing over the public internet.<br><strong>Breaks when:</strong> Multi-turn agents resend 60K contexts, fan out into swarms, or compete with interactive traffic in blind FIFO queues.</p>
+          </article>
+          <article class="card">
+            <span class="pill warn" style="margin-bottom:8px">Gen 2 · /v1/responses</span>
+            <h3>Who &amp; What It Solved</h3>
+            <p><strong>Built for:</strong> Cloud single-agent loops with hosted tools.<br><strong>Solves:</strong> Eliminates linear client history resending (<code>previous_response_id</code>) &amp; adds server-side state.<br><strong>Breaks when:</strong> You need branching KV trees, priority/chunk preemption, <code>race</code>/<code>quorum</code> groups, or live local GPU visibility.</p>
+          </article>
+          <article class="card" style="border-color:color-mix(in srgb, var(--accent) 55%, transparent)">
+            <span class="pill good" style="margin-bottom:8px">Gen 3 · OASP (1.0-draft)</span>
+            <h3>Who &amp; What It Solves</h3>
+            <p><strong>Built for:</strong> Agent runtime &amp; local/cluster inference engine builders.<br><strong>Solves:</strong> Turns finite local/RDMA GPUs into an open OS control plane—KV trees, deadlines, preemption, swarm groups, ACL ceilings &amp; closed-loop telemetry.</p>
+          </article>
         </div>
 
         <div class="table-wrap">
