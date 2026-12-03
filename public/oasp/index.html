@@ -25,11 +25,11 @@
       </a>
       <nav aria-label="Primary">
         <a href="index.html" aria-current="page">Overview</a>
+        <a href="#why-what-how">Why · What · How</a>
+        <a href="#comparison">Compare APIs</a>
         <a href="spec.html">Formal Spec</a>
         <a href="schema.html">Wire Reference</a>
-        <a href="#wire-explorer">Wire Explorer</a>
-        <a href="#sched-sim">Scheduler Sim</a>
-        <a href="#benchmarks">Benchmarks</a>
+        <a href="#sched-sim">Simulator</a>
       </nav>
       <div class="top-actions">
         <div class="lang-switch" role="group" aria-label="Language">
@@ -42,10 +42,10 @@
     </div>
     <div class="wrap mobile-nav" aria-label="Mobile navigation">
       <a href="index.html" aria-current="page">Overview</a>
+      <a href="#why-what-how">Why/What/How</a>
+      <a href="#comparison">Compare</a>
       <a href="spec.html">Formal Spec</a>
       <a href="schema.html">Wire Reference</a>
-      <a href="#wire-explorer">Wire Explorer</a>
-      <a href="#sched-sim">Scheduler Sim</a>
     </div>
   </header>
 
@@ -126,6 +126,196 @@
         </aside>
       </section>
     </div>
+
+    <!-- Why · What · How -->
+    <section class="section" id="why-what-how">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Why, What &amp; How OASP Works</h2>
+            <p>
+              Modern agentic workloads—coding agents, multi-branch swarms, and live voice loops—outgrow
+              stateless cloud completion APIs the moment you run them on dedicated local or LAN/RDMA GPUs.
+            </p>
+          </div>
+          <span class="tag">Mental Model · §1 – §12</span>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill accent">WHY</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">The Problem</span>
+            </div>
+            <h3>Cloud RPCs Are Blind to Local Hardware</h3>
+            <p>
+              <code>/v1/chat/completions</code> is stateless FIFO text-in/text-out; <code>/v1/responses</code>
+              adds linear server chains, yet both hide GPU memory and scheduler control from agent runtimes.
+            </p>
+            <ul class="wwh-list">
+              <li><strong>No branching KV trees:</strong> Subagent swarms re-prefill shared 100K-token prefixes or pray for implicit prefix hashing.</li>
+              <li><strong>Head-of-line blocking:</strong> Background compaction or eval batches stall interactive chat/voice turns with zero preemption or deadlines.</li>
+              <li><strong>Wasted fan-out compute:</strong> Losing branches in Best-of-N or speculative races burn GPU slots until HTTP sockets drop.</li>
+              <li><strong>Blind orchestration:</strong> Clients cannot read queue TTFT, KV tier residency, or separate transcript storage from KV slab retention.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill good">WHAT</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">The Protocol</span>
+            </div>
+            <h3>An Open Agent ↔ Engine Control Plane</h3>
+            <p>
+              OASP (<code>oasp/1.0-draft</code>) is a full-duplex <strong>JSON-RPC 2.0</strong> protocol over
+              same-host UDS (<code>0600</code> NDJSON) and LAN/RDMA WebSocket (<code>/v1/oasp/ws</code>) built
+              on four orthogonal primitives:
+            </p>
+            <ul class="wwh-list">
+              <li><strong><code>ctx.*</code> Context Trees:</strong> Immutable, ACL-scoped KV prefix handles with boundary-trimmed eager warm-up, pins, and cooperative hints.</li>
+              <li><strong><code>task.*</code> Schedulable Tasks:</strong> 5 workload classes, <code>0..255</code> priority + ceiling clamping, split TTFT/completion deadlines, and chunk preemption.</li>
+              <li><strong><code>group.*</code> Explicit Groups:</strong> <code>all</code> / <code>quorum(k)</code> / <code>race</code> with <code>group.seal</code>, in-engine sibling cancel, and <code>straggler_boost</code>.</li>
+              <li><strong><code>engine/*</code> &amp; <code>kv/*</code> Telemetry:</strong> Closed-loop per-class TTFT estimates, KV tier moves, and overload signals.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill ref">HOW</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">Execution Lifecycle</span>
+            </div>
+            <h3>Split Control Plane &amp; Zero-Waste Turns</h3>
+            <p>
+              Gateways (<code>OminiX-API</code>) own principals, ACL ceilings, KV-affinity routing, and
+              <code>/v1/responses</code> facades; engines (<code>dsv41-serve</code>, <code>OminiX-MLX</code>)
+              execute sub-millisecond queues and KV tiering.
+            </p>
+            <ul class="wwh-list">
+              <li><strong>1. Handshake:</strong> <code>oasp/hello</code> resolves <code>principal_id</code>, <code>engine_epoch_id</code>, profiles, and replay limits.</li>
+              <li><strong>2. Warm Prefix Tree:</strong> <code>ctx.fork(warm:"eager")</code> caches shared repo/system context into L1 (and survives restarts via L2 NVMe in 28 ms).</li>
+              <li><strong>3. Co-Schedule &amp; Race:</strong> <code>task.submit</code> enforces deadlines (<code>-32020</code> fast-fail), <code>eff_prio</code> + <code>wrr_floor</code>, chunk preemption, and <code>race</code> sibling cancel.</li>
+              <li><strong>4. Tool Wait &amp; Reconnect:</strong> <code>ctx.hint("tool_wait"→"prefetch")</code> shifts KV L1↔L1.5; <code>task.attach(after_seq)</code> replays across UDS↔WS with zero gaps.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Protocol Comparison: Chat Completions vs Responses vs OASP -->
+    <section class="section" id="comparison">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Comparing <code>/v1/chat/completions</code>, <code>/v1/responses</code> &amp; OASP</h2>
+            <p>
+              OASP does not force you to abandon OpenAI SDKs: gateways lower <code>/v1/chat/completions</code>
+              and <code>/v1/responses</code> directly onto OASP primitives (§12.2), while native agent runtimes
+              speak OASP for full KV tree, scheduling, group, and telemetry control.
+            </p>
+          </div>
+          <span class="tag">§2, §12 · Protocol Comparison</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th><code>/v1/chat/completions</code></th>
+                <th><code>/v1/responses</code></th>
+                <th class="col-oasp"><code>OASP (oasp/1.0-draft)</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Primary Design Goal</strong></td>
+                <td>Stateless single-turn cloud text/tool RPC</td>
+                <td>Stateful linear single-agent loop &amp; built-in cloud tools</td>
+                <td class="col-oasp"><strong>Agent ↔ local/cluster inference engine OS control plane</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Transport &amp; Multiplexing</strong></td>
+                <td>HTTP/1.1–2 POST + SSE (1 stream per request)</td>
+                <td>HTTP POST + SSE (plus optional WebSocket mode)</td>
+                <td class="col-oasp">Full-duplex multiplexed <strong>JSON-RPC 2.0</strong> over <strong>UDS (117 µs p50)</strong> &amp; LAN/RDMA <strong>WS + Binary</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Context Topology</strong></td>
+                <td>Client resends entire message array every turn</td>
+                <td>Linear chain via <code>previous_response_id</code></td>
+                <td class="col-oasp"><strong>Explicit branching KV prefix trees</strong> (<code>ctx.fork</code>, <code>ctx.inspect</code>, <code>ctx.drop(cascade)</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>KV Cache Control</strong></td>
+                <td>Implicit best-effort prefix hashing only</td>
+                <td>Opaque <code>prompt_cache_key</code> / retention hint</td>
+                <td class="col-oasp">Boundary-trimmed <code>warm:"eager"</code>, exact engine <code>token_count</code>, <code>ctx.pin</code> leases, <code>ctx.hint(tool_wait/prefetch)</code>, L1/L1.5/L2 residency</td>
+              </tr>
+              <tr>
+                <td><strong>Transcript vs. KV Retention</strong></td>
+                <td>No server state</td>
+                <td>Conflates <code>store</code> with cache unless custom extensions added</td>
+                <td class="col-oasp">Orthogonal <code>store</code> × <code>cache.write</code> matrix (§12.2)</td>
+              </tr>
+              <tr>
+                <td><strong>Priority &amp; Workload Classes</strong></td>
+                <td>None (blind FIFO)</td>
+                <td>Coarse cloud billing tier (<code>service_tier</code>)</td>
+                <td class="col-oasp"><strong>5 classes</strong> (<code>interactive</code>→<code>background</code>), <code>0..255</code> priority, <code>eff_prio</code>, <strong><code>wrr_floor</code></strong> anti-starvation, mid-flight <code>task.reprioritize</code></td>
+              </tr>
+              <tr>
+                <td><strong>Split Deadlines &amp; Shedding</strong></td>
+                <td>Client HTTP timeout only (work keeps running)</td>
+                <td>Client HTTP timeout only</td>
+                <td class="col-oasp">Server-side <code>ttft_deadline_ms</code> &amp; <code>completion_deadline_ms</code> with pre-admission <strong><code>-32020</code> fast-fail</strong> &amp; mid-decode abort</td>
+              </tr>
+              <tr>
+                <td><strong>Preemption</strong></td>
+                <td>None (long prefill blocks interactive chat)</td>
+                <td>None</td>
+                <td class="col-oasp">Honest chunk-level <strong><code>pause_in_slot</code></strong> (L1) &amp; lockstep TP <strong><code>checkpoint_l15</code></strong> slot reclamation (L2)</td>
+              </tr>
+              <tr>
+                <td><strong>Multi-Agent Fan-Out Groups</strong></td>
+                <td>None (independent HTTP requests)</td>
+                <td>None</td>
+                <td class="col-oasp"><strong><code>group.*</code></strong> (<code>all</code> / <code>quorum(k)</code> / <code>race</code>), explicit <code>expected_members</code> / <code>group.seal</code>, <strong>in-engine sibling cancel</strong>, <code>straggler_boost</code></td>
+              </tr>
+              <tr>
+                <td><strong>Disconnect Recovery &amp; Replay</strong></td>
+                <td>None (dropped SSE loses stream)</td>
+                <td>Background mode poll / <code>sequence_number</code> resume</td>
+                <td class="col-oasp"><strong>Atomic replay-to-live <code>task.attach(after_seq)</code></strong> across UDS ↔ WS, bounded ring buffer + deterministic <code>-32013</code></td>
+              </tr>
+              <tr>
+                <td><strong>Idempotency &amp; Restart Epochs</strong></td>
+                <td>No standard idempotency key or epoch</td>
+                <td>No standard restart epoch contract</td>
+                <td class="col-oasp">Principal-scoped <code>idempotency_key</code> + <strong><code>engine_epoch_id</code></strong> + L2 NVMe KV survival across engine restarts</td>
+              </tr>
+              <tr>
+                <td><strong>Closed-Loop Telemetry</strong></td>
+                <td>Post-hoc <code>usage</code> object after completion</td>
+                <td>Post-hoc <code>usage</code> object</td>
+                <td class="col-oasp">Live pushed <strong><code>engine/state</code></strong> (per-class TTFT, slots, overload) &amp; <strong><code>kv/residency</code></strong> tier transitions</td>
+              </tr>
+              <tr>
+                <td><strong>Multi-Tenant Security &amp; Ceilings</strong></td>
+                <td>API key / HTTP auth only</td>
+                <td>API key / HTTP auth only</td>
+                <td class="col-oasp">Kernel <strong><code>SO_PEERCRED</code></strong> / Bearer / mTLS principals, per-handle ACLs (<code>-32003</code>), transparent ceiling clamping (<code>effective_schedule.clamped</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Local Multimodal IPC</strong></td>
+                <td>Base64 data URLs inside JSON</td>
+                <td>Base64 / remote URL / file upload API</td>
+                <td class="col-oasp">Zero-copy <strong><code>shm://</code></strong>, allowlisted <code>file://</code>, WS Binary <code>blob://</code>, unified LLM/VLM/ASR/TTS GPU arbitration</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <!-- Split Control Plane Architecture -->
     <section class="section" id="architecture">

@@ -379,6 +379,11 @@ td {
 }
 tr:last-child td { border-bottom: none; }
 tr:hover td { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
+th.col-oasp { color: var(--accent-bright); background: color-mix(in srgb, var(--accent-soft) 80%, var(--bg-elev)); }
+td.col-oasp { background: color-mix(in srgb, var(--accent-soft) 36%, transparent); }
+.wwh-list { margin: 10px 0 0 18px; padding: 0; font-size: 13.5px; color: var(--muted); }
+.wwh-list li { margin-bottom: 6px; line-height: 1.55; }
+.wwh-list strong { color: var(--ink); }
 
 /* Benchmark KPI Strip */
 .kpi {

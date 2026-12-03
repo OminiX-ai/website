@@ -25,11 +25,11 @@
       </a>
       <nav aria-label="主导航">
         <a href="index.html" aria-current="page">概览</a>
+        <a href="#why-what-how">为何/是什么/如何</a>
+        <a href="#comparison">协议对比</a>
         <a href="spec.html">正式规范</a>
         <a href="schema.html">协议参考</a>
-        <a href="#wire-explorer">报文浏览器</a>
         <a href="#sched-sim">调度模拟器</a>
-        <a href="#benchmarks">实测基准</a>
       </nav>
       <div class="top-actions">
         <div class="lang-switch" role="group" aria-label="语言切换">
@@ -42,10 +42,10 @@
     </div>
     <div class="wrap mobile-nav" aria-label="移动端导航">
       <a href="index.html" aria-current="page">概览</a>
+      <a href="#why-what-how">为何/如何</a>
+      <a href="#comparison">协议对比</a>
       <a href="spec.html">正式规范</a>
       <a href="schema.html">协议参考</a>
-      <a href="#wire-explorer">报文浏览器</a>
-      <a href="#sched-sim">调度模拟器</a>
     </div>
   </header>
 
@@ -125,6 +125,193 @@
         </aside>
       </section>
     </div>
+
+    <!-- Why · What · How (ZH) -->
+    <section class="section" id="why-what-how">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>为什么需要 OASP？它是什么？如何运作？</h2>
+            <p>
+              当编程智能体、多分支蜂群与实时语音管线运行在专属本地或 LAN/RDMA 集群上时，
+              面向公有云设计的无状态补全 API 很快就会成为显存、延迟与吞吐的系统性瓶颈。
+            </p>
+          </div>
+          <span class="tag">核心理念 · §1 – §12</span>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill accent">WHY · 为什么</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">核心痛点</span>
+            </div>
+            <h3>云端 RPC 对本地硬件完全「失明」</h3>
+            <p>
+              <code>/v1/chat/completions</code> 是无状态 FIFO 文本问答；<code>/v1/responses</code>
+              引入了线性会话链，但两者都把 GPU 显存驻留与调度控制隐藏在黑盒背后。
+            </p>
+            <ul class="wwh-list">
+              <li><strong>缺乏分支 KV 树：</strong> 多智能体蜂群只能重复预填充 100K 共享前缀，或寄希望于隐式前缀哈希碰运气。</li>
+              <li><strong>严重的队头阻塞：</strong> 后台上下文压缩或离线评测会卡死实时对话/语音首字响应，缺乏抢占与截止时间语义。</li>
+              <li><strong>扇出算力浪费：</strong> Best-of-N 或多分支竞态（race）中落败的分支持续占满 GPU 槽位，直到 HTTP 连接超时断开。</li>
+              <li><strong>盲目编排：</strong> 客户端无法读取队列预估 TTFT、KV 驻留层级，也无法解耦会话记录存储与 KV 块保留。</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill good">WHAT · 是什么</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">协议定位</span>
+            </div>
+            <h3>开放的「智能体 ↔ 引擎」控制平面</h3>
+            <p>
+              OASP（<code>oasp/1.0-draft</code>）是运行于同机 UDS（<code>0600</code> NDJSON）与局域网/RDMA
+              WebSocket（<code>/v1/oasp/ws</code>）之上的全双工 <strong>JSON-RPC 2.0</strong> 协议，由四大正交原语构成：
+            </p>
+            <ul class="wwh-list">
+              <li><strong><code>ctx.*</code> 上下文树：</strong> 不可变、带 ACL 作用域的 KV 前缀句柄，支持边界裁剪预热、固定租约与协作式驻留提示。</li>
+              <li><strong><code>task.*</code> 可调度任务：</strong> 五级工作负载分类、<code>0..255</code> 优先级与权限钳制、双截止时间与分块抢占。</li>
+              <li><strong><code>group.*</code> 显式任务组：</strong> <code>all</code> / <code>quorum(k)</code> / <code>race</code>，配备 <code>group.seal</code>、引擎内兄弟取消与尾延迟加速。</li>
+              <li><strong><code>engine/*</code> 与 <code>kv/*</code> 遥测：</strong> 实时分等级预估 TTFT、KV 层级迁移通知与过载状态闭环反馈。</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="pill ref">HOW · 如何运作</span>
+              <span class="mono" style="font-size:11px;color:var(--quiet)">执行全流程</span>
+            </div>
+            <h3>分离式控制平面与零浪费执行循环</h3>
+            <p>
+              网关（<code>OminiX-API</code>）负责主体认证、ACL 权限上限、KV 亲和路由及 <code>/v1/responses</code>
+              兼容门面；硬件引擎（<code>dsv41-serve</code>、<code>OminiX-MLX</code>）负责亚毫秒调度与 KV 分级。
+            </p>
+            <ul class="wwh-list">
+              <li><strong>1. 握手协商：</strong> <code>oasp/hello</code> 解析 <code>principal_id</code>、<code>engine_epoch_id</code>、能力配置与重放限额。</li>
+              <li><strong>2. 预热前缀树：</strong> <code>ctx.fork(warm:"eager")</code> 将共享仓库/系统提示缓存至 L1（重启后 L2 NVMe 28 ms 温恢复）。</li>
+              <li><strong>3. 协同调度与竞态：</strong> <code>task.submit</code> 执行截止时间准入拒绝（<code>-32020</code>）、<code>eff_prio</code> + <code>wrr_floor</code>、分块抢占与 <code>race</code> 兄弟取消。</li>
+              <li><strong>4. 工具等待与断线续传：</strong> <code>ctx.hint("tool_wait"→"prefetch")</code> 协同 L1↔L1.5 换页；<code>task.attach(after_seq)</code> 跨 UDS↔WS 零丢包重放。</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Protocol Comparison (ZH): Chat Completions vs Responses vs OASP -->
+    <section class="section" id="comparison">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>协议全景对比：<code>/v1/chat/completions</code> vs. <code>/v1/responses</code> vs. OASP</h2>
+            <p>
+              采用 OASP 无需抛弃现有 OpenAI SDK：网关可将 <code>/v1/chat/completions</code> 与 <code>/v1/responses</code>
+              无损下沉至 OASP 原语（§12.2），而原生智能体运行时直连 OASP 即可获得完整的 KV 树、调度、分组与遥测控制力。
+            </p>
+          </div>
+          <span class="tag">§2, §12 · 横向对比</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>能力维度</th>
+                <th><code>/v1/chat/completions</code></th>
+                <th><code>/v1/responses</code></th>
+                <th class="col-oasp"><code>OASP（oasp/1.0-draft）</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>核心设计目标</strong></td>
+                <td>无状态单轮云端文本/工具 RPC</td>
+                <td>有状态线性单智能体循环与云端内置工具</td>
+                <td class="col-oasp"><strong>智能体 ↔ 本地/集群推理引擎操作系统级控制平面</strong></td>
+              </tr>
+              <tr>
+                <td><strong>传输与多路复用</strong></td>
+                <td>HTTP/1.1–2 POST + SSE（每请求单流）</td>
+                <td>HTTP POST + SSE（另提供可选 WebSocket 模式）</td>
+                <td class="col-oasp">全双工多路复用 <strong>JSON-RPC 2.0</strong>，支持同机 <strong>UDS（117 µs p50）</strong>与局域网/RDMA <strong>WS + 二进制帧</strong></td>
+              </tr>
+              <tr>
+                <td><strong>上下文拓扑结构</strong></td>
+                <td>每轮由客户端重发完整消息数组</td>
+                <td>基于 <code>previous_response_id</code> 的线性链</td>
+                <td class="col-oasp"><strong>显式可分叉 KV 前缀树</strong>（<code>ctx.fork</code>、<code>ctx.inspect</code>、<code>ctx.drop(cascade)</code>）</td>
+              </tr>
+              <tr>
+                <td><strong>KV 缓存控制力</strong></td>
+                <td>仅靠隐式前缀哈希尽力命中</td>
+                <td>不透明的 <code>prompt_cache_key</code> / 保留提示</td>
+                <td class="col-oasp">边界裁剪 <code>warm:"eager"</code>、精确 <code>token_count</code>、<code>ctx.pin</code> 租约、<code>ctx.hint(tool_wait/prefetch)</code> 与 L1/L1.5/L2 驻留控制</td>
+              </tr>
+              <tr>
+                <td><strong>文本存储 vs. KV 缓存</strong></td>
+                <td>无服务端状态</td>
+                <td>除非引入扩展字段，否则 <code>store</code> 与缓存保留耦合</td>
+                <td class="col-oasp">正交的 <code>store</code> × <code>cache.write</code> 控制矩阵（§12.2）</td>
+              </tr>
+              <tr>
+                <td><strong>优先级与负载分类</strong></td>
+                <td>无（盲目 FIFO）</td>
+                <td>粗粒度云端计费档位（<code>service_tier</code>）</td>
+                <td class="col-oasp"><strong>5 级工作负载分类</strong>（<code>interactive</code>→<code>background</code>）、<code>0..255</code> 优先级、<code>eff_prio</code>、<strong><code>wrr_floor</code></strong> 饥饿保底、在途 <code>task.reprioritize</code></td>
+              </tr>
+              <tr>
+                <td><strong>双截止时间与快速拒收</strong></td>
+                <td>仅客户端 HTTP 超时（后端仍继续空算）</td>
+                <td>仅客户端 HTTP 超时</td>
+                <td class="col-oasp">服务端 <code>ttft_deadline_ms</code> + <code>completion_deadline_ms</code>，准入前 <strong><code>-32020</code> 快速拒收</strong>与解码中途止损</td>
+              </tr>
+              <tr>
+                <td><strong>任务抢占</strong></td>
+                <td>无（长预填充直接阻塞交互对话）</td>
+                <td>无</td>
+                <td class="col-oasp">诚实宣告的分块级 <strong><code>pause_in_slot</code></strong>（L1）与锁步 TP <strong><code>checkpoint_l15</code></strong> 全槽位回收（L2）</td>
+              </tr>
+              <tr>
+                <td><strong>多智能体扇出任务组</strong></td>
+                <td>无（彼此孤立的 HTTP 请求）</td>
+                <td>无</td>
+                <td class="col-oasp"><strong><code>group.*</code></strong>（<code>all</code> / <code>quorum(k)</code> / <code>race</code>）、显式 <code>expected_members</code> / <code>group.seal</code>、<strong>引擎内兄弟取消</strong>与 <code>straggler_boost</code></td>
+              </tr>
+              <tr>
+                <td><strong>断线恢复与事件重放</strong></td>
+                <td>无（SSE 断开即丢失流）</td>
+                <td>后台轮询 / <code>sequence_number</code> 续读</td>
+                <td class="col-oasp"><strong>原子化重放至实时 <code>task.attach(after_seq)</code></strong>，支持 UDS ↔ WS 跨传输切换，有界环缓冲 + 确定性 <code>-32013</code></td>
+              </tr>
+              <tr>
+                <td><strong>幂等性与重启纪元</strong></td>
+                <td>无标准幂等键或进程纪元契约</td>
+                <td>无标准重启纪元契约</td>
+                <td class="col-oasp">主体隔离 <code>idempotency_key</code> + <strong><code>engine_epoch_id</code></strong> + 跨引擎重启 L2 NVMe KV 自动命中</td>
+              </tr>
+              <tr>
+                <td><strong>闭环引擎遥测</strong></td>
+                <td>仅完成后事后返回 <code>usage</code></td>
+                <td>仅完成后事后返回 <code>usage</code></td>
+                <td class="col-oasp">实时推送 <strong><code>engine/state</code></strong>（分等级 TTFT、槽位、过载）与 <strong><code>kv/residency</code></strong> 分层迁移通知</td>
+              </tr>
+              <tr>
+                <td><strong>多租户安全与配额上限</strong></td>
+                <td>仅 HTTP API Key 鉴权</td>
+                <td>仅 HTTP API Key 鉴权</td>
+                <td class="col-oasp">内核 <strong><code>SO_PEERCRED</code></strong> / Bearer / mTLS 主体解析、句柄级 ACL（<code>-32003</code>）与透明优先级钳制（<code>effective_schedule.clamped</code>）</td>
+              </tr>
+              <tr>
+                <td><strong>本地多模态 IPC</strong></td>
+                <td>JSON 内嵌 Base64 Data URL</td>
+                <td>Base64 / 远程 URL / 文件上传 API</td>
+                <td class="col-oasp">零拷贝 <strong><code>shm://</code></strong>、白名单 <code>file://</code>、WS 二进制 <code>blob://</code> 与 LLM/VLM/ASR/TTS 统一 GPU 仲裁</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <!-- Split Control Plane Architecture -->
     <section class="section" id="architecture">
