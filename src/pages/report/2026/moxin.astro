@@ -18,12 +18,12 @@ const slides = {
 };
 
 const toc = [
-  { id: 'moxin-7b', label: 'Moxin-7B and Moxin-VLM' },
-  { id: 'studio', label: 'Moxin Studio' },
   { id: 'c2rust', label: 'C2Rust' },
+  { id: 'omni-robot', label: 'Omni-Robot' },
   { id: 'phyground', label: 'PhyGround' },
   { id: 'phyworld', label: 'PhyWorld' },
-  { id: 'omni-robot', label: 'Omni-Robot' },
+  { id: 'studio', label: 'Moxin Studio' },
+  { id: 'moxin-7b', label: 'Moxin-7B and Moxin-VLM' },
   { id: 'papers', label: 'Papers and talks' },
   { id: 'related', label: 'Related 2026 research' },
 ];
@@ -55,69 +55,18 @@ const related: [string, string, string, string?][] = [
 ---
 
 <ReportLayout project="moxin" title="Moxin — 2026 Annual Report"
-  description="Moxin in 2026: Moxin-7B at the highest tier of the Model Openness Framework, the PhyGround physics benchmark, the PhyWorld world model, and world action models for real robots. 8 papers and 54K+ Hugging Face downloads."
+  description="Moxin in 2026: C2Rust code translation, world action models for real robots (Flash-WAM, ActQuant at NeurIPS 2026, Q-WAM), the PhyGround benchmark and PhyWorld world model, Moxin Studio and the fully open Moxin-7B. 8 papers and 54K+ Hugging Face downloads."
   toc={toc}>
   <Cover slot="cover" name="Moxin"
-    standfirst="Fully open foundation models, a physics benchmark, a physics-faithful world model, and world action models that run on real robots."
+    standfirst="C-to-Rust code translation, world action models that run on real robots, a physics benchmark and a physics-faithful world model, and fully open foundation models."
     glance={[
-      { v: '8', l: 'papers on arXiv' },
-      { v: '54K+', l: 'Hugging Face downloads' },
-      { v: '68.0', l: 'MATH-500 for Moxin-7B Reasoning, above Llama-3.1-70B-Instruct (64.6)' },
+      { v: '87.3%', l: 'of C programs translated into Rust that passes tests (C2Rust)' },
+      { v: '23×', l: 'faster world action model: 8.1 s to 348 ms per chunk (Flash-WAM)' },
       { v: '3.3%', l: 'PhyJudge-9B bias against human ratings (Gemini-3.1-Pro: 16.6%)' },
+      { v: '8', l: 'papers on arXiv, one at NeurIPS 2026' },
     ]} />
 
-  <Section id="moxin-7b" num={1} title="Moxin-7B and Moxin-VLM"
-    lead="A fully open 7B model family in four variants (Base, Instruct, Reasoning and VLM), released at the highest tier of the Model Openness Framework: Open Science.">
-    <Metrics items={[
-      { v: '75.44', l: 'Base: zero-shot average', n: 'Gemma-7B 73.83 · LLaMA-3.1-8B 73.79' },
-      { v: '68.0', l: 'Reasoning (GRPO): MATH-500', n: 'Llama-3.1-70B-Instruct 64.6' },
-      { v: '59.38', l: 'Instruct: OLMES average', n: 'Qwen2.5-7B-Instruct 57.61' },
-      { v: '64.68', l: 'VLM: average of 7 benchmarks', n: 'LLaVA v1.5 7B 57.21' },
-    ]} />
-    <div class="r-two">
-      <div>
-        <h3>What is released</h3>
-        <ul class="r-list">
-          <li><b>Pre-training</b> code, configs and training data: 2T+ tokens, trained for about $160K.</li>
-          <li><b>Checkpoints</b>, intermediate and final.</li>
-          <li><b>Post-training</b> recipes, through GRPO reinforcement learning.</li>
-          <li><b>Evaluation</b> scripts. All under Apache-2.0.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Adoption</h3>
-        <Metrics items={[
-          { v: '28,254', l: 'downloads across 6 models', n: 'Moxin-7B-LLM alone: 20,766' },
-          { v: '527', l: 'GitHub stars for Moxin-LLM', n: '53 forks' },
-        ]} />
-      </div>
-    </div>
-    <Links links={[
-      { label: 'Moxin-LLM', href: 'https://github.com/moxin-org/Moxin-LLM' },
-      { label: 'Moxin-VLM', href: 'https://github.com/moxin-org/Moxin-VLM' },
-      { label: 'Hugging Face', href: 'https://huggingface.co/moxin-org' },
-      { label: 'arXiv 2412.06845', href: 'https://arxiv.org/abs/2412.06845' },
-      { label: 'arXiv 2512.22208', href: 'https://arxiv.org/abs/2512.22208' },
-    ]} />
-  </Section>
-
-  <Section id="studio" num={2} title="Moxin Studio"
-    lead="A native desktop app, built in Rust with Makepad, that runs local language, vision, image, voice and speech models on Apple silicon without Python. It uses OminiX-API as its inference server.">
-    <div class="r-two wide">
-      <Figure name="moxin-studio-demo" kind="demo" alt="Moxin Studio demo: Moxin-7B VLM describes a photo, Qwen3-ASR transcribes a recording and FLUX.2-klein generates an image"
-        caption="Moxin Studio on a Mac: Moxin-7B VLM describes a photo, Qwen3-ASR transcribes a recording and FLUX.2-klein draws a cartoon." />
-      <div>
-        <dl class="r-dl">
-          <div><dt>Language and vision</dt><dd>Qwen3 8B, Moxin-7B VLM, Qwen3-VL 4B</dd></div>
-          <div><dt>Voice and speech</dt><dd>Qwen3-TTS, Qwen3-ASR 1.7B</dd></div>
-          <div><dt>Images</dt><dd>FLUX.2-klein 4B, Qwen-Image-2512, Qwen-Image-Edit-2511</dd></div>
-        </dl>
-        <Links links={[{ label: 'moxin-org/Moxin-Studio', href: 'https://github.com/moxin-org/Moxin-Studio' }]} />
-      </div>
-    </div>
-  </Section>
-
-  <Section id="c2rust" num={3} title="C2Rust"
+  <Section id="c2rust" num={1} title="C2Rust"
     lead="Qwen3.5-27B, fine-tuned in three stages (Rust pre-training, debugging-aware SFT and task SFT), translates 87.3% of 200 C programs into Rust that passes execution tests.">
     <div class="r-two">
       <div>
@@ -139,123 +88,7 @@ const related: [string, string, string, string?][] = [
     </div>
   </Section>
 
-  <Section id="phyground" num={4} title="PhyGround"
-    lead="A benchmark that scores generated video against each physical law instead of with one overall number, with an open judge so that anyone can reproduce the scores.">
-    <Figure name="phyground-framework" paper alt="PhyGround framework: a criteria-grounded physics taxonomy, a large quality-controlled human evaluation, and the PhyJudge-9B judge"
-      caption="The PhyGround framework: a physics taxonomy, a quality-controlled human study and the open PhyJudge-9B judge." />
-    <Metrics items={[
-      { v: '250', l: 'prompts with expected physical outcomes' },
-      { v: '13', l: 'physical laws', n: 'Solid-body mechanics, fluids and optics' },
-      { v: '2,000', l: 'videos from 8 models' },
-      { v: '29.5K', l: 'fine-grained human labels', n: '352 of 459 annotators kept after quality control' },
-    ]} />
-    <p class="r-p">PhyGround debuted publicly in May 2026 as one of the first results of NU-WORLD, the open world-model platform that Northeastern unveiled at the launch of its Physical AI Research (PAIR) initiative (<a href="https://coe.northeastern.edu/news/northeastern-launches-pair/" rel="noopener">announcement</a>).</p>
-
-    <h3>Benchmark examples</h3>
-    <p class="r-hint">The same prompt rendered by two models, for two of the 13 laws</p>
-    <div class="r-grid c2">
-      <Figure name="pg-gravity-ltx" kind="loop" label="Gravity · LTX-2.3-22B" alt="PhyGround gravity prompt generated by LTX-2.3-22B: two ice hockey players collide" />
-      <Figure name="pg-gravity-cosmos" kind="loop" label="Gravity · Cosmos-14B" alt="PhyGround gravity prompt generated by Cosmos-14B: two ice hockey players collide" />
-      <Figure name="pg-fluid-cosmos" kind="loop" label="Flow dynamics · Cosmos-14B" alt="PhyGround fluid prompt generated by Cosmos-14B: a blowtorch flame over a small object" />
-      <Figure name="pg-fluid-wan" kind="loop" label="Flow dynamics · Wan2.2-27B-A14B" alt="PhyGround fluid prompt generated by Wan2.2: a blowtorch flame over a small object" />
-    </div>
-    <p class="r-groupcap">PhyGround test videos for two of its 13 physical laws. Each video is scored law by law against the criteria for its prompt.</p>
-    <div class="r-two">
-      <div>
-        <h3>Judge bias against human ratings</h3>
-        <p class="r-hint">Held-out Veo-3.1 videos, lower is better</p>
-        <Bars rows={[
-          { label: 'PhyJudge-9B', sub: 'Open, runs on one GPU', value: 3.3, display: '3.3%' },
-          { label: 'Claude Opus 4.7', value: 13.1, display: '13.1%', base: true },
-          { label: 'Gemini-3.1-Pro', value: 16.6, display: '16.6%', base: true },
-        ]} max={18} caption="Aggregate judge bias on held-out Veo-3.1 videos, lower is better" head={['Judge', 'Bias']} />
-        <ul class="r-list">
-          <li>The best Overall score is <b>3.28 out of 5</b> (Wan2.2 and Veo-3.1 tied). No model passes 3.3 on solid-body physics.</li>
-          <li>Model rankings are stable: split-half correlation <b>ρ &gt; 0.90</b>.</li>
-        </ul>
-      </div>
-      <div>
-        <Figure name="phyjudge-example" paper alt="Example: a Veo-3.1 video of a teapot on a rotating base in front of a mirror, scored by humans, PhyJudge and Gemini"
-          caption="A Veo-3.1 optics prompt. PhyJudge’s overall score (4.6) tracks the human one (4.4); Gemini’s (2.2) does not." />
-        <Links links={[
-          { label: 'GitHub', href: 'https://github.com/NU-World-Model-Embodied-AI/PhyGround' },
-          { label: 'Dataset', href: 'https://huggingface.co/datasets/NU-World-Model-Embodied-AI/phyground', note: '22,849 downloads' },
-          { label: 'PhyJudge-9B', href: 'https://huggingface.co/NU-World-Model-Embodied-AI/phyjudge-9B' },
-          { label: 'Project page', href: 'https://phyground.github.io/' },
-          { label: 'arXiv 2605.10806', href: 'https://arxiv.org/abs/2605.10806' },
-        ]} />
-      </div>
-    </div>
-  </Section>
-
-  <Section id="phyworld" num={5} title="PhyWorld"
-    lead="PhyWorld post-trains Wan2.2-I2V-A14B so that generated video keeps the physical state of the input scene. It ranks first on all six VBench dimensions among the compared models.">
-    <div class="r-grid c3">
-      <Figure name="phyworld-snowboard" kind="loop" alt="PhyWorld video: a snowboarder carving down a slope" />
-      <Figure name="phyworld-ski" kind="loop" alt="PhyWorld video: a skier jumping off a ridge" />
-      <Figure name="phyworld-paris" kind="loop" alt="PhyWorld video: a black-and-white boat passing under a Paris bridge" />
-    </div>
-    <p class="r-groupcap">PhyWorld sample generations from the VBench evaluation.</p>
-
-    <h3>PhyWorld and other video models</h3>
-    <p class="r-hint">One prompt, four models</p>
-    <div class="r-grid c2">
-      <Figure name="wm4-phyworld" kind="loop" label="PhyWorld" ours alt="PhyWorld video: a passenger jet flies low over the sea past boats" />
-      <Figure name="wm4-cosmos" kind="loop" label="Cosmos" alt="Cosmos video of the same prompt: a passenger jet over the sea" />
-      <Figure name="wm4-ltx" kind="loop" label="LTX" alt="LTX video of the same prompt: a passenger jet over the sea" />
-      <Figure name="wm4-omniweave" kind="loop" label="OmniWeave" alt="OmniWeave video of the same prompt: a passenger jet over the sea" />
-    </div>
-    <p class="r-groupcap">The same prompt generated by PhyWorld and by three other video models: Cosmos, LTX and OmniWeave.</p>
-
-    <h3>Before and after physics training</h3>
-    <p class="r-hint">Over long clips, PhyWorld-Base drifts in color and speed; PhyWorld stays consistent.</p>
-    <Compare prefix="cmp" w={832} h={480} caption="PhyWorld-Base (left) and PhyWorld (right) on the same prompt. Choose a scene above."
-      cols={[{ key: 'base', label: 'PhyWorld-Base' }, { key: 'phyworld', label: 'PhyWorld', ours: true }]}
-      scenes={[
-        { id: 'cradle', label: "Newton's cradle", notes: { base: 'Color shift and speed change', phyworld: 'Consistent color and speed' } },
-        { id: 'cats', label: 'Boxing cats', notes: { base: 'Color shift on the gloves, blurred fur, exposure change', phyworld: 'Better consistency' } },
-        { id: 'arm', label: 'Robot arm', notes: { base: 'Color shift and small violations of physics', phyworld: 'Consistent color and speed' } },
-        { id: 'astronaut', label: 'Astronaut', notes: { base: 'Color and speed change', phyworld: 'Consistent color and speed' } },
-        { id: 'boat', label: 'Speedboat', notes: { base: 'Color change', phyworld: 'Consistent color' } },
-      ]} />
-
-    <div class="r-two">
-      <div>
-        <h3>Method and results</h3>
-        <ul class="r-list">
-          <li><b>Stage 1, continuity:</b> flow-matching fine-tuning on video continuations.</li>
-          <li><b>Stage 2, physics:</b> DPO with LoRA on 1,000 preference pairs from PhyGround’s human annotations (16 H100 GPUs, 250 steps).</li>
-        </ul>
-        <div class="r-table-wrap">
-          <table class="r-table compact">
-            <thead><tr><th scope="col">Model</th><th scope="col" class="num">VBench average</th><th scope="col" class="num">PhyGround physics</th></tr></thead>
-            <tbody>
-              <tr class="us"><th scope="row">PhyWorld</th><td class="num">0.769</td><td class="num">3.09</td></tr>
-              <tr><th scope="row">Wan2.2</th><td class="num">0.756</td><td class="num">2.99</td></tr>
-              <tr><th scope="row">Cosmos-14B</th><td class="num">0.753</td><td class="num">2.80</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="r-tcap">The largest gains are in optics (+0.21) and object persistence (+0.15).</p>
-        <Links links={[
-          { label: 'GitHub', href: 'https://github.com/NU-World-Model-Embodied-AI/PhyWorld' },
-          { label: 'Checkpoint', href: 'https://huggingface.co/NU-World-Model-Embodied-AI/phyworld', note: 'about 69 GB' },
-          { label: 'Project page', href: 'https://nu-world-model-embodied-ai.github.io/PhyWorld/' },
-          { label: 'arXiv 2605.19242', href: 'https://arxiv.org/abs/2605.19242' },
-        ]} />
-      </div>
-      <div>
-        <Figure name="worldmodel-gosim-talk" alt="Yanzhi Wang presenting World Model for All at GOSIM Shenzhen 2026"
-          caption="“World Model for All: Towards Unified Generation, Navigation and Control” at GOSIM Shenzhen 2026." />
-        <Links label="Slides" links={[
-          { label: 'GOSIM Shenzhen 2026', href: slides.gosim },
-          { label: 'May 2026', href: slides.may },
-        ]} />
-      </div>
-    </div>
-  </Section>
-
-  <Section id="omni-robot" num={6} title="Omni-Robot"
+  <Section id="omni-robot" num={2} title="Omni-Robot"
     lead="One world model across robot tasks. Its diffusion transformer adds the spatial understanding, robustness and generalization that VLA models lack. On NVIDIA Thor it is the first world action model to run in real time on an edge device.">
     <div class="r-grid c2">
       <Figure name="omnirobot-packing" kind="loop" label="Packing" alt="Two robot arms pack a headset and its controllers into a box" />
@@ -353,6 +186,173 @@ const related: [string, string, string, string?][] = [
         { id: 'glass', label: 'White glass onto coaster' },
         { id: 'cups', label: 'Remove a nested cup' },
       ]} />
+  </Section>
+
+  <Section id="phyground" num={3} title="PhyGround"
+    lead="A benchmark that scores generated video against each physical law instead of with one overall number, with an open judge so that anyone can reproduce the scores.">
+    <Figure name="phyground-framework" paper alt="PhyGround framework: a criteria-grounded physics taxonomy, a large quality-controlled human evaluation, and the PhyJudge-9B judge"
+      caption="The PhyGround framework: a physics taxonomy, a quality-controlled human study and the open PhyJudge-9B judge." />
+    <Metrics items={[
+      { v: '250', l: 'prompts with expected physical outcomes' },
+      { v: '13', l: 'physical laws', n: 'Solid-body mechanics, fluids and optics' },
+      { v: '2,000', l: 'videos from 8 models' },
+      { v: '29.5K', l: 'fine-grained human labels', n: '352 of 459 annotators kept after quality control' },
+    ]} />
+    <p class="r-p">PhyGround debuted publicly in May 2026 as one of the first results of NU-WORLD, the open world-model platform that Northeastern unveiled at the launch of its Physical AI Research (PAIR) initiative (<a href="https://coe.northeastern.edu/news/northeastern-launches-pair/" rel="noopener">announcement</a>).</p>
+
+    <h3>Benchmark examples</h3>
+    <p class="r-hint">The same prompt rendered by two models, for two of the 13 laws</p>
+    <div class="r-grid c2">
+      <Figure name="pg-gravity-ltx" kind="loop" label="Gravity · LTX-2.3-22B" alt="PhyGround gravity prompt generated by LTX-2.3-22B: two ice hockey players collide" />
+      <Figure name="pg-gravity-cosmos" kind="loop" label="Gravity · Cosmos-14B" alt="PhyGround gravity prompt generated by Cosmos-14B: two ice hockey players collide" />
+      <Figure name="pg-fluid-cosmos" kind="loop" label="Flow dynamics · Cosmos-14B" alt="PhyGround fluid prompt generated by Cosmos-14B: a blowtorch flame over a small object" />
+      <Figure name="pg-fluid-wan" kind="loop" label="Flow dynamics · Wan2.2-27B-A14B" alt="PhyGround fluid prompt generated by Wan2.2: a blowtorch flame over a small object" />
+    </div>
+    <p class="r-groupcap">PhyGround test videos for two of its 13 physical laws. Each video is scored law by law against the criteria for its prompt.</p>
+    <div class="r-two">
+      <div>
+        <h3>Judge bias against human ratings</h3>
+        <p class="r-hint">Held-out Veo-3.1 videos, lower is better</p>
+        <Bars rows={[
+          { label: 'PhyJudge-9B', sub: 'Open, runs on one GPU', value: 3.3, display: '3.3%' },
+          { label: 'Claude Opus 4.7', value: 13.1, display: '13.1%', base: true },
+          { label: 'Gemini-3.1-Pro', value: 16.6, display: '16.6%', base: true },
+        ]} max={18} caption="Aggregate judge bias on held-out Veo-3.1 videos, lower is better" head={['Judge', 'Bias']} />
+        <ul class="r-list">
+          <li>The best Overall score is <b>3.28 out of 5</b> (Wan2.2 and Veo-3.1 tied). No model passes 3.3 on solid-body physics.</li>
+          <li>Model rankings are stable: split-half correlation <b>ρ &gt; 0.90</b>.</li>
+        </ul>
+      </div>
+      <div>
+        <Figure name="phyjudge-example" paper alt="Example: a Veo-3.1 video of a teapot on a rotating base in front of a mirror, scored by humans, PhyJudge and Gemini"
+          caption="A Veo-3.1 optics prompt. PhyJudge’s overall score (4.6) tracks the human one (4.4); Gemini’s (2.2) does not." />
+        <Links links={[
+          { label: 'GitHub', href: 'https://github.com/NU-World-Model-Embodied-AI/PhyGround' },
+          { label: 'Dataset', href: 'https://huggingface.co/datasets/NU-World-Model-Embodied-AI/phyground', note: '22,849 downloads' },
+          { label: 'PhyJudge-9B', href: 'https://huggingface.co/NU-World-Model-Embodied-AI/phyjudge-9B' },
+          { label: 'Project page', href: 'https://phyground.github.io/' },
+          { label: 'arXiv 2605.10806', href: 'https://arxiv.org/abs/2605.10806' },
+        ]} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="phyworld" num={4} title="PhyWorld"
+    lead="PhyWorld post-trains Wan2.2-I2V-A14B so that generated video keeps the physical state of the input scene. It ranks first on all six VBench dimensions among the compared models.">
+    <div class="r-grid c3">
+      <Figure name="phyworld-snowboard" kind="loop" alt="PhyWorld video: a snowboarder carving down a slope" />
+      <Figure name="phyworld-ski" kind="loop" alt="PhyWorld video: a skier jumping off a ridge" />
+      <Figure name="phyworld-paris" kind="loop" alt="PhyWorld video: a black-and-white boat passing under a Paris bridge" />
+    </div>
+    <p class="r-groupcap">PhyWorld sample generations from the VBench evaluation.</p>
+
+    <h3>PhyWorld and other video models</h3>
+    <p class="r-hint">One prompt, four models</p>
+    <div class="r-grid c2">
+      <Figure name="wm4-phyworld" kind="loop" label="PhyWorld" ours alt="PhyWorld video: a passenger jet flies low over the sea past boats" />
+      <Figure name="wm4-cosmos" kind="loop" label="Cosmos" alt="Cosmos video of the same prompt: a passenger jet over the sea" />
+      <Figure name="wm4-ltx" kind="loop" label="LTX" alt="LTX video of the same prompt: a passenger jet over the sea" />
+      <Figure name="wm4-omniweave" kind="loop" label="OmniWeave" alt="OmniWeave video of the same prompt: a passenger jet over the sea" />
+    </div>
+    <p class="r-groupcap">The same prompt generated by PhyWorld and by three other video models: Cosmos, LTX and OmniWeave.</p>
+
+    <h3>Before and after physics training</h3>
+    <p class="r-hint">Over long clips, PhyWorld-Base drifts in color and speed; PhyWorld stays consistent.</p>
+    <Compare prefix="cmp" w={832} h={480} caption="PhyWorld-Base (left) and PhyWorld (right) on the same prompt. Choose a scene above."
+      cols={[{ key: 'base', label: 'PhyWorld-Base' }, { key: 'phyworld', label: 'PhyWorld', ours: true }]}
+      scenes={[
+        { id: 'cradle', label: "Newton's cradle", notes: { base: 'Color shift and speed change', phyworld: 'Consistent color and speed' } },
+        { id: 'cats', label: 'Boxing cats', notes: { base: 'Color shift on the gloves, blurred fur, exposure change', phyworld: 'Better consistency' } },
+        { id: 'arm', label: 'Robot arm', notes: { base: 'Color shift and small violations of physics', phyworld: 'Consistent color and speed' } },
+        { id: 'astronaut', label: 'Astronaut', notes: { base: 'Color and speed change', phyworld: 'Consistent color and speed' } },
+        { id: 'boat', label: 'Speedboat', notes: { base: 'Color change', phyworld: 'Consistent color' } },
+      ]} />
+
+    <div class="r-two">
+      <div>
+        <h3>Method and results</h3>
+        <ul class="r-list">
+          <li><b>Stage 1, continuity:</b> flow-matching fine-tuning on video continuations.</li>
+          <li><b>Stage 2, physics:</b> DPO with LoRA on 1,000 preference pairs from PhyGround’s human annotations (16 H100 GPUs, 250 steps).</li>
+        </ul>
+        <div class="r-table-wrap">
+          <table class="r-table compact">
+            <thead><tr><th scope="col">Model</th><th scope="col" class="num">VBench average</th><th scope="col" class="num">PhyGround physics</th></tr></thead>
+            <tbody>
+              <tr class="us"><th scope="row">PhyWorld</th><td class="num">0.769</td><td class="num">3.09</td></tr>
+              <tr><th scope="row">Wan2.2</th><td class="num">0.756</td><td class="num">2.99</td></tr>
+              <tr><th scope="row">Cosmos-14B</th><td class="num">0.753</td><td class="num">2.80</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="r-tcap">The largest gains are in optics (+0.21) and object persistence (+0.15).</p>
+        <Links links={[
+          { label: 'GitHub', href: 'https://github.com/NU-World-Model-Embodied-AI/PhyWorld' },
+          { label: 'Checkpoint', href: 'https://huggingface.co/NU-World-Model-Embodied-AI/phyworld', note: 'about 69 GB' },
+          { label: 'Project page', href: 'https://nu-world-model-embodied-ai.github.io/PhyWorld/' },
+          { label: 'arXiv 2605.19242', href: 'https://arxiv.org/abs/2605.19242' },
+        ]} />
+      </div>
+      <div>
+        <Figure name="worldmodel-gosim-talk" alt="Yanzhi Wang presenting World Model for All at GOSIM Shenzhen 2026"
+          caption="“World Model for All: Towards Unified Generation, Navigation and Control” at GOSIM Shenzhen 2026." />
+        <Links label="Slides" links={[
+          { label: 'GOSIM Shenzhen 2026', href: slides.gosim },
+          { label: 'May 2026', href: slides.may },
+        ]} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="studio" num={5} title="Moxin Studio"
+    lead="A native desktop app, built in Rust with Makepad, that runs local language, vision, image, voice and speech models on Apple silicon without Python. It uses OminiX-API as its inference server.">
+    <div class="r-two wide">
+      <Figure name="moxin-studio-demo" kind="demo" alt="Moxin Studio demo: Moxin-7B VLM describes a photo, Qwen3-ASR transcribes a recording and FLUX.2-klein generates an image"
+        caption="Moxin Studio on a Mac: Moxin-7B VLM describes a photo, Qwen3-ASR transcribes a recording and FLUX.2-klein draws a cartoon." />
+      <div>
+        <dl class="r-dl">
+          <div><dt>Language and vision</dt><dd>Qwen3 8B, Moxin-7B VLM, Qwen3-VL 4B</dd></div>
+          <div><dt>Voice and speech</dt><dd>Qwen3-TTS, Qwen3-ASR 1.7B</dd></div>
+          <div><dt>Images</dt><dd>FLUX.2-klein 4B, Qwen-Image-2512, Qwen-Image-Edit-2511</dd></div>
+        </dl>
+        <Links links={[{ label: 'moxin-org/Moxin-Studio', href: 'https://github.com/moxin-org/Moxin-Studio' }]} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="moxin-7b" num={6} title="Moxin-7B and Moxin-VLM"
+    lead="A fully open 7B model family in four variants (Base, Instruct, Reasoning and VLM), released at the highest tier of the Model Openness Framework: Open Science.">
+    <Metrics items={[
+      { v: '75.44', l: 'Base: zero-shot average', n: 'Gemma-7B 73.83 · LLaMA-3.1-8B 73.79' },
+      { v: '68.0', l: 'Reasoning (GRPO): MATH-500', n: 'Llama-3.1-70B-Instruct 64.6' },
+      { v: '59.38', l: 'Instruct: OLMES average', n: 'Qwen2.5-7B-Instruct 57.61' },
+      { v: '64.68', l: 'VLM: average of 7 benchmarks', n: 'LLaVA v1.5 7B 57.21' },
+    ]} />
+    <div class="r-two">
+      <div>
+        <h3>What is released</h3>
+        <ul class="r-list">
+          <li><b>Pre-training</b> code, configs and training data: 2T+ tokens, trained for about $160K.</li>
+          <li><b>Checkpoints</b>, intermediate and final.</li>
+          <li><b>Post-training</b> recipes, through GRPO reinforcement learning.</li>
+          <li><b>Evaluation</b> scripts. All under Apache-2.0.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Adoption</h3>
+        <Metrics items={[
+          { v: '28,254', l: 'downloads across 6 models', n: 'Moxin-7B-LLM alone: 20,766' },
+          { v: '527', l: 'GitHub stars for Moxin-LLM', n: '53 forks' },
+        ]} />
+      </div>
+    </div>
+    <Links links={[
+      { label: 'Moxin-LLM', href: 'https://github.com/moxin-org/Moxin-LLM' },
+      { label: 'Moxin-VLM', href: 'https://github.com/moxin-org/Moxin-VLM' },
+      { label: 'Hugging Face', href: 'https://huggingface.co/moxin-org' },
+      { label: 'arXiv 2412.06845', href: 'https://arxiv.org/abs/2412.06845' },
+      { label: 'arXiv 2512.22208', href: 'https://arxiv.org/abs/2512.22208' },
+    ]} />
   </Section>
 
   <Section id="papers" num={7} title="Papers and talks"
