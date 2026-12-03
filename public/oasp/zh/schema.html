@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>协议参考与 Schema — OASP（oasp/1.0-draft）</title>
+  <meta name="description" content="OASP 1.0-draft 交互式 JSON-RPC 2.0 协议参考、JSON Schema Draft 2020-12 下载、应用错误码注册表与里程碑 1 一致性测试套件。">
+  <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/schema.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/schema.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/schema.html">
+  <link rel="stylesheet" href="../site.css">
+  <script>
+    (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>OASP</span>
+        <span class="brand-sub">1.0-draft</span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="index.html">概览</a>
+        <a href="spec.html">正式规范</a>
+        <a href="schema.html" aria-current="page">协议参考</a>
+        <a href="#errors">错误码表</a>
+        <a href="#conformance">一致性测试</a>
+      </nav>
+      <div class="top-actions">
+        <div class="lang-switch" role="group" aria-label="语言切换">
+          <a href="../schema.html" hreflang="en" lang="en" data-lang-link>EN</a>
+          <a href="schema.html" hreflang="zh-CN" lang="zh-CN" aria-current="true" data-lang-link>中文</a>
+        </div>
+        <button type="button" class="btn-ghost" data-theme-toggle>浅色</button>
+        <a class="btn-primary" href="spec.html">阅读 RFC 规范</a>
+      </div>
+    </div>
+    <div class="wrap mobile-nav" aria-label="移动端导航">
+      <a href="index.html">概览</a>
+      <a href="spec.html">正式规范</a>
+      <a href="schema.html" aria-current="page">协议参考</a>
+      <a href="#errors">错误码</a>
+      <a href="#conformance">一致性测试</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block:38px 72px">
+    <div style="margin-bottom:28px">
+      <div class="stamp">
+        <span class="dot" aria-hidden="true"></span>
+        <strong>协议参考与机器可读产物</strong>
+        <span class="sep">/</span>
+        <span>oasp/1.0-draft</span>
+      </div>
+      <h1 style="font-size:clamp(32px,4vw,48px);margin-block:14px 12px">协议参考与 Schema 定义</h1>
+      <p class="hero-lead" style="max-width:740px">
+        可检索的 <code>oasp/1.0-draft</code> 全量线缆接口手册，涵盖 18 个 JSON-RPC 2.0 方法、
+        4 类服务端推送通知、12 个应用错误码与 10 项里程碑 1 一致性测试用例。按 <code>/</code> 键随时聚焦搜索框。
+      </p>
+    </div>
+
+    <!-- Machine-Readable Download Cards -->
+    <div class="grid-3" style="margin-bottom:34px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="pill accent">RFC 2119 Markdown</span>
+          <span class="mono" style="font-size:11px;color:var(--quiet)">14 章节</span>
+        </div>
+        <h3>正式协议规范（中/英）</h3>
+        <p style="margin-bottom:14px">完整的 RFC 2119 规范 Markdown 源文件，支持版本库归档与 RFC 评审。</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <a class="btn-outline" href="../downloads/oasp-1.0-draft.zh.md" download>中文版 .md ↓</a>
+          <a class="btn-ghost" href="../downloads/oasp-1.0-draft.md" download>English .md ↓</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="pill ref">JSON Schema 2020-12</span>
+          <span class="mono" style="font-size:11px;color:var(--quiet)">26 个 $defs</span>
+        </div>
+        <h3>机器可读 Schema</h3>
+        <p style="margin-bottom:14px">严格的 Draft 2020-12 类型定义，覆盖请求/响应、错误体、调度策略、ACL 与引擎状态。</p>
+        <a class="btn-outline" href="../downloads/oasp-1.0-draft.schema.json" download>下载 oasp-1.0-draft.schema.json ↓</a>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="pill good">里程碑 1 套件</span>
+          <span class="mono" style="font-size:11px;color:var(--quiet)">10 项用例</span>
+        </div>
+        <h3>一致性测试夹具</h3>
+        <p style="margin-bottom:14px">机器可执行协议验收套件，覆盖握手协商、幂等去重、权限钳制、有界重放与任务组语义。</p>
+        <a class="btn-outline" href="../downloads/conformance-phase1.json" download>下载 conformance-phase1.json ↓</a>
+      </div>
+    </div>
+
+    <!-- Interactive Reference Explorer -->
+    <div id="schema-ref">
+      <div class="search-bar">
+        <input
+          id="ref-search"
+          class="search-input"
+          type="search"
+          placeholder="搜索方法名、参数、错误码或中文关键词（如 -32014、ctx.fork、饥饿保底、重放）— 按 / 聚焦"
+          aria-label="筛选 OASP 协议参考"
+        >
+        <div id="ref-pills" class="tabs" role="tablist" aria-label="按类别筛选">
+          <button type="button" class="active" data-cat="All">全部</button>
+          <button type="button" data-cat="Session">会话</button>
+          <button type="button" data-cat="Context">上下文</button>
+          <button type="button" data-cat="Task">任务</button>
+          <button type="button" data-cat="Group">任务组</button>
+          <button type="button" data-cat="Telemetry">遥测</button>
+          <button type="button" data-cat="Notifications">推送通知</button>
+        </div>
+      </div>
+      <div id="ref-count" class="mono" style="font-size:12px;color:var(--muted);margin-bottom:18px"></div>
+
+      <!-- RPC Methods -->
+      <section style="margin-bottom:42px" id="methods">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>JSON-RPC 2.0 方法定义</h2>
+            <p>每条请求均携带 <code>"jsonrpc": "2.0"</code>、调用方分配的 <code>"id"</code>、<code>"method"</code> 与 <code>"params"</code>。</p>
+          </div>
+          <span class="tag">客户端 → 服务端</span>
+        </div>
+        <div id="ref-methods"></div>
+      </section>
+
+      <!-- Server Push Notifications -->
+      <section style="margin-bottom:42px" id="notifications">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>服务端推送通知</h2>
+            <p>全双工推送通知省略 <code>"id"</code> 字段，可与流水线 RPC 响应自由交错传输。</p>
+          </div>
+          <span class="tag">服务端 → 客户端</span>
+        </div>
+        <div id="ref-notifs"></div>
+      </section>
+
+      <!-- Standard Error Registry -->
+      <section style="margin-bottom:42px;scroll-margin-top:80px" id="errors">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>应用错误码注册表（§13）</h2>
+            <p>保留的 12 个 JSON-RPC 2.0 应用错误码（<code>-32003</code> 至 <code>-32040</code>）及其结构化 <code>error.data</code>。</p>
+          </div>
+          <span class="tag">12 个错误码</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>错误码</th>
+                <th>符号名称</th>
+                <th>规范触发条件</th>
+                <th>结构化 <code>error.data</code></th>
+              </tr>
+            </thead>
+            <tbody id="ref-errors"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Milestone 1 Conformance Suite -->
+      <section style="scroll-margin-top:80px" id="conformance">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>里程碑 1 一致性测试套件</h2>
+            <p>任何声明兼容 <code>oasp/1.0</code> 的独立推理引擎都必须通过 <a href="../downloads/conformance-phase1.json" download style="color:var(--accent-bright)">conformance-phase1.json</a> 中的全部 10 项测试用例。</p>
+          </div>
+          <span class="tag">10 项规范用例</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>用例 ID</th>
+                <th>配置文件</th>
+                <th>验证契约</th>
+              </tr>
+            </thead>
+            <tbody id="ref-conf"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <div>
+        <strong style="color:var(--ink)">OASP</strong> — 开放智能体会话协议 ·
+        <span class="mono">OASP-SPEC-1.0-DRAFT</span>（2026-12-03）
+      </div>
+      <div class="foot-links">
+        <a href="index.html">概览</a>
+        <a href="spec.html">正式规范</a>
+        <a href="../schema.html" hreflang="en" lang="en" data-lang-link>English</a>
+        <a href="../downloads/oasp-1.0-draft.zh.md" download>中文规范 Markdown ↓</a>
+        <a href="../downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
+        <a href="../downloads/conformance-phase1.json" download>M1 一致性测试 JSON ↓</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../spec-data.js"></script>
+  <script src="../i18n.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

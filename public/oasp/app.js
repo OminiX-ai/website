@@ -1,30 +1,73 @@
 (() => {
   "use strict";
 
+  // 0. Active locale detection ("en" | "zh", extensible via window.OASP_I18N)
+  const rawLang = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
+  const locale = rawLang.startsWith("zh") ? "zh" : "en";
+  const I18N = window.OASP_I18N || {};
+  const dict = I18N[locale] || I18N.en || { ui: {} };
+  const ui = dict.ui || {};
+
+  // Handle ?lang=zh / ?lang=en deep-link switching if someone shares a query link
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qLang = (params.get("lang") || "").toLowerCase();
+    if (qLang === "zh" && locale !== "zh") {
+      const target = document.querySelector('[data-lang-link][hreflang^="zh"]');
+      if (target) window.location.replace(target.getAttribute("href") + window.location.hash);
+    } else if (qLang === "en" && locale !== "en") {
+      const target = document.querySelector('[data-lang-link][hreflang="en"]');
+      if (target) window.location.replace(target.getAttribute("href") + window.location.hash);
+    }
+  } catch {
+    // ignore URLSearchParams errors on restricted contexts
+  }
+
+  // Preserve current #section hash when clicking EN | 中文 switch
+  document.querySelectorAll("[data-lang-link]").forEach((link) => {
+    link.addEventListener("click", () => {
+      try {
+        const targetLang = (link.getAttribute("hreflang") || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+        localStorage.setItem("oasp-lang", targetLang);
+      } catch {}
+      if (window.location.hash) {
+        const base = (link.getAttribute("href") || "").split("#")[0];
+        link.setAttribute("href", base + window.location.hash);
+      }
+    });
+  });
+
   // 1. Theme persistence
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem("oasp-theme");
-  if (savedTheme === "light" || savedTheme === "dark") {
-    root.setAttribute("data-theme", savedTheme);
-  }
+  try {
+    const savedTheme = localStorage.getItem("oasp-theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      root.setAttribute("data-theme", savedTheme);
+    }
+  } catch {}
   document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
     const syncLabel = () => {
       const isLight = root.getAttribute("data-theme") === "light";
-      btn.textContent = isLight ? "Dark" : "Light";
-      btn.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
+      btn.textContent = isLight ? (ui.themeDark || "Dark") : (ui.themeLight || "Light");
+      btn.setAttribute(
+        "aria-label",
+        isLight ? (ui.themeToDark || "Switch to dark theme") : (ui.themeToLight || "Switch to light theme")
+      );
     };
     syncLabel();
     btn.addEventListener("click", () => {
       const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       root.setAttribute("data-theme", next);
-      localStorage.setItem("oasp-theme", next);
+      try {
+        localStorage.setItem("oasp-theme", next);
+      } catch {}
       syncLabel();
     });
   });
 
   // 2. JSON syntax highlighter (safe HTML escaping first)
   function escapeHtml(str) {
-    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
   function highlightJson(obj) {
     const raw = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
@@ -60,17 +103,17 @@
         const pre = wrap && wrap.querySelector("pre");
         if (!pre) return;
         const text = pre.dataset.raw || pre.textContent;
+        const orig = btn.textContent;
         try {
           await navigator.clipboard.writeText(text);
-          const orig = btn.textContent;
-          btn.textContent = "Copied";
+          btn.textContent = ui.copied || "Copied";
           btn.classList.add("copied");
           setTimeout(() => {
             btn.textContent = orig;
             btn.classList.remove("copied");
           }, 1400);
         } catch {
-          btn.textContent = "Copy failed";
+          btn.textContent = ui.copyFailed || "Copy failed";
         }
       });
     });
@@ -86,14 +129,16 @@
     const reqEl = explorer.querySelector("[data-wire-req]");
     const resEl = explorer.querySelector("[data-wire-res]");
     const examples = window.OASP_DATA.wireExamples;
+    const wireLoc = dict.wireExamples || {};
 
     function renderWire(id) {
       const ex = examples.find((e) => e.id === id) || examples[0];
+      const loc = wireLoc[ex.id] || {};
       tabsEl.querySelectorAll("button").forEach((b) => {
         b.setAttribute("aria-selected", String(b.dataset.id === ex.id));
       });
-      titleEl.textContent = ex.title;
-      summaryEl.textContent = ex.summary;
+      titleEl.textContent = loc.title || ex.title;
+      summaryEl.textContent = loc.summary || ex.summary;
       const reqStr = JSON.stringify(ex.request, null, 2);
       const resStr = JSON.stringify(ex.response, null, 2);
       reqEl.dataset.raw = reqStr;
@@ -163,20 +208,20 @@
 
       sim.querySelector("[data-sim-eff]").textContent = shed ? "-32020" : String(effPrio);
       sim.querySelector("[data-sim-badge]").innerHTML = shed
-        ? `<span class="pill danger">FAST-FAIL: deadline_unachievable</span>`
+        ? `<span class="pill danger">${escapeHtml(ui.simBadgeShed || "FAST-FAIL: deadline_unachievable")}</span>`
         : starvationTriggered
-        ? `<span class="pill warn">WRR_FLOOR PROMOTED (cap -> 255)</span>`
+        ? `<span class="pill warn">${escapeHtml(ui.simBadgeWrr || "WRR_FLOOR PROMOTED (cap -> 255)")}</span>`
         : clamped
-        ? `<span class="pill ref">ADMITTED (clamped to ${basePrio})</span>`
-        : `<span class="pill good">ADMITTED (eff_prio ${effPrio})</span>`;
+        ? `<span class="pill ref">${escapeHtml(ui.simBadgeClamped ? ui.simBadgeClamped(basePrio) : `ADMITTED (clamped to ${basePrio})`)}</span>`
+        : `<span class="pill good">${escapeHtml(ui.simBadgeAdmitted ? ui.simBadgeAdmitted(effPrio) : `ADMITTED (eff_prio ${effPrio})`)}</span>`;
 
-      sim.querySelector("[data-sim-wait-val]").textContent = `${waitS}s`;
+      sim.querySelector("[data-sim-wait-val]").textContent = ui.waitSeconds ? ui.waitSeconds(waitS) : `${waitS}s`;
       sim.querySelector("[data-bar-base]").style.width = `${(basePrio / 255) * 100}%`;
       sim.querySelector("[data-val-base]").textContent = basePrio;
       sim.querySelector("[data-bar-boost]").style.width = `${(Math.min(255, aging + stragBoost + slackBoost) / 255) * 100}%`;
       sim.querySelector("[data-val-boost]").textContent = `+${aging + stragBoost + slackBoost}`;
       sim.querySelector("[data-bar-eff]").style.width = `${shed ? 0 : (effPrio / 255) * 100}%`;
-      sim.querySelector("[data-val-eff]").textContent = shed ? "shed" : effPrio;
+      sim.querySelector("[data-val-eff]").textContent = shed ? (ui.simShed || "shed") : effPrio;
 
       const outObj = shed
         ? {
@@ -243,11 +288,20 @@
     const countEl = document.getElementById("ref-count");
     let activeCat = "All";
 
+    const methodLoc = dict.methods || {};
+    const notifLoc = dict.notifications || {};
+    const errLoc = dict.errors || {};
+    const confLoc = dict.conformance || {};
+    const catLabels = ui.categories || {};
+    const tierLabels = ui.tiers || {};
+
+    const catLabel = (c) => catLabels[c] || c;
     const tierBadge = (t) => {
-      if (t === "L0") return `<span class="pill good">L0 · Milestone 1</span>`;
-      if (t === "L1") return `<span class="pill ref">L1 · Co-Sched</span>`;
-      if (t === "L2") return `<span class="pill warn">L2 · Cluster</span>`;
-      return `<span class="pill accent">Experimental</span>`;
+      const label = escapeHtml(tierLabels[t] || t);
+      if (t === "L0") return `<span class="pill good">${label}</span>`;
+      if (t === "L1") return `<span class="pill ref">${label}</span>`;
+      if (t === "L2") return `<span class="pill warn">${label}</span>`;
+      return `<span class="pill accent">${label}</span>`;
     };
 
     function renderRef() {
@@ -256,84 +310,99 @@
 
       const mList = window.OASP_DATA.methods.filter((m) => {
         if (activeCat !== "All" && m.category !== activeCat) return false;
-        return match(`${m.name} ${m.category} ${m.profile} ${m.summary} ${m.required.join(" ")} ${m.optional.join(" ")} ${m.errors.join(" ")}`);
+        const localizedSummary = methodLoc[m.name] || "";
+        return match(
+          `${m.name} ${m.category} ${catLabel(m.category)} ${m.profile} ${m.summary} ${localizedSummary} ${m.required.join(" ")} ${m.optional.join(" ")} ${m.errors.join(" ")}`
+        );
       });
       methodsBox.innerHTML = mList.length
         ? mList
-            .map(
-              (m) => `
+            .map((m) => {
+              const summary = methodLoc[m.name] || m.summary;
+              return `
           <article class="method-card" id="m-${m.name.replace(/[^a-z0-9]/gi, "-")}">
             <div class="method-head">
               <span class="method-name">${escapeHtml(m.name)}</span>
               <div class="method-meta">
-                <span class="pill">${escapeHtml(m.category)}</span>
+                <span class="pill">${escapeHtml(catLabel(m.category))}</span>
                 ${tierBadge(m.tier)}
                 <span class="pill mono">${escapeHtml(m.profile)}</span>
               </div>
             </div>
             <div class="method-body">
-              <p>${escapeHtml(m.summary)}</p>
+              <p>${escapeHtml(summary)}</p>
               <div class="grid-2">
                 <div>
-                  <div class="kpi-label" style="margin-bottom:6px">Parameters</div>
-                  <p style="font-size:13px"><strong>Required:</strong> ${m.required.length ? m.required.map((r) => `<code>${escapeHtml(r)}</code>`).join(" ") : "<em>none</em>"}</p>
-                  <p style="font-size:13px;margin-top:5px"><strong>Optional:</strong> ${m.optional.length ? m.optional.map((o) => `<code>${escapeHtml(o)}</code>`).join(" ") : "<em>none</em>"}</p>
+                  <div class="kpi-label" style="margin-bottom:6px">${escapeHtml(ui.refParams || "Parameters")}</div>
+                  <p style="font-size:13px"><strong>${escapeHtml(ui.refRequired || "Required:")}</strong> ${m.required.length ? m.required.map((r) => `<code>${escapeHtml(r)}</code>`).join(" ") : `<em>${escapeHtml(ui.refNone || "none")}</em>`}</p>
+                  <p style="font-size:13px;margin-top:5px"><strong>${escapeHtml(ui.refOptional || "Optional:")}</strong> ${m.optional.length ? m.optional.map((o) => `<code>${escapeHtml(o)}</code>`).join(" ") : `<em>${escapeHtml(ui.refNone || "none")}</em>`}</p>
                 </div>
                 <div>
-                  <div class="kpi-label" style="margin-bottom:6px">Result &amp; Error Codes</div>
+                  <div class="kpi-label" style="margin-bottom:6px">${escapeHtml(ui.refResultErrors || "Result & Error Codes")}</div>
                   <p style="font-size:13px"><code>${escapeHtml(m.returns)}</code></p>
-                  <p style="font-size:13px;margin-top:5px"><strong>Errors:</strong> ${m.errors.length ? m.errors.map((e) => `<code>${escapeHtml(e)}</code>`).join(" ") : "<em>JSON-RPC standard</em>"}</p>
+                  <p style="font-size:13px;margin-top:5px"><strong>${escapeHtml(ui.refErrorsLabel || "Errors:")}</strong> ${m.errors.length ? m.errors.map((e) => `<code>${escapeHtml(e)}</code>`).join(" ") : `<em>${escapeHtml(ui.refJsonRpcStandard || "JSON-RPC standard")}</em>`}</p>
                 </div>
               </div>
               <div class="code-wrap">
-                <div class="code-bar"><span>JSON-RPC 2.0 Request Example</span><button type="button" class="copy-btn">Copy</button></div>
+                <div class="code-bar"><span>${escapeHtml(ui.refReqExample || "JSON-RPC 2.0 Request Example")}</span><button type="button" class="copy-btn">${escapeHtml(ui.copy || "Copy")}</button></div>
                 <pre class="code" data-raw="${escapeHtml(JSON.stringify(m.example, null, 2))}">${highlightJson(m.example)}</pre>
               </div>
             </div>
-          </article>`
-            )
+          </article>`;
+            })
             .join("")
-        : `<p class="card" style="color:var(--muted)">No RPC methods match "${escapeHtml(q)}" in ${escapeHtml(activeCat)}.</p>`;
+        : `<p class="card" style="color:var(--muted)">${escapeHtml(
+            ui.refNoMatch ? ui.refNoMatch(q, catLabel(activeCat)) : `No RPC methods match "${q}" in ${activeCat}.`
+          )}</p>`;
 
       const showNotifs = activeCat === "All" || activeCat === "Notifications" || activeCat === "Telemetry";
       const nList = showNotifs
-        ? window.OASP_DATA.notifications.filter((n) => match(`${n.name} ${n.profile} ${n.summary}`))
+        ? window.OASP_DATA.notifications.filter((n) => match(`${n.name} ${n.profile} ${n.summary} ${notifLoc[n.name] || ""}`))
         : [];
       notifBox.closest("section").hidden = !nList.length && activeCat !== "All" && activeCat !== "Notifications";
       notifBox.innerHTML = nList
-        .map(
-          (n) => `
+        .map((n) => {
+          const summary = notifLoc[n.name] || n.summary;
+          return `
           <article class="method-card">
             <div class="method-head">
               <span class="method-name">${escapeHtml(n.name)}</span>
-              <div class="method-meta"><span class="pill accent">Server Push</span><span class="pill mono">${escapeHtml(n.profile)}</span></div>
+              <div class="method-meta"><span class="pill accent">${escapeHtml(ui.refServerPush || "Server Push")}</span><span class="pill mono">${escapeHtml(n.profile)}</span></div>
             </div>
             <div class="method-body">
-              <p>${escapeHtml(n.summary)}</p>
+              <p>${escapeHtml(summary)}</p>
               <div class="code-wrap">
-                <div class="code-bar"><span>Notification Payload</span><button type="button" class="copy-btn">Copy</button></div>
+                <div class="code-bar"><span>${escapeHtml(ui.refNotifPayload || "Notification Payload")}</span><button type="button" class="copy-btn">${escapeHtml(ui.copy || "Copy")}</button></div>
                 <pre class="code" data-raw="${escapeHtml(JSON.stringify(n.example, null, 2))}">${highlightJson(n.example)}</pre>
               </div>
             </div>
-          </article>`
-        )
+          </article>`;
+        })
         .join("");
 
-      const eList = window.OASP_DATA.errors.filter((e) => match(`${e.code} ${e.name} ${e.condition} ${e.data}`));
+      const eList = window.OASP_DATA.errors.filter((e) =>
+        match(`${e.code} ${e.name} ${e.condition} ${errLoc[String(e.code)] || ""} ${e.data}`)
+      );
       errBox.innerHTML = eList
-        .map(
-          (e) => `<tr><td class="mono"><code>${e.code}</code></td><td class="mono"><strong>${escapeHtml(e.name)}</strong></td><td>${escapeHtml(e.condition)}</td><td class="mono"><code>${escapeHtml(e.data)}</code></td></tr>`
-        )
+        .map((e) => {
+          const cond = errLoc[String(e.code)] || e.condition;
+          return `<tr><td class="mono"><code>${e.code}</code></td><td class="mono"><strong>${escapeHtml(e.name)}</strong></td><td>${escapeHtml(cond)}</td><td class="mono"><code>${escapeHtml(e.data)}</code></td></tr>`;
+        })
         .join("");
 
-      const cList = window.OASP_DATA.conformance.filter((c) => match(`${c.id} ${c.profile} ${c.summary}`));
+      const cList = window.OASP_DATA.conformance.filter((c) =>
+        match(`${c.id} ${c.profile} ${c.summary} ${confLoc[c.id] || ""}`)
+      );
       confBox.innerHTML = cList
-        .map(
-          (c) => `<tr><td class="mono"><code>${escapeHtml(c.id)}</code></td><td class="mono">${escapeHtml(c.profile)}</td><td>${escapeHtml(c.summary)}</td></tr>`
-        )
+        .map((c) => {
+          const summary = confLoc[c.id] || c.summary;
+          return `<tr><td class="mono"><code>${escapeHtml(c.id)}</code></td><td class="mono">${escapeHtml(c.profile)}</td><td>${escapeHtml(summary)}</td></tr>`;
+        })
         .join("");
 
-      countEl.textContent = `${mList.length} methods · ${nList.length} notifications · ${eList.length} errors · ${cList.length} conformance cases`;
+      countEl.textContent = ui.refCount
+        ? ui.refCount(mList.length, nList.length, eList.length, cList.length)
+        : `${mList.length} methods · ${nList.length} notifications · ${eList.length} errors · ${cList.length} conformance cases`;
       bindCopyButtons(refRoot);
     }
 

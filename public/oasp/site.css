@@ -22,7 +22,7 @@
   --danger-soft: rgba(245, 139, 139, 0.13);
   --code-bg: #0c0e11;
   --mono: "SF Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
   --radius: 12px;
   --radius-sm: 7px;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
@@ -123,6 +123,34 @@ h1, h2, h3, h4, p, figure, dl, dd, pre { margin: 0; }
 .top nav a[aria-current="page"] { border-bottom-color: var(--accent); }
 
 .top-actions { display: flex; align-items: center; gap: 10px; }
+.lang-switch {
+  display: inline-flex; align-items: center; padding: 2px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--bg-elev); font: 600 11px var(--mono);
+}
+.lang-switch a {
+  padding: 5px 8px; border-radius: 5px; text-decoration: none;
+  color: var(--muted); transition: all 0.14s ease; line-height: 1;
+}
+.lang-switch a:hover { color: var(--ink); }
+.lang-switch a[aria-current="true"] {
+  background: var(--panel-2); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+html[lang^="zh"] h1 { letter-spacing: -0.02em; line-height: 1.14; }
+html[lang^="zh"] h2 { letter-spacing: -0.015em; line-height: 1.22; }
+html[lang^="zh"] .hero-lead,
+html[lang^="zh"] .doc-article p,
+html[lang^="zh"] .doc-article li { line-height: 1.72; }
+.mobile-nav {
+  display: none; border-top: 1px solid var(--line);
+  padding-block: 8px; gap: 14px; overflow-x: auto;
+}
+.mobile-nav a {
+  font-size: 12.5px; font-weight: 500; color: var(--muted);
+  text-decoration: none; white-space: nowrap;
+}
+.mobile-nav a[aria-current="page"] { color: var(--accent-bright); font-weight: 650; }
 .btn-ghost, .btn-primary, .btn-outline {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 13px; border-radius: var(--radius-sm);
@@ -494,6 +522,7 @@ tr:hover td { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
   .doc-shell { grid-template-columns: 1fr; }
   .toc { position: static; max-height: none; }
   .top nav { display: none; }
+  .mobile-nav { display: flex; }
 }
 @media (max-width: 600px) {
   .grid-4, .sim-controls { grid-template-columns: 1fr; }

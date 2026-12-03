@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OASP — Open Agentic Session Protocol (oasp/1.0-draft)</title>
   <meta name="description" content="Open Agentic Session Protocol (OASP): an open JSON-RPC 2.0 session, KV-cache context tree, priority/deadline scheduling, correlated group, and telemetry protocol for on-premise inference engines.">
+  <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/">
   <link rel="stylesheet" href="site.css">
   <script>
     (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
@@ -29,9 +32,20 @@
         <a href="#benchmarks">Benchmarks</a>
       </nav>
       <div class="top-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a href="index.html" hreflang="en" lang="en" aria-current="true" data-lang-link>EN</a>
+          <a href="zh/index.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文</a>
+        </div>
         <button type="button" class="btn-ghost" data-theme-toggle>Light</button>
         <a class="btn-primary" href="spec.html">Read RFC Spec</a>
       </div>
+    </div>
+    <div class="wrap mobile-nav" aria-label="Mobile navigation">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="spec.html">Formal Spec</a>
+      <a href="schema.html">Wire Reference</a>
+      <a href="#wire-explorer">Wire Explorer</a>
+      <a href="#sched-sim">Scheduler Sim</a>
     </div>
   </header>
 
@@ -624,6 +638,7 @@
       <div class="foot-links">
         <a href="spec.html">Formal Spec</a>
         <a href="schema.html">Wire Reference</a>
+        <a href="zh/index.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文版</a>
         <a href="downloads/oasp-1.0-draft.md" download>Spec Markdown ↓</a>
         <a href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
         <a href="downloads/conformance-phase1.json" download>M1 Conformance JSON ↓</a>
@@ -632,6 +647,7 @@
   </footer>
 
   <script src="spec-data.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

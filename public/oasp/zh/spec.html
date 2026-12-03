@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>正式协议规范（OASP-SPEC-1.0-DRAFT）— OASP</title>
+  <meta name="description" content="开放智能体会话协议（oasp/1.0-draft）正式 RFC 2119 / RFC 8174 规范：传输绑定、主体身份与 ACL 权限上限、幂等与有界重放、Context/Task/Group/遥测四大原语、调度器算法、迁移适配与标准错误码。">
+  <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/spec.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/spec.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/spec.html">
+  <link rel="stylesheet" href="../site.css">
+  <script>
+    (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>OASP</span>
+        <span class="brand-sub">1.0-draft</span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="index.html">概览</a>
+        <a href="spec.html" aria-current="page">正式规范</a>
+        <a href="schema.html">协议参考</a>
+        <a href="../downloads/oasp-1.0-draft.zh.md" download>中文 Markdown ↓</a>
+        <a href="../downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
+      </nav>
+      <div class="top-actions">
+        <div class="lang-switch" role="group" aria-label="语言切换">
+          <a href="../spec.html" hreflang="en" lang="en" data-lang-link>EN</a>
+          <a href="spec.html" hreflang="zh-CN" lang="zh-CN" aria-current="true" data-lang-link>中文</a>
+        </div>
+        <button type="button" class="btn-ghost" data-theme-toggle>浅色</button>
+        <a class="btn-outline" href="schema.html">协议参考</a>
+      </div>
+    </div>
+    <div class="wrap mobile-nav" aria-label="移动端导航">
+      <a href="index.html">概览</a>
+      <a href="spec.html" aria-current="page">正式规范</a>
+      <a href="schema.html">协议参考</a>
+      <a href="../downloads/oasp-1.0-draft.zh.md" download>Markdown ↓</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div class="doc-shell">
+      <!-- Sticky Left Table of Contents -->
+      <aside class="toc" aria-label="规范目录">
+        <div class="toc-title">OASP-SPEC-1.0-DRAFT</div>
+        <a href="#abstract" class="active">摘要与元数据</a>
+        <a href="#s1">1. 规范性用语与能力配置</a>
+        <a href="#s2">2. 架构模型</a>
+        <a href="#s3">3. 传输绑定与线缆分帧</a>
+        <a href="#s4">4. 安全、主体与权限上限</a>
+        <a href="#s5">5. 会话握手（oasp/hello）</a>
+        <a href="#s6">6. 持久性、幂等与有界重放</a>
+        <a href="#s7">7. 原语 1 — Context（ctx.*）</a>
+        <a href="#s8">8. 原语 2 — Task（task.*）</a>
+        <a href="#s9">9. 原语 3 — Group（group.*）</a>
+        <a href="#s10">10. 原语 4 — 闭环遥测</a>
+        <a href="#s11">11. 调度器、饥饿保底与抢占</a>
+        <a href="#s12">12. 兼容与迁移适配器</a>
+        <a href="#s13">13. 标准错误码注册表</a>
+        <a href="#s14">14. 参考实现与实测验证</a>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px">
+          <a href="../downloads/oasp-1.0-draft.zh.md" download style="color:var(--accent-bright)">↓ 下载中文 .md 规范</a>
+          <a href="../downloads/oasp-1.0-draft.md" download style="color:var(--muted)">↓ 下载英文原版 .md</a>
+          <a href="../downloads/oasp-1.0-draft.schema.json" download style="color:var(--ref)">↓ 下载 JSON Schema</a>
+          <a href="../downloads/conformance-phase1.json" download style="color:var(--good)">↓ 下载 M1 一致性测试</a>
+        </div>
+      </aside>
+
+      <!-- Formal Specification Article -->
+      <article class="doc-article">
+        <!-- Abstract & Header Metadata -->
+        <section id="abstract">
+          <div class="stamp" style="margin-bottom:14px">
+            <span class="dot" aria-hidden="true"></span>
+            <strong>OASP-SPEC-1.0-DRAFT</strong>
+            <span class="sep">/</span>
+            <span>RFC 2119 · RFC 8174</span>
+            <span class="sep">/</span>
+            <span>2026-12-03</span>
+          </div>
+          <h1 style="font-size:clamp(30px,3.8vw,46px);margin:0 0 18px">开放智能体会话协议（OASP）正式规范</h1>
+
+          <div class="card" style="margin-bottom:22px;padding:16px 18px">
+            <div class="grid-2" style="gap:10px;font-size:13px">
+              <div><strong>文档编号：</strong> <code>OASP-SPEC-1.0-DRAFT</code></div>
+              <div><strong>协议版本串：</strong> <code>oasp/1.0-draft</code></div>
+              <div><strong>当前状态：</strong> 标准草案 <em>（至少两套独立引擎通过 M1 测试前保持开放）</em></div>
+              <div><strong>起草工作组：</strong> OminiX AI Infrastructure Working Group</div>
+              <div><strong>JSON Schema：</strong> <a href="../downloads/oasp-1.0-draft.schema.json" download style="color:var(--ref)">oasp-1.0-draft.schema.json</a>（Draft 2020-12）</div>
+              <div><strong>一致性夹具：</strong> <a href="../downloads/conformance-phase1.json" download style="color:var(--good)">conformance-phase1.json</a>（10 项用例）</div>
+            </div>
+          </div>
+
+          <h3>摘要</h3>
+          <p>
+            <strong>开放智能体会话协议（Open Agentic Session Protocol, OASP）</strong>是一项基于 JSON-RPC 2.0
+            的开放会话、显存与调度协议，用于连接<strong>智能体运行时</strong>（编排器、编程智能体、多智能体蜂群、实时语音管线）与
+            <strong>本地 / 私有化推理引擎及网关</strong>。在现有开放生态中，智能体↔界面（<strong>OUP / AG-UI</strong>）、
+            智能体↔工具（<strong>MCP</strong>）与智能体↔智能体（<strong>A2A</strong>）均已有标准协议，唯独智能体↔推理引擎边界长期受限于面向公有云的无状态
+            RPC（<code>/v1/chat/completions</code>）或不透明的线性响应链（<code>/v1/responses</code>）。
+          </p>
+          <p>
+            OASP 将<strong>KV 缓存上下文树</strong>、<strong>优先级/截止时间/分块抢占调度</strong>、
+            <strong>显式成员边界的关联任务组</strong>、<strong>主体级访问控制与配额上限</strong>以及
+            <strong>闭环引擎遥测</strong>提升为一等协议原语，专为同机 IPC 与本地 LAN/RDMA 集群深度优化。
+          </p>
+        </section>
+
+        <!-- Section 1 -->
+        <section id="s1">
+          <h2><span class="sec-num">§1</span> 规范性用语与版本策略</h2>
+          <p>
+            本文档中的关键词 <span class="kw">MUST（必须）</span>、<span class="kw">MUST NOT（不得）</span>、
+            <span class="kw">REQUIRED（必需）</span>、<span class="kw">SHALL（应/须）</span>、
+            <span class="kw">SHALL NOT（不得）</span>、<span class="kw">SHOULD（应当）</span>、
+            <span class="kw">SHOULD NOT（不应当）</span>、<span class="kw">RECOMMENDED（推荐）</span>、
+            <span class="kw">NOT RECOMMENDED（不推荐）</span>、<span class="kw">MAY（可以）</span>与
+            <span class="kw">OPTIONAL（可选）</span>，按 BCP 14（RFC 2119、RFC 8174）定义解释。规范条款解释以英文原版为准。
+          </p>
+
+          <h3>1.1 协议版本策略</h3>
+          <ol>
+            <li>每次连接握手 <span class="kw">MUST（必须）</span> 声明 <code>protocol</code> 版本字符串（本草案为 <code>"oasp/1.0-draft"</code>）。</li>
+            <li>同一主版本内的增量扩展 <span class="kw">MUST（必须）</span> 通过 <code>oasp/hello</code>（§5）协商的能力配置文件标识符进行开关控制。</li>
+            <li>在至少两套独立推理引擎实现通过里程碑 1（<code>oasp.core.v1</code>）一致性测试套件之前，<span class="kw">SHALL NOT（不得）</span> 声明 <code>"oasp/1.0"</code> 稳定版本串。</li>
+            <li>实验性扩展 <span class="kw">MUST（必须）</span> 在其配置文件标识符中携带 <code>-exp</code> 后缀（如 <code>oasp.ctx.compose.v1-exp</code>），且 <span class="kw">MUST NOT（不得）</span> 作为核心一致性的前置条件。</li>
+          </ol>
+
+          <h3>1.2 渐进式能力配置文件</h3>
+          <p>
+            实现方在 <code>oasp/hello</code> 阶段声明所支持的配置文件。服务端 <span class="kw">MUST（必须）</span>
+            在 <code>accepted_profiles</code> 中通告其接受的客户端请求配置文件子集。
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>配置文件 ID</th>
+                  <th>层级</th>
+                  <th>规范范围</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>oasp.core.v1</code></td>
+                  <td><span class="pill good">L0 · 里程碑 1</span></td>
+                  <td><code>oasp/hello</code>（<code>engine_epoch_id</code>、重放与幂等限额）、<code>ctx.fork</code>、<code>ctx.inspect</code>、<code>ctx.drop</code>、<code>task.submit</code>（<code>idempotency_key</code>）、<code>task.cancel</code>、<code>task.attach</code>（有界重放 + <code>-32013</code>）、精确 <code>token_count</code>、流式 <code>task/event</code>、主体 ACL 隔离（<code>-32003</code>）。</td>
+                </tr>
+                <tr>
+                  <td><code>oasp.sched.v1</code></td>
+                  <td><span class="pill ref">L1 · 协同调度</span></td>
+                  <td><code>schedule.class</code>、<code>priority</code>（<code>0..=255</code>）、分离的 <code>ttft_deadline_ms</code> 与 <code>completion_deadline_ms</code>、<code>deadline_policy</code>、<code>task.reprioritize</code>、<code>ctx.pin</code>、<code>ctx.unpin</code>、<code>ctx.hint</code>、<code>preemption_mode</code>（<code>pause_in_slot</code> 或 <code>checkpoint_l15</code>）、饥饿保底（<code>wrr_floor</code>）、<code>engine/state</code> 与 <code>engine/state.get</code>。</td>
+                </tr>
+                <tr>
+                  <td><code>oasp.group.v1</code></td>
+                  <td><span class="pill ref">L1 · 协同调度</span></td>
+                  <td><code>group.create</code>（<code>expected_members</code> 或封口前开放）、<code>group.seal</code>、<code>group.status</code>、<code>group.cancel</code>、策略 <code>"all"</code> / <code>{"quorum": k}</code> / <code>"race"</code>、迟到提交拒收（<code>-32014</code>）、不可达法定人数 <code>group.failed</code>、<code>straggler_boost</code> 与单飞前缀合并。</td>
+                </tr>
+                <tr>
+                  <td><code>oasp.cluster.v1</code></td>
+                  <td><span class="pill warn">L2 · 集群</span></td>
+                  <td>多副本 <code>kv/residency</code> 推送、副本亲和调度、基于张量并行锁步原语 <code>Op::CheckpointReading</code> / <code>Op::RestoreReading</code> 的 <code>task.pause</code> / <code>task.resume</code>。</td>
+                </tr>
+                <tr>
+                  <td><code>oasp.multimodal.v1</code></td>
+                  <td><span class="pill warn">L2 · 多模态</span></td>
+                  <td>统一 <code>modality</code>（<code>llm</code>、<code>vlm</code>、<code>asr</code>、<code>tts</code>、<code>embed</code>）、WebSocket 二进制帧与 <code>shm://</code> / <code>file://</code> 零拷贝媒体引用、跨模态 GPU 仲裁。</td>
+                </tr>
+                <tr>
+                  <td><code>oasp.ctx.compose.v1-exp</code></td>
+                  <td><span class="pill accent">实验性扩展</span></td>
+                  <td>非前缀模块化 KV 块组合（<code>ctx.compose</code>）。仅靠 RoPE 位置重映射不足以维持任意非前缀组合精度，符合规范的实验引擎 <span class="kw">MUST（必须）</span> 披露跨块选择性注意力重算策略（参见 CacheBlend, arXiv:2405.16444）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="s2">
+          <h2><span class="sec-num">§2</span> 架构模型</h2>
+          <h3>2.1 四层智能体开放协议生态</h3>
+          <div class="table-wrap" style="margin-bottom:18px">
+            <table>
+              <thead>
+                <tr>
+                  <th>通信边界</th>
+                  <th>开放标准</th>
+                  <th>核心职责</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>智能体 ↔ 界面</td><td><strong>OUP / AG-UI</strong></td><td>流式交互界面、人工审批流与会话记录重放</td></tr>
+                <tr><td>智能体 ↔ 工具</td><td><strong>MCP</strong></td><td>工具发现、沙箱执行与外部资源访问</td></tr>
+                <tr><td>智能体 ↔ 智能体</td><td><strong>A2A</strong></td><td>跨智能体任务委派、产物交换与对等交接</td></tr>
+                <tr><td><strong>智能体 ↔ 推理引擎</strong></td><td><strong>OASP</strong> <em>（本规范）</em></td><td><strong>KV 上下文树、优先级/截止时间/抢占调度、关联任务组、多模态仲裁与引擎遥测</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>2.2 分离式控制平面</h3>
+          <ul>
+            <li><strong>推理引擎</strong>（<code>dsv41-serve</code>、<code>OminiX-MLX</code>、<code>OminiX-SGLang</code>、<code>vLLM</code>、<code>llama.cpp</code>）负责硬件层调度：优先级/EDF 队列排序、饥饿保底、分块级预填充抢占、L1/L1.5/L2 KV 分层驻留、单飞前缀合并以及张量并行 / RDMA 集合通信。</li>
+            <li><strong>网关 / 元调度器</strong>（<code>OminiX-API</code>）负责主体认证、句柄 ACL、权限上限、跨副本 KV 亲和路由（结合 <code>kv/residency</code> 与 <code>engine/state</code>）、跨副本任务组协调、跨模态 GPU 仲裁以及 OpenAI / 遗留协议兼容适配（§12）。</li>
+          </ul>
+          <p>
+            客户端 <span class="kw">MAY（可以）</span> 通过受保护的同机 Unix 域套接字直连支持 OASP 的推理引擎，或通过 UDS / WebSocket 连接到集群网关。
+          </p>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="s3">
+          <h2><span class="sec-num">§3</span> 传输绑定与线缆分帧</h2>
+          <p>所有 OASP 控制消息 <span class="kw">MUST（必须）</span> 严格遵循 <strong>JSON-RPC 2.0</strong>（<code>"jsonrpc": "2.0"</code>）：</p>
+          <ul>
+            <li><strong>请求（Request）</strong> <span class="kw">MUST（必须）</span> 包含 <code>"jsonrpc": "2.0"</code>、<code>"id"</code>（字符串或整数）、<code>"method"</code> 与 <code>"params"</code>（对象）。服务端 <span class="kw">MUST（必须）</span> 返回相同 <code>"id"</code> 并携带 <code>"result"</code> 或 <code>"error"</code>。</li>
+            <li><strong>通知（Notification）</strong> <span class="kw">MUST（必须）</span> 包含 <code>"jsonrpc": "2.0"</code>、<code>"method"</code> 与 <code>"params"</code>，且 <span class="kw">MUST（必须）</span> 省略 <code>"id"</code>。服务端 <span class="kw">MUST NOT（不得）</span> 对通知发送响应。</li>
+            <li>客户端与服务端 <span class="kw">MUST（必须）</span> 支持<strong>全双工多路复用流水线</strong>：单条连接上 <span class="kw">MAY（可以）</span> 同时存在多个在途请求，通知（<code>task/event</code>、<code>group/event</code>、<code>engine/state</code>、<code>kv/residency</code>）<span class="kw">MAY（可以）</span> 与 RPC 响应自由交错。</li>
+          </ul>
+
+          <div class="table-wrap" style="margin-block:16px">
+            <table>
+              <thead>
+                <tr>
+                  <th>传输绑定</th>
+                  <th>默认地址 / 端点</th>
+                  <th>分帧与规范传输约束</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>oasp+uds</code><br><span class="pill good">同机 IPC</span></td>
+                  <td><code>unix:///run/ominix/oasp.sock</code><br><code>unix://$HOME/.ominix/oasp.sock</code></td>
+                  <td>紧凑单行 <strong>NDJSON</strong>，以单个 LF（<code>0x0A</code>）结尾。<span class="kw">SHOULD（应当）</span> 支持 ≥ <code>16 MiB</code> 单帧。套接字权限 <span class="kw">MUST（必须）</span> 设为 <code>0600</code> 或 <code>0660</code>，<span class="kw">MUST NOT（不得）</span> 为 <code>0666</code>。</td>
+                </tr>
+                <tr>
+                  <td><code>oasp+ws</code><br><span class="pill ref">局域网 / 集群</span></td>
+                  <td><code>ws://&lt;host&gt;:&lt;port&gt;/v1/oasp/ws</code><br><code>wss://&lt;host&gt;:&lt;port&gt;/v1/oasp/ws</code></td>
+                  <td>子协议 <code>oasp.v1</code>。<span class="kw">SHOULD（应当）</span> 开启 <code>TCP_NODELAY</code>。每个 WebSocket <strong>Text</strong> 帧承载一条完整 JSON-RPC 消息。多模态载荷 <span class="kw">MAY（可以）</span> 使用带 16 字节 <code>blob_id</code> 头部前缀的 <strong>Binary</strong> 帧传输。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>3.3 同机零拷贝媒体引用（<code>oasp.multimodal.v1</code>）</h3>
+          <ul>
+            <li><code>shm://&lt;name&gt;?len=&lt;bytes&gt;</code> — 归调用主体所有的 POSIX 共享内存对象。</li>
+            <li><code>file://&lt;abs_path&gt;</code> — 位于服务端白名单目录内的常规文件（服务端 <span class="kw">MUST（必须）</span> 规范化路径并以 <code>-32003</code> 拒绝路径穿越）。</li>
+            <li><code>blob://&lt;blob_id&gt;</code> — 此前已在同一连接上传输的 WebSocket 二进制帧。</li>
+          </ul>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="s4">
+          <h2><span class="sec-num">§4</span> 安全、主体归属与权限上限</h2>
+          <p>
+            由于 <code>ctx_id</code>、<code>task_id</code> 与 <code>group_id</code> 句柄具有服务端/集群级作用域，且同机直连会绕过 HTTP 网关，
+            每个 OASP 监听端 <span class="kw">MUST（必须）</span> 解析调用方 <code>principal_id</code> 并强制执行句柄 ACL 与调度配额上限。
+          </p>
+
+          <h3>4.1 主体身份解析</h3>
+          <ol>
+            <li><strong>同机 UDS：</strong> 服务端 <span class="kw">MUST（必须）</span> 通过内核对端凭证原语（Linux <code>SO_PEERCRED</code>、macOS/BSD <code>LOCAL_PEERCRED</code> / <code>getpeereid</code>）构造 <code>principal_id = "unix:uid:&lt;uid&gt;"</code>。</li>
+            <li><strong>网关 WebSocket / HTTP：</strong> 服务端 <span class="kw">MUST（必须）</span> 从认证凭证派生 <code>principal_id</code>（如 Bearer 令牌主体 <code>"token:&lt;id&gt;"</code> 或 mTLS 证书 SAN <code>"mtls:&lt;subject&gt;"</code>）。在显式配置的单租户回环模式下，<span class="kw">MAY（可以）</span> 赋予 <code>"local-default"</code>。</li>
+            <li><strong>引擎直连暴露规则：</strong> 未配置网关认证的推理引擎直连监听器 <span class="kw">MUST（必须）</span> 仅绑定回环地址（<code>127.0.0.1</code> / <code>::1</code>）或 <code>0600</code>/<code>0660</code> UDS 套接字。任何暴露于非回环网络接口的监听器 <span class="kw">MUST（必须）</span> 强制启用网关认证或经认证的 mTLS 代理。</li>
+          </ol>
+
+          <h3>4.2 句柄归属与访问控制列表（ACL）</h3>
+          <p>
+            每个 <code>ctx_id</code>、<code>task_id</code> 与 <code>group_id</code> <span class="kw">MUST（必须）</span>
+            记录其创建者 <code>owner_principal_id</code>。创建者 <span class="kw">MAY（可以）</span> 在创建时附加显式共享白名单：
+          </p>
+          <div class="code-wrap" style="margin-bottom:14px">
+            <div class="code-bar"><span>句柄 ACL 片段</span><button type="button" class="copy-btn">复制</button></div>
+            <pre class="code" data-json>{
+  "acl": {
+    "share_with": ["token:worker-pool-a", "unix:uid:502"]
+  }
+}</pre>
+          </div>
+          <p>
+            任何查询、修改、挂载或父子引用操作 <span class="kw">MUST（必须）</span> 校验调用方为句柄所有者
+            <code>owner_principal_id</code>、位于 <code>acl.share_with</code> 中，或具备服务端配置的 <code>oasp.admin</code> 角色。
+            未授权访问 <span class="kw">MUST（必须）</span> 以 JSON-RPC 错误 <code>-32003</code>（<code>permission_denied</code>）拒绝。
+          </p>
+
+          <h3>4.3 调度与 KV 权限上限</h3>
+          <p>
+            每个主体受服务端配置的四项上限约束：<code>max_class</code>
+            （<code>background &lt; batch &lt; agent &lt; control &lt; interactive</code>）、
+            <code>max_priority</code>（<code>0..=255</code>）、<code>max_pinned_tokens</code>、
+            <code>max_concurrent_tasks</code> 以及 <code>ceiling_policy</code>（默认 <code>"clamp"</code> 钳制，或 <code>"reject"</code> 拒绝）。
+          </p>
+          <div class="callout warn">
+            <strong>透明钳制规则：</strong> 在 <code>"clamp"</code> 模式下，若 <code>task.submit</code> 或
+            <code>task.reprioritize</code> 超出 <code>max_class</code> 或 <code>max_priority</code>，服务端
+            <span class="kw">MUST（必须）</span> 按上限钳制、在 <code>effective_schedule</code> 中置 <code>"clamped": true</code>
+            并回显实际授予的调度参数。在 <code>"reject"</code> 模式下，或当 <code>ctx.pin</code> 超出 <code>max_pinned_tokens</code> 时，服务端
+            <span class="kw">MUST（必须）</span> 返回 <code>-32003</code>。
+          </div>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="s5">
+          <h2><span class="sec-num">§5</span> 会话握手（<code>oasp/hello</code>）</h2>
+          <p>
+            客户端 <span class="kw">MUST（必须）</span> 在每条新连接调用任何有状态方法之前，将 <code>oasp/hello</code> 作为首个请求发送。
+          </p>
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="code-wrap">
+              <div class="code-bar"><span>请求 · oasp/hello</span><button type="button" class="copy-btn">复制</button></div>
+              <pre class="code" data-json>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "oasp/hello",
+  "params": {
+    "protocol": "oasp/1.0-draft",
+    "client": {
+      "name": "octos",
+      "version": "2.2.0"
+    },
+    "profiles": [
+      "oasp.core.v1",
+      "oasp.sched.v1",
+      "oasp.group.v1"
+    ],
+    "binary_transports": ["ws_binary", "file_ref"],
+    "telemetry": {
+      "engine_state_interval_ms": 500,
+      "kv_residency_push": true
+    }
+  }
+}</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>响应 · oasp/hello</span><button type="button" class="copy-btn">复制</button></div>
+              <pre class="code" data-json>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocol": "oasp/1.0-draft",
+    "engine_epoch_id": "ep_1796256800_9c2b7b",
+    "principal_id": "unix:uid:501",
+    "server": {
+      "name": "ominix-api",
+      "version": "1.2.0"
+    },
+    "accepted_profiles": [
+      "oasp.core.v1",
+      "oasp.sched.v1",
+      "oasp.group.v1"
+    ],
+    "limits": {
+      "replay_capacity_events": 2048,
+      "replay_ttl_ms": 300000,
+      "idempotency_ttl_ms": 900000,
+      "max_class": "interactive",
+      "max_priority": 255
+    },
+    "models": [
+      {
+        "id": "deepseek-v41",
+        "modality": "llm",
+        "context_window": 131072,
+        "kv_tiers": ["l1", "l1.5", "l2"],
+        "preemption_modes": ["pause_in_slot"],
+        "supports_constraints": []
+      }
+    ]
+  }
+}</pre>
+            </div>
+          </div>
+
+          <h3>5.3 纪元（Epoch）语义</h3>
+          <p>
+            每当服务进程重启或清空内存句柄表时，<code>engine_epoch_id</code> <span class="kw">MUST（必须）</span> 发生变更。
+            客户端重连后若观测到新的 <code>engine_epoch_id</code>，<span class="kw">MUST（必须）</span> 立即使旧纪元缓存的
+            <code>ctx_id</code>、<code>task_id</code> 与 <code>group_id</code> 失效，并通过 <code>ctx.fork</code> 重建上下文。
+          </p>
+        </section>
+
+        <!-- Section 6 -->
+        <section id="s6">
+          <h2><span class="sec-num">§6</span> 持久性、幂等性与有界重放</h2>
+          <h3>6.1 连接断开 vs. 进程重启持久性矩阵</h3>
+          <div class="table-wrap" style="margin-bottom:18px">
+            <table>
+              <thead>
+                <tr>
+                  <th>状态 / 对象</th>
+                  <th>连接断开后保留？</th>
+                  <th>引擎重启后保留？</th>
+                  <th>规范恢复行为</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>活跃/近期 <code>task_id</code> 与事件环缓冲</td>
+                  <td><span class="pill good">是</span>（<code>replay_ttl_ms</code>，容量 <code>2,048</code>）</td>
+                  <td><span class="pill danger">否</span>（新纪元）</td>
+                  <td>重连后调用 <code>task.attach(task_id, after_seq)</code>；遇 <code>-32013</code> 或新纪元则视作重置。</td>
+                </tr>
+                <tr>
+                  <td><code>idempotency_key</code> 去重表</td>
+                  <td><span class="pill good">是</span>（<code>idempotency_ttl_ms</code>，<code>900,000 ms</code>）</td>
+                  <td><span class="pill danger">否</span></td>
+                  <td>相同幂等键重试 <code>ctx.fork</code> / <code>task.submit</code> / <code>group.create</code> 返回原句柄且 <code>deduplicated: true</code>。</td>
+                </tr>
+                <tr>
+                  <td>内存 <code>ctx_id</code>（L1/L1.5）与 <code>group_id</code></td>
+                  <td><span class="pill good">是</span></td>
+                  <td><span class="pill danger">否</span></td>
+                  <td>通过 <code>ctx.fork</code> 重建；匹配前缀自动从 L2 NVMe 温恢复。</td>
+                </tr>
+                <tr>
+                  <td>内容寻址 L2 NVMe KV 块</td>
+                  <td><span class="pill good">是</span></td>
+                  <td><span class="pill good">是</span>（启动重建索引）</td>
+                  <td>重启后前缀匹配透明命中（<code>kv_tier: "l2_striped_ssd"</code>）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>6.2 提交幂等性</h3>
+          <p>
+            <code>ctx.fork</code>、<code>task.submit</code> 与 <code>group.create</code> 接受 <span class="kw">OPTIONAL（可选）</span>
+            字符串 <code>idempotency_key</code>（最长 128 字节）。去重作用域 <span class="kw">MUST（必须）</span> 为
+            <code>(principal_id, method, idempotency_key)</code>；不同主体的键 <span class="kw">MUST NOT（不得）</span> 碰撞。
+            在 <code>idempotency_ttl_ms</code> 内，重复请求 <span class="kw">MUST（必须）</span> 返回原始句柄并标记
+            <code>"deduplicated": true</code>。对 <code>task.submit</code> 而言，幂等去重同时会自动将该连接订阅到对应任务的实时事件流。
+          </p>
+
+          <h3>6.3 原子化重放至实时交接（<code>task.attach</code>）</h3>
+          <p>
+            每个 <code>task_id</code> 发出的 <code>task/event</code> <span class="kw">MUST（必须）</span> 携带从 1 开始严格递增的整数
+            <code>seq</code>（<code>1, 2, 3, ...</code>）。处理 <code>task.attach({ "task_id": T, "after_seq": S })</code> 时：
+          </p>
+          <ol>
+            <li>校验句柄存在（<code>-32011</code>）及主体 ACL 权限（<code>-32003</code>）。</li>
+            <li>在任务互斥锁保护下，记 <code>earliest</code> 为缓冲区保留的最小 <code>seq</code>，<code>latest</code> 为已发出的最大 <code>seq</code>。</li>
+            <li>若 <code>latest &gt; 0</code> 且 <code>((S &gt; 0 &amp;&amp; S + 1 &lt; earliest) || (S == 0 &amp;&amp; earliest &gt; 1))</code>，服务端 <span class="kw">MUST（必须）</span> 以 <code>-32013</code>（<code>replay_cursor_expired</code>）拒绝，并返回 <code>{"earliest_seq": earliest, "latest_seq": latest}</code>。</li>
+            <li><strong>在释放任务锁之前</strong>，以实时水位线 <code>min_live_seq = latest</code> 注册该连接为订阅者，并快照所有满足 <code>S &lt; seq &lt;= latest</code> 的保留事件。</li>
+            <li>先发送 <code>task.attach</code> 响应，再按严格递增 <code>seq</code> 依次重放快照事件，随后无缝转发 <code>seq &gt; latest</code> 的实时事件。</li>
+          </ol>
+          <div class="callout good">
+            <strong>一致性保证：</strong> 在任意 UDS ↔ WebSocket 断线重连竞态下，保证事件零遗漏、零重复。
+          </div>
+        </section>
+
+        <!-- Section 7 -->
+        <section id="s7">
+          <h2><span class="sec-num">§7</span> 原语 1 — <code>Context</code>（<code>ctx.*</code>）</h2>
+          <p>
+            <code>Context</code>（<code>ctx_id</code>）是不可变、可树状寻址的 KV 缓存前缀句柄，对应一段经分词的消息、系统指令与工具 Schema 序列。
+          </p>
+
+          <h3>7.1 <code>ctx.fork</code>（别名 <code>ctx.create</code>）</h3>
+          <p>
+            支持参数：<code>parent_ctx_id?</code>、<code>items?</code>（省略 <code>parent_ctx_id</code> 时 <span class="kw">REQUIRED（必需）</span>）、
+            <code>model?</code>、<code>instructions?</code>、<code>tools?</code>、<code>reasoning_effort?</code>、
+            <code>warm</code>（<code>"eager" | "lazy" | "none"</code>）、<code>pin?</code>、<code>semantic_boundaries?</code>、
+            <code>idempotency_key?</code>、<code>acl?</code> 与 <code>metadata?</code>。
+          </p>
+          <div class="callout">
+            <strong>规范边界裁剪规则：</strong> 当 <code>warm == "eager"</code> 时，引擎 <span class="kw">MUST（必须）</span>
+            在落盘/缓存前裁剪末尾可能因 BPE 合并而跨边界的 Token，以确保后续子分叉拼接时达到精确前缀对齐（<code>&gt;= 99%</code> L1 命中率）。
+          </div>
+          <div class="code-wrap" style="margin-bottom:16px">
+            <div class="code-bar"><span>响应 · ctx.fork</span><button type="button" class="copy-btn">复制</button></div>
+            <pre class="code" data-json>{
+  "ctx_id": "ctx_91",
+  "parent_ctx_id": "ctx_40",
+  "owner_principal_id": "unix:uid:501",
+  "deduplicated": false,
+  "token_count": 14208,
+  "cached_tokens": 14190,
+  "tier": "l1",
+  "replica_id": "ds4f-0",
+  "semantic_checkpoint": {
+    "restored_boundary_id": "b_tools",
+    "restored_prefix_tokens": 14190,
+    "re_prefill_tokens": 18
+  }
+}</pre>
+          </div>
+
+          <h3>7.2 上下文生命周期方法</h3>
+          <div class="table-wrap" style="margin-bottom:16px">
+            <table>
+              <thead>
+                <tr>
+                  <th>方法</th>
+                  <th>参数</th>
+                  <th>规范行为与返回值</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>ctx.inspect</code></td>
+                  <td><code>ctx_id</code></td>
+                  <td>返回引擎精确 <code>token_count</code>、<code>parent_ctx_id</code>、<code>owner_principal_id</code>、<code>tier</code>、<code>replica_id</code>、<code>pinned_until_ms</code> 与 <code>children_count</code>。</td>
+                </tr>
+                <tr>
+                  <td><code>ctx.pin</code></td>
+                  <td><code>ctx_id</code>, <code>ttl_ms</code>, <code>tier?</code></td>
+                  <td>在 <code>now + ttl_ms</code> 前保护 KV 块免于 LRU 驱逐。<span class="kw">MUST（必须）</span> 强制执行主体 <code>max_pinned_tokens</code> 配额（<code>-32003</code>）。</td>
+                </tr>
+                <tr>
+                  <td><code>ctx.unpin</code></td>
+                  <td><code>ctx_id</code></td>
+                  <td>提前解除固定租约，使对应 KV 块恢复正常的 L1 → L1.5 → L2 分级置换。</td>
+                </tr>
+                <tr>
+                  <td><code>ctx.hint</code></td>
+                  <td><code>ctx_id</code>, <code>state</code>, <code>eta_ms?</code>, <code>target_tier?</code></td>
+                  <td>协作式驻留提示（<code>"tool_wait"</code>、<code>"prefetch"</code>、<code>"active"</code>、<code>"cold"</code>）。<span class="kw">MAY（可以）</span> 以通知形式发送；层级变更时触发 <code>kv/residency</code>。</td>
+                </tr>
+                <tr>
+                  <td><code>ctx.drop</code></td>
+                  <td><code>ctx_id</code>, <code>cascade?</code></td>
+                  <td>释放句柄并递减底层 KV 引用计数。当 <code>cascade: true</code> 时，原子递归删除全部已授权后代上下文，返回 <code>dropped_ids</code> 与 <code>freed_tokens_est</code>。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>7.3 实验性扩展 <code>ctx.compose</code>（<code>oasp.ctx.compose.v1-exp</code>）</h3>
+          <p>
+            为非前缀模块化 KV 块复用预留。由于单纯 RoPE 位置重映射会导致后序块无法注意前序块进而损失精度，实验性实现
+            <span class="kw">MUST（必须）</span> 明确文档化其选择性跨块注意力重算机制（如 CacheBlend, arXiv:2405.16444），
+            且 <span class="kw">MUST NOT（不得）</span> 隐式宣称与全量注意力完全等价。
+          </p>
+        </section>
+
+        <!-- Section 8 -->
+        <section id="s8">
+          <h2><span class="sec-num">§8</span> 原语 2 — <code>Task</code>（<code>task.*</code>）</h2>
+          <p>
+            <code>Task</code>（<code>task_id</code>）是推理执行的可调度基本单元，具备显式工作负载分类、数值优先级、双截止时间、缓存策略与严格有序的生命周期事件。
+          </p>
+
+          <h3>8.1 <code>task.submit</code> 与五级工作负载分类（§8.2）</h3>
+          <div class="table-wrap" style="margin-bottom:16px">
+            <table>
+              <thead>
+                <tr>
+                  <th><code>schedule.class</code></th>
+                  <th>默认优先级（区间）</th>
+                  <th><code>preemptible</code></th>
+                  <th><code>cache.write</code></th>
+                  <th>引擎规范意图</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>interactive</code></td><td class="mono"><strong>220</strong>（200–255）</td><td class="mono">false</td><td class="mono">true</td><td>实时对话与交互语音。在分块边界抢占可抢占预填充，优先 L1 KV 固定。</td></tr>
+                <tr><td><code>control</code></td><td class="mono"><strong>190</strong>（170–199）</td><td class="mono">false</td><td class="mono">false</td><td>短路由、护栏与分类器（<code>&lt;= 64</code> tok）。短作业优先（SJF）打破平局，不污染 KV 缓存。</td></tr>
+                <tr><td><code>agent</code></td><td class="mono"><strong>140</strong>（110–169）</td><td class="mono">false</td><td class="mono">true</td><td>自主多轮工具循环。配合 <code>ctx.hint(tool_wait)</code> 协同 L1 ↔ L1.5 换入换出。</td></tr>
+                <tr><td><code>batch</code></td><td class="mono"><strong>80</strong>（40–109）</td><td class="mono">true</td><td class="mono">true</td><td>并行子智能体扇出、Map-Reduce、Best-of-N。支持单飞前缀合并与 <code>straggler_boost</code>。</td></tr>
+                <tr><td><code>background</code></td><td class="mono"><strong>20</strong>（0–39）</td><td class="mono">true</td><td class="mono">false</td><td>上下文压缩、记忆抽取与离线评测。立即让位高优任务，同时受 <code>wrr_floor</code> 饥饿保底保护（§11.2）。</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>8.3 精确双截止时间语义</h3>
+          <p>所有截止时间计时器 <span class="kw">MUST（必须）</span> 以服务端收到 <code>task.submit</code> 的时间戳 <strong><code>t_received</code></strong> 为起点：</p>
+          <ol>
+            <li><strong><code>ttft_deadline_ms</code></strong> <em>（旧字段 <code>deadline_ms</code> 为其别名）</em>：约束首 Token 输出时间。在准入前对照 <code>est_queue_wait_ms + est_prefill_ms</code> 检查。</li>
+            <li><strong><code>completion_deadline_ms</code></strong>：约束任务终态完成时间，按 <code>deadline_policy</code> 执行：
+              <ul>
+                <li><code>"best_effort"</code> <em>（默认）</em>：仅参与最早截止时间优先（EDF）松弛度加权，<span class="kw">MUST NOT（不得）</span> 拒收或中止任务。</li>
+                <li><code>"drop_if_missed"</code>：准入前预估无法达成则直接以 <code>-32020</code> 快速拒绝（不消耗槽位）；一旦准入则正常跑完。</li>
+                <li><code>"abort_if_missed"</code>：同时执行准入前拒收，且若生成中途 <code>now &gt; t_received + completion_deadline_ms</code>，<span class="kw">MUST（必须）</span> 在下一个分块/解码边界中止并发送 <code>task.deadline_missed</code>（<code>"phase": "decode"</code>）。</li>
+              </ul>
+            </li>
+          </ol>
+
+          <h3>8.4 规范任务状态机</h3>
+          <p>
+            终态（<code>completed</code>、<code>cancelled</code>、<code>deadline_missed</code>、<code>failed</code>）具有严格吸收性：
+            任务进入终态后，<span class="kw">SHALL NOT（不得）</span> 再发生任何状态跃迁或发送任何 <code>task/event</code> 通知。
+          </p>
+
+          <!-- Inline SVG Task State Machine (ZH) -->
+          <div class="diagram-box" style="margin-block:14px 18px" role="img" aria-label="OASP 规范任务生命周期状态机图示">
+            <svg viewBox="0 0 980 275" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="sm-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#a8adb7"/>
+                </marker>
+                <marker id="sm-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#9ad7b4"/>
+                </marker>
+                <marker id="sm-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f0c97a"/>
+                </marker>
+              </defs>
+
+              <!-- Active Pipeline States -->
+              <rect x="20" y="34" width="118" height="44" rx="8" fill="var(--bg-elev)" stroke="var(--line-strong)" stroke-width="1.4"/>
+              <text x="79" y="61" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12.5" font-weight="600">queued</text>
+
+              <rect x="180" y="34" width="118" height="44" rx="8" fill="var(--bg-elev)" stroke="var(--line-strong)" stroke-width="1.4"/>
+              <text x="239" y="61" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12.5" font-weight="600">admitted</text>
+
+              <rect x="340" y="34" width="136" height="44" rx="8" fill="var(--ref-soft)" stroke="#a9b6ef" stroke-width="1.4"/>
+              <text x="408" y="61" text-anchor="middle" fill="#a9b6ef" font-family="var(--mono)" font-size="12" font-weight="600">kv_restoring</text>
+
+              <rect x="520" y="34" width="130" height="44" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-width="1.5"/>
+              <text x="585" y="61" text-anchor="middle" fill="#ff9e88" font-family="var(--mono)" font-size="12.5" font-weight="600">prefilling</text>
+
+              <rect x="694" y="34" width="132" height="44" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-width="1.5"/>
+              <text x="760" y="61" text-anchor="middle" fill="#ff9e88" font-family="var(--mono)" font-size="12.5" font-weight="600">generating</text>
+
+              <rect x="862" y="34" width="104" height="44" rx="8" fill="var(--good-soft)" stroke="#9ad7b4" stroke-width="1.8"/>
+              <text x="914" y="61" text-anchor="middle" fill="#9ad7b4" font-family="var(--mono)" font-size="12" font-weight="700">completed</text>
+
+              <!-- Preempted Loop State -->
+              <rect x="520" y="136" width="130" height="42" rx="8" fill="var(--warn-soft)" stroke="#f0c97a" stroke-width="1.4"/>
+              <text x="585" y="162" text-anchor="middle" fill="#f0c97a" font-family="var(--mono)" font-size="12" font-weight="600">preempted</text>
+
+              <!-- Forward arrows -->
+              <line x1="138" y1="56" x2="178" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
+              <line x1="298" y1="56" x2="338" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
+              <line x1="476" y1="56" x2="518" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
+              <line x1="650" y1="56" x2="692" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
+              <line x1="826" y1="56" x2="860" y2="56" stroke="#9ad7b4" stroke-width="1.7" marker-end="url(#sm-good)"/>
+
+              <!-- L1 hit shortcut: admitted -> prefilling -->
+              <path d="M 239 34 C 239 8, 585 8, 585 32" fill="none" stroke="#9ad7b4" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sm-good)"/>
+              <text x="412" y="18" text-anchor="middle" fill="#9ad7b4" font-family="var(--sans)" font-size="10.5">L1 命中（跳过 kv_restoring）</text>
+
+              <!-- Preempt / Resume loop -->
+              <path d="M 562 78 L 562 134" fill="none" stroke="#f0c97a" stroke-width="1.5" marker-end="url(#sm-warn)"/>
+              <path d="M 608 136 L 608 80" fill="none" stroke="#9ad7b4" stroke-width="1.5" marker-end="url(#sm-good)"/>
+              <text x="518" y="112" text-anchor="end" fill="#f0c97a" font-family="var(--sans)" font-size="10.5">分块抢占</text>
+              <text x="616" y="112" fill="#9ad7b4" font-family="var(--sans)" font-size="10.5">无损恢复</text>
+
+              <!-- Absorbing Error / Abort Terminal Bus -->
+              <rect x="20" y="214" width="946" height="46" rx="10" fill="var(--danger-soft)" stroke="#f58b8b" stroke-opacity="0.55" stroke-dasharray="5 3"/>
+              <text x="42" y="241" fill="#f58b8b" font-family="var(--sans)" font-size="12" font-weight="700">吸收型异常/中止终态（任意活跃态可跃迁至 →）</text>
+              <rect x="430" y="223" width="130" height="28" rx="6" fill="var(--bg)" stroke="#f58b8b"/>
+              <text x="495" y="241" text-anchor="middle" fill="#f58b8b" font-family="var(--mono)" font-size="11.5">cancelled</text>
+              <rect x="580" y="223" width="170" height="28" rx="6" fill="var(--bg)" stroke="#f58b8b"/>
+              <text x="665" y="241" text-anchor="middle" fill="#f58b8b" font-family="var(--mono)" font-size="11.5">deadline_missed</text>
+              <rect x="770" y="223" width="130" height="28" rx="6" fill="var(--bg)" stroke="#f58b8b"/>
+              <text x="835" y="241" text-anchor="middle" fill="#f58b8b" font-family="var(--mono)" font-size="11.5">failed</text>
+            </svg>
+          </div>
+
+          <h3>8.5 在途控制与 <code>task/event</code> 事件信封（§8.6）</h3>
+          <p>
+            在途控制包括 <code>task.reprioritize</code>（发送 <code>task.reprioritized</code>）、
+            <code>task.cancel</code>（幂等，在下一个步边界释放 GPU 槽位）、<code>task.attach</code>（§6.3）以及 L2
+            <code>task.pause</code> / <code>task.resume</code>（<code>keep_kv: "l1.5" | "drop"</code>）。
+          </p>
+          <div class="code-wrap">
+            <div class="code-bar"><span>推送通知 · task/event</span><button type="button" class="copy-btn">复制</button></div>
+            <pre class="code" data-json>{
+  "jsonrpc": "2.0",
+  "method": "task/event",
+  "params": {
+    "task_id": "tsk_1042",
+    "seq": 4,
+    "ts_ms": 1796256800412,
+    "type": "task.delta",
+    "kind": "text",
+    "delta": "Q4 ARR reached $48.2M."
+  }
+}</pre>
+          </div>
+        </section>
+
+        <!-- Section 9 -->
+        <section id="s9">
+          <h2><span class="sec-num">§9</span> 原语 3 — <code>Group</code>（<code>group.*</code>）</h2>
+          <p>
+            <code>Group</code>（<code>group_id</code>）用于协调多智能体扇出任务（<code>all</code>、<code>{"quorum": k}</code>、<code>race</code>），
+            以显式成员边界支撑引擎内共享前缀合并、尾延迟加速与微秒级兄弟分支取消。
+          </p>
+
+          <h3>9.1 规范成员边界与终结规则（§9.2）</h3>
+          <ol>
+            <li><strong>固定成员 vs. 开放成员：</strong> 提供 <code>expected_members: N</code>（<code>N &gt;= 1</code>）时，第 <code>N</code> 个成员准入瞬间自动封口（<code>sealed = true</code>）；省略或为 <code>null</code> 时初始为开放态（<code>sealed = false</code>），直至调用 <code>group.seal(group_id)</code> 或 <code>race</code>/<code>quorum</code> 提前满足。</li>
+            <li><strong>禁止提前满足 <code>all</code> 或触发尾加速：</strong> 在 <code>sealed == false</code> 期间，服务端 <span class="kw">MUST NOT（不得）</span> 将 <code>policy: "all"</code> 任务组标记为 <code>satisfied</code>，也 <span class="kw">MUST NOT（不得）</span> 触发 <code>straggler_boost</code>。</li>
+            <li><strong>迟到提交拒收：</strong> 任何指向已封口（<code>sealed</code>）、已满足、已失败或已取消任务组（或超出 <code>expected_members</code>）的 <code>task.submit</code>，<span class="kw">MUST（必须）</span> 在入队前以 <code>-32014</code>（<code>group_closed</code>）拒绝。</li>
+            <li><strong>提前满足（<code>race</code> 与 <code>quorum(k)</code>）：</strong> 一旦 <code>completed &gt;= k</code>（<code>race</code> 对应 <code>k = 1</code>），任务组 <span class="kw">MUST（必须）</span> 立即跃迁至终态 <code>satisfied</code>、记录 <code>winner_task_ids</code>、在引擎内取消全部其余活跃兄弟任务并发送 <code>group/event { "type": "group.satisfied", ... }</code>。</li>
+            <li><strong>不可达法定人数（<code>group.failed</code>）：</strong> 任务组封口或固定边界后，一旦 <code>completed + active &lt; required</code>，<span class="kw">MUST（必须）</span> 立即跃迁至终态 <code>failed</code>、发送 <code>group/event { "type": "group.failed", "reason": "quorum_unreachable", ... }</code>，并在 <code>cancel_on_fail == true</code> 时取消剩余成员。</li>
+            <li><strong>尾延迟自动提权：</strong> 当 <code>straggler_boost == true</code> 且任务组已封口、<code>completed &gt;= ceil(0.75 * total)</code> 且 <code>active &gt;= 1</code> 时，服务端 <span class="kw">SHOULD（应当）</span> 自动提升剩余活跃成员优先级（受组所有者 <code>max_priority</code> 约束）。</li>
+          </ol>
+        </section>
+
+        <!-- Section 10 -->
+        <section id="s10">
+          <h2><span class="sec-num">§10</span> 原语 4 — 闭环遥测（<code>engine/*</code>、<code>kv/*</code>）</h2>
+          <p>
+            服务端按握手协商的 <code>engine_state_interval_ms</code> 周期推送 <code>engine/state</code>（设为 <code>0</code> 关闭推送，客户端始终可通过 <code>engine/state.get</code> 主动拉取），并在上下文句柄跨 KV 层级迁移（<code>l1</code>、<code>l1.5</code>、<code>l2</code>、<code>evicted</code>）时发送 <code>kv/residency</code>。
+          </p>
+          <div class="grid-2">
+            <div class="code-wrap">
+              <div class="code-bar"><span>推送通知 · engine/state</span><button type="button" class="copy-btn">复制</button></div>
+              <pre class="code" data-json>{
+  "jsonrpc": "2.0",
+  "method": "engine/state",
+  "params": {
+    "ts_ms": 1796256800123,
+    "engine_epoch_id": "ep_1796256800_9c2b7b",
+    "replicas": [
+      {
+        "id": "ds4f-0",
+        "models": ["deepseek-v41"],
+        "active_slots": 3,
+        "max_slots": 8,
+        "prefill_queue_tokens": 18400,
+        "starvation_policy": "wrr_floor",
+        "preemption_mode": "pause_in_slot",
+        "estimated_ttft_ms": {
+          "interactive": 190,
+          "control": 210,
+          "agent": 420,
+          "batch": 1450,
+          "background": 6200
+        },
+        "overload": false
+      }
+    ]
+  }
+}</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>推送通知 · kv/residency</span><button type="button" class="copy-btn">复制</button></div>
+              <pre class="code" data-json>{
+  "jsonrpc": "2.0",
+  "method": "kv/residency",
+  "params": {
+    "ctx_id": "ctx_91",
+    "replica_id": "ds4f-0",
+    "prev_tier": "l1",
+    "tier": "l1.5",
+    "token_count": 14208,
+    "ts_ms": 1796256802400
+  }
+}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11 -->
+        <section id="s11">
+          <h2><span class="sec-num">§11</span> 调度器、饥饿保底与抢占语义</h2>
+          <h3>11.1 有效优先级评分公式</h3>
+          <div class="code-wrap" style="margin-bottom:14px">
+            <div class="code-bar"><span>有效优先级公式（oasp.sched.v1）</span><button type="button" class="copy-btn">复制</button></div>
+            <pre class="code">eff_prio(t) = min(cap(t), t.priority + delta_straggler(t) + delta_slack(t) + floor(wait_s(t) * 2))</pre>
+          </div>
+          <p>
+            其中若 <code>t.priority &gt;= 200</code>（交互区间）则 <code>cap(t) = 255</code>，否则为 <code>199</code>（非交互上限），
+            仅当触发饥饿保底（§11.2）时突破至 <code>255</code>。平局 <span class="kw">SHOULD（应当）</span> 按以下顺序打破：
+            （1）<code>control</code> 类最短未缓存提示优先（SJF），（2）L1 KV 前缀命中局部性，（3）FIFO 接收顺序。
+          </p>
+
+          <h3>11.2 无饥饿保底机制（<code>wrr_floor</code>）</h3>
+          <p>
+            L1 引擎 <span class="kw">SHOULD（应当）</span> 实现 <code>starvation_policy: "wrr_floor"</code>：当等待队列中存在等待时间
+            <code>&gt;= starvation_ms</code>（<span class="kw">RECOMMENDED（推荐）</span> 默认 <code>10,000 ms</code>）的任务且上一准入窗口未发生过饥饿提升时，
+            调度器授予一次突破类上限的保底提升（<code>eff_prio = 255</code>）并递增 <code>counters.starvation_promotions_total</code>。
+            若运维将 <code>starvation_ms</code> 置为 <code>0</code>，引擎 <span class="kw">MUST（必须）</span> 在 <code>engine/state</code> 中通告 <code>starvation_policy: "strict_priority"</code>。
+          </p>
+
+          <h3>11.3 抢占模式（<code>pause_in_slot</code> vs. <code>checkpoint_l15</code>）</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>抢占模式</th>
+                  <th>配置文件</th>
+                  <th>执行机制与诚实宣告规则</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>pause_in_slot</code></td>
+                  <td><span class="pill ref">阶段 1 · L1</span></td>
+                  <td>长可抢占预填充按块执行（如 <code>4,096</code> Token）。分块边界若存在高优等待者满足 <code>eff_prio(waiter) &gt;= eff_prio(reader) + 30</code> 且存在空闲槽位，引擎立即准入等待者、发送 <code>task.preempted</code> 并将部分预填充状态原地暂停（零算力浪费），突发结束后发送 <code>task.resumed</code> 自动恢复。</td>
+                </tr>
+                <tr>
+                  <td><code>checkpoint_l15</code></td>
+                  <td><span class="pill warn">阶段 2 · L2</span></td>
+                  <td>通过张量并行锁步集合原语（<code>Op::CheckpointReading</code> + <code>Op::DemoteRam</code>）将部分预填充状态迁出至条带主机内存，在饱和状态下 100% 回收 GPU 槽位，恢复时通过 <code>Op::RestoreReading</code> 还原。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 12 -->
+        <section id="s12">
+          <h2><span class="sec-num">§12</span> 兼容与迁移适配器</h2>
+          <h3>12.1 遗留 <code>/v1/ominix/ws</code> 协议适配</h3>
+          <p>
+            从 ADR 0002（<code>ominix-inference/v1</code>：<code>engine/hello</code>、<code>response.create</code>、<code>session/hint</code>）迁移的实现
+            <span class="kw">MUST（必须）</span> 将 <code>/v1/ominix/ws</code> 挂载为独立协议翻译适配层，而非直接将 URL 别名为 <code>/v1/oasp/ws</code>。
+          </p>
+
+          <h3>12.2 OpenAI <code>/v1/responses</code> 门面保留矩阵</h3>
+          <p>
+            在 OASP 之上暴露 <code>/v1/responses</code> 的网关 <span class="kw">MUST（必须）</span> 将
+            <strong><code>store</code></strong>（响应句柄与会话记录持久性）与 <strong><code>cache.write</code></strong>（KV 缓存块写入）作为正交维度处理：
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><code>store</code></th>
+                  <th><code>cache_retention</code></th>
+                  <th>OASP 下沉映射</th>
+                  <th>句柄（<code>prev_id</code>）</th>
+                  <th>KV 缓存写入</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">true</td><td class="mono">"default"</td><td><code>task.submit(cache: {read:true, write:true, on_complete:"keep"})</code></td><td>持久化（<code>200</code>）</td><td>写入 KV 各层</td></tr>
+                <tr><td class="mono">true</td><td class="mono">"none"</td><td><code>task.submit(cache: {read:true, write:false})</code></td><td>持久化（<code>200</code>，仅文本锚点）</td><td>跳过（不污染 KV 块）</td></tr>
+                <tr><td class="mono">false</td><td class="mono">"default"</td><td><code>task.submit(cache: {read:true, write:true, on_complete:"drop"})</code></td><td>不持久化（<code>404</code>）</td><td>隐式前缀复用</td></tr>
+                <tr><td class="mono">false</td><td class="mono">"none"</td><td><code>task.submit(cache: {read:true, write:false, on_complete:"drop"})</code></td><td>不持久化（<code>404</code>）</td><td>跳过（临时私密轮次）</td></tr>
+                <tr><td class="mono">generate:false</td><td class="mono">"default"</td><td><code>ctx.fork(warm: "eager")</code></td><td>持久化（<code>resp_id ↔ ctx_id</code>）</td><td>边界裁剪 L1 预热</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 13 -->
+        <section id="s13">
+          <h2><span class="sec-num">§13</span> 标准 JSON-RPC 错误码注册表</h2>
+          <p>
+            除标准 JSON-RPC 2.0 错误码（<code>-32700</code>、<code>-32600</code>、<code>-32601</code>、<code>-32602</code>、<code>-32603</code>）外，OASP 保留 12 个应用错误码：
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>错误码</th>
+                  <th>符号名称</th>
+                  <th>规范触发条件</th>
+                  <th>结构化 <code>error.data</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono"><code>-32003</code></td><td class="mono"><strong>permission_denied</strong></td><td>跨主体未授权访问句柄、超出 <code>max_pinned_tokens</code> 配额，或触发拒绝型权限上限策略</td><td class="mono"><code>{ principal_id?, required_ceiling? }</code></td></tr>
+                <tr><td class="mono"><code>-32010</code></td><td class="mono"><strong>ctx_not_found</strong></td><td><code>ctx_id</code> 不存在、已删除、已被驱逐，或因 <code>engine_epoch_id</code> 变更而失效</td><td class="mono"><code>{ ctx_id }</code></td></tr>
+                <tr><td class="mono"><code>-32011</code></td><td class="mono"><strong>task_not_found</strong></td><td><code>task_id</code> 不存在或已超过 <code>replay_ttl_ms</code></td><td class="mono"><code>{ task_id }</code></td></tr>
+                <tr><td class="mono"><code>-32012</code></td><td class="mono"><strong>group_not_found</strong></td><td><code>group_id</code> 不存在</td><td class="mono"><code>{ group_id }</code></td></tr>
+                <tr><td class="mono"><code>-32013</code></td><td class="mono"><strong>replay_cursor_expired</strong></td><td><code>task.attach</code> 的 <code>after_seq</code> 落后于 <code>earliest_retained_seq</code></td><td class="mono"><code>{ earliest_seq, latest_seq }</code></td></tr>
+                <tr><td class="mono"><code>-32014</code></td><td class="mono"><strong>group_closed</strong></td><td>向已封口、已满足、已失败或已取消的任务组迟到提交 <code>task.submit</code></td><td class="mono"><code>{ group_id, state }</code></td></tr>
+                <tr><td class="mono"><code>-32020</code></td><td class="mono"><strong>deadline_unachievable</strong></td><td>在 <code>drop_if_missed</code> / <code>abort_if_missed</code> 下超出 <code>ttft_deadline_ms</code> 或 <code>completion_deadline_ms</code></td><td class="mono"><code>{ phase: "admission"|"decode", estimated_ms? }</code></td></tr>
+                <tr><td class="mono"><code>-32021</code></td><td class="mono"><strong>overloaded_shed</strong></td><td>引擎显存/槽位过载保护触发拒收</td><td class="mono"><code>{ retry_after_ms? }</code></td></tr>
+                <tr><td class="mono"><code>-32022</code></td><td class="mono"><strong>context_window_exceeded</strong></td><td><code>token_count + max_output_tokens &gt; context_window</code></td><td class="mono"><code>{ token_count, context_window }</code></td></tr>
+                <tr><td class="mono"><code>-32030</code></td><td class="mono"><strong>modality_unsupported</strong></td><td>目标模型或工作节点不支持所请求的 <code>modality</code></td><td class="mono"><code>{ modality, supported }</code></td></tr>
+                <tr><td class="mono"><code>-32031</code></td><td class="mono"><strong>constraint_invalid</strong></td><td><code>output_constraint</code> Schema 或 CFG 文法无效</td><td class="mono"><code>{ reason }</code></td></tr>
+                <tr><td class="mono"><code>-32040</code></td><td class="mono"><strong>preempted_unrecoverable</strong></td><td>被抢占任务检查点在恢复前因内存压力被驱逐</td><td class="mono"><code>{ task_id }</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 14 -->
+        <section id="s14">
+          <h2><span class="sec-num">§14</span> 参考实现与实测验证</h2>
+          <p>
+            阶段 1 参考实现（<code>OminiX-API</code> 网关 + <code>dsv41-serve</code> 引擎，运行于 4 × Mac Studio M5 Ultra，每台 256 GB 统一内存，Thunderbolt 5 RDMA，DeepSeek-V4.1-Flash）已全部通过里程碑 1 一致性测试（网关 <code>28/28</code> + 引擎 <code>32/32</code>）及实机端到端验证：
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>验证项</th>
+                  <th>实测结果</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>同机 UDS 控制平面往返（<code>ctx.inspect</code>）</td><td><strong>117 µs p50</strong>（目标 &lt; 250 µs）</td></tr>
+                <tr><td>引擎完整重启后 L2 NVMe KV 前缀恢复</td><td><strong>28 ms 恢复 3,918 Token</strong>（<code>kv_tier: "l2_striped_ssd"</code>）</td></tr>
+                <tr><td><code>pause_in_slot</code> 分块抢占（<code>interactive</code> vs 10 分块 <code>background</code>）</td><td>交互任务 <strong>1,659 ms</strong> 完成；后台任务无损恢复并于 <strong>5,858 ms</strong> 完成</td></tr>
+                <tr><td>准入前 <code>ttft_deadline_ms: 50</code> 快速拒绝（<code>drop_if_missed</code>）</td><td>在槽位分配前于 <strong>28.3 ms</strong> 返回 <code>-32020</code></td></tr>
+                <tr><td><code>race</code> 任务组兄弟取消与迟到提交保护</td><td>胜出者完成，<strong>引擎内取消 2 个兄弟任务</strong>，第 4 个迟到提交以 <code>-32014</code> 拒绝</td></tr>
+                <tr><td>跨传输通道 UDS → 局域网 WS <code>task.attach</code> 重放</td><td>通过 <code>/v1/oasp/ws</code> 原子重放 <strong>4 条 UDS 事件</strong>，零遗漏、零重复</td></tr>
+                <tr><td><code>ctx.drop(cascade: true)</code> 上下文树级联回收</td><td>原子释放 <strong>3 个上下文句柄</strong></td></tr>
+                <tr><td>生产智能体大规模评测（<code>4,213</code> 次请求，覆盖 <code>2× TP=2</code> 与 <code>1× TP=4</code>）</td><td><strong>94.5%–98.4%</strong> KV 缓存命中率，<strong>0</strong> 次集群故障</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <div>
+        <strong style="color:var(--ink)">OASP</strong> — 开放智能体会话协议 ·
+        <span class="mono">OASP-SPEC-1.0-DRAFT</span>（2026-12-03）
+      </div>
+      <div class="foot-links">
+        <a href="index.html">概览</a>
+        <a href="schema.html">协议参考</a>
+        <a href="../spec.html" hreflang="en" lang="en" data-lang-link>English</a>
+        <a href="../downloads/oasp-1.0-draft.zh.md" download>中文规范 Markdown ↓</a>
+        <a href="../downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
+        <a href="../downloads/conformance-phase1.json" download>M1 一致性测试 JSON ↓</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../spec-data.js"></script>
+  <script src="../i18n.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>
