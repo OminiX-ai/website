@@ -52,6 +52,7 @@
       <aside class="toc" aria-label="Course syllabus">
         <div class="toc-title">OASP 101 · 16 MIN COURSE</div>
         <a href="#intro" class="active">Course Overview</a>
+        <a href="#video">Full Lecture Video (14m)</a>
         <a href="#ch1">Ch 1 · Why OASP? 3 Generations (4m)</a>
         <a href="#ch2">Ch 2 · KV Prefix Trees (3m)</a>
         <a href="#ch3">Ch 3 · GPU Scheduling (3m)</a>
@@ -94,8 +95,43 @@
           <div class="course-meta" style="margin-top:18px">
             <span class="pill good">Level: Undergrad / Grad CS</span>
             <span class="pill ref">Prereqs: Basic HTTP, OS &amp; JSON</span>
-            <span class="pill accent">Duration: 16 min</span>
+            <span class="pill accent">Video: 14m 12s · 720p HD</span>
             <span class="pill warn">Protocol: oasp/1.0-draft</span>
+          </div>
+
+          <!-- FULL 14-MINUTE NARRATED ANIMATED LECTURE VIDEO -->
+          <div class="video-card" id="video" style="scroll-margin-top:86px">
+            <div class="video-head">
+              <div class="anim-title">
+                <span class="pill accent">HD VIDEO LECTURE · 14:12</span>
+                <span>OASP 101 Full Animated Lecture (Narrated + Subtitles)</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a class="btn-ghost" href="media/oasp-101-en.mp4" download>Download MP4 ↓</a>
+                <a class="btn-ghost" href="media/oasp-101-en.vtt" download>Subtitles .vtt ↓</a>
+              </div>
+            </div>
+            <div class="video-frame">
+              <video id="lecture-video" controls preload="metadata" playsinline poster="media/oasp-101-en-poster.png">
+                <source src="media/oasp-101-en.mp4" type="video/mp4">
+                <track kind="subtitles" src="media/oasp-101-en.vtt" srclang="en" label="English" default>
+                Your browser does not support HTML5 video. <a href="media/oasp-101-en.mp4" download>Download oasp-101-en.mp4</a>.
+              </video>
+            </div>
+            <div class="video-chapters" aria-label="Video chapter timestamps">
+              <button type="button" class="chap-btn active" data-seek="0"><span class="ts">00:00</span> Intro &amp; 4-Layer Stack</button>
+              <button type="button" class="chap-btn" data-seek="40"><span class="ts">00:40</span> Why an OS?</button>
+              <button type="button" class="chap-btn" data-seek="87"><span class="ts">01:26</span> Gen 1: Chat Completions</button>
+              <button type="button" class="chap-btn" data-seek="135"><span class="ts">02:14</span> Gen 2: Responses</button>
+              <button type="button" class="chap-btn" data-seek="185"><span class="ts">03:04</span> Gen 3: OASP Split Plane</button>
+              <button type="button" class="chap-btn" data-seek="241"><span class="ts">04:01</span> Live 3-Protocol Collision</button>
+              <button type="button" class="chap-btn" data-seek="295"><span class="ts">04:55</span> KV Cache &amp; ctx.fork</button>
+              <button type="button" class="chap-btn" data-seek="402"><span class="ts">06:42</span> GPU Scheduling &amp; Preempt</button>
+              <button type="button" class="chap-btn" data-seek="570"><span class="ts">09:29</span> Multi-Agent Groups</button>
+              <button type="button" class="chap-btn" data-seek="624"><span class="ts">10:24</span> L1/L1.5/L2 &amp; Replay</button>
+              <button type="button" class="chap-btn" data-seek="736"><span class="ts">12:15</span> Security &amp; /v1/responses</button>
+              <button type="button" class="chap-btn" data-seek="787"><span class="ts">13:07</span> 45-Line Python &amp; Results</button>
+            </div>
           </div>
 
           <div class="card" style="padding:16px 18px">

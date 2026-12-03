@@ -52,6 +52,7 @@
       <aside class="toc" aria-label="课程大纲">
         <div class="toc-title">OASP 101 · 16 分钟系统课</div>
         <a href="#intro" class="active">课程导览</a>
+        <a href="#video">完整动画视频课（14分）</a>
         <a href="#ch1">第 1 章 · 为何需要 OASP？三代协议演进（4分）</a>
         <a href="#ch2">第 2 章 · KV 前缀树内存（3分）</a>
         <a href="#ch3">第 3 章 · 无饥饿 GPU 调度（3分）</a>
@@ -92,8 +93,43 @@
           <div class="course-meta" style="margin-top:18px">
             <span class="pill good">受众：计算机本科 / 研究生</span>
             <span class="pill ref">前置知识：基础 OS、HTTP 与 JSON</span>
-            <span class="pill accent">建议学时：16 分钟</span>
+            <span class="pill accent">高清视频课：14分10秒 · 720p</span>
             <span class="pill warn">协议版本：oasp/1.0-draft</span>
+          </div>
+
+          <!-- FULL 14-MINUTE NARRATED ANIMATED LECTURE VIDEO (ZH) -->
+          <div class="video-card" id="video" style="scroll-margin-top:86px">
+            <div class="video-head">
+              <div class="anim-title">
+                <span class="pill accent">完整高清动画视频课 · 14:10</span>
+                <span>OASP 101 全程配音动画精讲（含中文字幕）</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a class="btn-ghost" href="../media/oasp-101-zh.mp4" download>下载 MP4 ↓</a>
+                <a class="btn-ghost" href="../media/oasp-101-zh.vtt" download>字幕 .vtt ↓</a>
+              </div>
+            </div>
+            <div class="video-frame">
+              <video id="lecture-video" controls preload="metadata" playsinline poster="../media/oasp-101-zh-poster.png">
+                <source src="../media/oasp-101-zh.mp4" type="video/mp4">
+                <track kind="subtitles" src="../media/oasp-101-zh.vtt" srclang="zh-CN" label="简体中文" default>
+                您的浏览器不支持 HTML5 视频播放。<a href="../media/oasp-101-zh.mp4" download>点击下载 oasp-101-zh.mp4</a>。
+              </video>
+            </div>
+            <div class="video-chapters" aria-label="视频章节跳转">
+              <button type="button" class="chap-btn active" data-seek="0"><span class="ts">00:00</span> 课程导览与四层生态</button>
+              <button type="button" class="chap-btn" data-seek="48"><span class="ts">00:47</span> 为什么需要 OS？</button>
+              <button type="button" class="chap-btn" data-seek="101"><span class="ts">01:40</span> 第 1 代 Chat Completions</button>
+              <button type="button" class="chap-btn" data-seek="152"><span class="ts">02:32</span> 第 2 代 Responses</button>
+              <button type="button" class="chap-btn" data-seek="207"><span class="ts">03:27</span> 第 3 代 OASP 分离控制面</button>
+              <button type="button" class="chap-btn" data-seek="260"><span class="ts">04:19</span> 三代协议同场碰撞</button>
+              <button type="button" class="chap-btn" data-seek="316"><span class="ts">05:15</span> KV 缓存与 ctx.fork</button>
+              <button type="button" class="chap-btn" data-seek="427"><span class="ts">07:07</span> GPU 调度与分块抢占</button>
+              <button type="button" class="chap-btn" data-seek="585"><span class="ts">09:45</span> 多智能体任务组</button>
+              <button type="button" class="chap-btn" data-seek="637"><span class="ts">10:37</span> 分级换页与原子重放</button>
+              <button type="button" class="chap-btn" data-seek="744"><span class="ts">12:24</span> 安全与 /v1/responses 兼容</button>
+              <button type="button" class="chap-btn" data-seek="794"><span class="ts">13:13</span> 45 行 Python 与实测</button>
+            </div>
           </div>
 
           <div class="card" style="padding:16px 18px">

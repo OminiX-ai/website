@@ -448,4 +448,31 @@
     window.addEventListener("scroll", updateRead, { passive: true });
     updateRead();
   }
+
+  // =========================================================================
+  // EMBEDDED LECTURE VIDEO CHAPTER JUMP & ACTIVE CHAPTER HIGHLIGHTER
+  // =========================================================================
+  const video = document.getElementById("lecture-video");
+  const chapBtns = Array.from(document.querySelectorAll(".chap-btn[data-seek]"));
+  if (video && chapBtns.length) {
+    chapBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.seek) || 0;
+        video.currentTime = sec;
+        const p = video.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      });
+    });
+    const syncChapter = () => {
+      const cur = video.currentTime || 0;
+      let activeIdx = 0;
+      for (let i = 0; i < chapBtns.length; i++) {
+        if (cur >= Number(chapBtns[i].dataset.seek) - 0.5) activeIdx = i;
+      }
+      chapBtns.forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+    };
+    video.addEventListener("timeupdate", syncChapter);
+    video.addEventListener("seeked", syncChapter);
+    syncChapter();
+  }
 })();
