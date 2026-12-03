@@ -1,0 +1,62 @@
+---
+// Side-by-side clips with scene tabs. Files are `${prefix}-${scene}-${col}.mp4` in the media folder.
+// Used for PhyWorld-Base vs PhyWorld and for ActQuant's third-person and wrist cameras.
+import { base } from 'data/report-media';
+
+export type Col = { key: string; label: string; ours?: boolean };
+export type Scene = { id: string; label: string; notes?: Record<string, string> };
+interface Props { prefix: string; cols: Col[]; scenes: Scene[]; caption: string; w: number; h: number }
+const { prefix, cols, scenes, caption, w, h } = Astro.props;
+const first = scenes[0];
+---
+
+<div class="r-cmp" data-cmp data-prefix={prefix}>
+  <div class="r-tabs" role="tablist" aria-label="Scenes">
+    {scenes.map((s, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-scene={s.id} data-notes={JSON.stringify(s.notes ?? {})}>{s.label}</button>
+    ))}
+  </div>
+  <div class="r-pair">
+    {cols.map((c) => (
+      <figure class="r-fig">
+        <span class:list={['lbl', { ours: c.ours }]}>{c.label}</span>
+        <div class="media">
+          <video data-cmp-v={c.key} muted loop playsinline preload="none" poster={`${base}${prefix}-${first.id}-${c.key}.webp`} width={w} height={h} aria-label={c.label}>
+            <source src={`${base}${prefix}-${first.id}-${c.key}.mp4`} type="video/mp4" />
+          </video>
+        </div>
+        {first.notes && <p class:list={['note', { ours: c.ours }]} data-cmp-n={c.key}>{first.notes[c.key]}</p>}
+      </figure>
+    ))}
+  </div>
+  <p class="r-groupcap">{caption}</p>
+</div>
+
+<script>
+  const BASE = '/report/2026/media/';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-cmp]').forEach((root) => {
+    const prefix = root.dataset.prefix;
+    const vids = [...root.querySelectorAll<HTMLVideoElement>('video[data-cmp-v]')];
+    let onScreen = false;
+    const play = () => vids.forEach((v) => { if (v.preload === 'none') v.preload = 'auto'; v.play().catch((err) => { if (err?.name === 'NotAllowedError') v.controls = true; }); });
+    if (reduce) vids.forEach((v) => (v.controls = true));
+    else new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? play() : vids.forEach((v) => v.pause()); }, { threshold: 0.35 }).observe(root);
+    root.querySelectorAll<HTMLButtonElement>('[data-scene]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        root.querySelectorAll('[data-scene]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        const notes = JSON.parse(btn.dataset.notes || '{}');
+        vids.forEach((v) => {
+          const k = v.dataset.cmpV;
+          v.poster = `${BASE}${prefix}-${btn.dataset.scene}-${k}.webp`;
+          v.querySelector('source')!.src = `${BASE}${prefix}-${btn.dataset.scene}-${k}.mp4`;
+          v.preload = 'auto';
+          v.load();
+          const n = root.querySelector(`[data-cmp-n="${k}"]`);
+          if (n) n.textContent = notes[k] ?? '';
+        });
+        if (onScreen && !reduce) play();
+      });
+    });
+  });
+</script>

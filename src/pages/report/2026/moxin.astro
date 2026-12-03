@@ -1,0 +1,391 @@
+---
+// Moxin 2026 annual report (English). Standalone document style; only hosted on this site.
+// Figures as of December 1, 2026. Sources: the papers, Hugging Face, GitHub and the team's
+// GOSIM Shenzhen 2026 and May 2026 talks.
+import ReportLayout from 'components/report/ReportLayout.astro';
+import Cover from 'components/report/Cover.astro';
+import Section from 'components/report/Section.astro';
+import Figure from 'components/report/Figure.astro';
+import Links from 'components/report/Links.astro';
+import Metrics from 'components/report/Metrics.astro';
+import Bars from 'components/report/Bars.astro';
+import Compare from 'components/report/Compare.astro';
+
+const slides = {
+  gosim: 'https://drive.google.com/file/d/1x8lpeStaJ1AnavqoNrTlvEJwiKBIpRlV/view',
+  may: 'https://drive.google.com/file/d/1vsvDkM6dbpx4jMWJCCQ3716s8qQvdzZr/view',
+  c2rust: 'https://shenzhen2026.gosim.org/schedule/p-93-c-to-rust-code-translation-a-three-stage-curriculum-of-pretraining-debugging-aware-sft-and-task-specific-sft/',
+};
+
+const toc = [
+  { id: 'moxin-7b', label: 'Moxin-7B and Moxin-VLM' },
+  { id: 'studio', label: 'Moxin Studio' },
+  { id: 'c2rust', label: 'C2Rust' },
+  { id: 'phyground', label: 'PhyGround' },
+  { id: 'phyworld', label: 'PhyWorld' },
+  { id: 'omni-robot', label: 'Omni-Robot' },
+  { id: 'papers', label: 'Papers and talks' },
+  { id: 'related', label: 'Related 2026 research' },
+];
+
+const papers = [
+  ['Q-WAM: 4-Bit Quantization of World Action Models with Action-Subspace Protection', 'arXiv, September 2026', '2609.33269'],
+  ['Fine-Tuning Qwen3-27B for C-to-Rust Code Translation: A Three-Stage Curriculum of Pretraining, Debugging-Aware SFT, and Task-Specific SFT', 'arXiv, August 2026', '2608.13681'],
+  ['Flash-WAM: Modality-Aware Distillation for World Action Models', 'arXiv, June 2026', '2606.05254'],
+  ['ActQuant: Sub-4-bit Action-Guided Quantization for Vision-Language-Action Models', 'NeurIPS 2026 · arXiv, May 2026', '2605.24011'],
+  ['PhyWorld: Physics-Faithful World Model for Video Generation', 'arXiv, May 2026', '2605.19242'],
+  ['PhyGround: Benchmarking Physical Reasoning in Generative World Models', 'arXiv, May 2026', '2605.10806'],
+  ['Open-Source Multimodal Moxin Models with Moxin-VLM and Moxin-VLA', 'arXiv, December 2025', '2512.22208'],
+  ['7B Fully Open Source Moxin-LLM/VLM: From Pretraining to GRPO-based Reinforcement Learning Enhancement', 'arXiv, December 2024', '2412.06845'],
+];
+
+// Other 2026 work from Yanzhi Wang's group on world models and robots (not counted in the eight papers).
+const related: [string, string, string, string?][] = [
+  ['OmniMem: Scalable and Adaptive Memory Retrieval for Long Video Generation', 'NeurIPS 2026', 'https://arxiv.org/abs/2605.30519', 'Long-range memory for video generators: 52.3% more motion (Dynamic Degree) than the strongest baseline, with 1.7% more GPU memory on 60-second videos.'],
+  ['A Very Big Video Reasoning Suite', 'ICML 2026', 'https://arxiv.org/abs/2602.20159', 'Introduces VBVR-Bench; reasoning ability emerges once reasoning-specific training data grows about 1000-fold.'],
+  ['PanoWorld: Geometry-Consistent Panoramic Video World Modeling', 'arXiv, May 2026', 'https://arxiv.org/abs/2605.15391', 'An early result of the NU-WORLD platform.'],
+  ['Human Cognition in Machines: A Unified Perspective of World Models', 'arXiv, April 2026', 'https://arxiv.org/abs/2604.16592'],
+  ['When Should a Robot Think? Resource-Aware Reasoning via Reinforcement Learning for Embodied Robotic Decision-Making', 'arXiv, March 2026', 'https://arxiv.org/abs/2603.16673', 'With CMU: robots decide when to reason and when to act, cutting reasoning time by more than 60% on ALFRED.'],
+  ['When Does Test-Time Search Help World Action Models? An Empirical Audit of Candidate Selection and Simulator Integrity', 'arXiv, October 2026', 'https://arxiv.org/abs/2610.41970'],
+  ['Event-Aligned Visual Action Reasoning for World Action Models', 'arXiv, October 2026', 'https://arxiv.org/abs/2610.09427'],
+  ['SpectralCache: Accelerating Diffusion-Based World Models via Spectral Feature Caching', 'arXiv, October 2026', 'https://arxiv.org/abs/2610.02660'],
+  ['Imagine the Future, Internalize the Gist: Efficient VLA Reasoning via Internalized Spatiotemporal Imagination', 'arXiv, October 2026', 'https://arxiv.org/abs/2610.02626'],
+  ['Audio-Language-Action Models with Direct Speech Conditioning for Robotic Manipulation', 'DAC 2026, Late Breaking Results', 'https://arxiv.org/abs/2610.33866'],
+];
+---
+
+<ReportLayout project="moxin" title="Moxin — 2026 Annual Report"
+  description="Moxin in 2026: Moxin-7B at the highest tier of the Model Openness Framework, the PhyGround physics benchmark, the PhyWorld world model, and world action models for real robots. 8 papers and 54K+ Hugging Face downloads."
+  toc={toc}>
+  <Cover slot="cover" name="Moxin"
+    standfirst="Fully open foundation models, a physics benchmark, a physics-faithful world model, and world action models that run on real robots."
+    glance={[
+      { v: '8', l: 'papers on arXiv' },
+      { v: '54K+', l: 'Hugging Face downloads' },
+      { v: '68.0', l: 'MATH-500 for Moxin-7B Reasoning, above Llama-3.1-70B-Instruct (64.6)' },
+      { v: '3.3%', l: 'PhyJudge-9B bias against human ratings (Gemini-3.1-Pro: 16.6%)' },
+    ]} />
+
+  <Section id="moxin-7b" num={1} title="Moxin-7B and Moxin-VLM"
+    lead="A fully open 7B model family in four variants (Base, Instruct, Reasoning and VLM), released at the highest tier of the Model Openness Framework: Open Science.">
+    <Metrics items={[
+      { v: '75.44', l: 'Base: zero-shot average', n: 'Gemma-7B 73.83 · LLaMA-3.1-8B 73.79' },
+      { v: '68.0', l: 'Reasoning (GRPO): MATH-500', n: 'Llama-3.1-70B-Instruct 64.6' },
+      { v: '59.38', l: 'Instruct: OLMES average', n: 'Qwen2.5-7B-Instruct 57.61' },
+      { v: '64.68', l: 'VLM: average of 7 benchmarks', n: 'LLaVA v1.5 7B 57.21' },
+    ]} />
+    <div class="r-two">
+      <div>
+        <h3>What is released</h3>
+        <ul class="r-list">
+          <li><b>Pre-training</b> code, configs and training data: 2T+ tokens, trained for about $160K.</li>
+          <li><b>Checkpoints</b>, intermediate and final.</li>
+          <li><b>Post-training</b> recipes, through GRPO reinforcement learning.</li>
+          <li><b>Evaluation</b> scripts. All under Apache-2.0.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Adoption</h3>
+        <Metrics items={[
+          { v: '28,254', l: 'downloads across 6 models', n: 'Moxin-7B-LLM alone: 20,766' },
+          { v: '527', l: 'GitHub stars for Moxin-LLM', n: '53 forks' },
+        ]} />
+      </div>
+    </div>
+    <Links links={[
+      { label: 'Moxin-LLM', href: 'https://github.com/moxin-org/Moxin-LLM' },
+      { label: 'Moxin-VLM', href: 'https://github.com/moxin-org/Moxin-VLM' },
+      { label: 'Hugging Face', href: 'https://huggingface.co/moxin-org' },
+      { label: 'arXiv 2412.06845', href: 'https://arxiv.org/abs/2412.06845' },
+      { label: 'arXiv 2512.22208', href: 'https://arxiv.org/abs/2512.22208' },
+    ]} />
+  </Section>
+
+  <Section id="studio" num={2} title="Moxin Studio"
+    lead="A native desktop app, built in Rust with Makepad, that runs local language, vision, image, voice and speech models on Apple silicon without Python. It uses OminiX-API as its inference server.">
+    <div class="r-two wide">
+      <Figure name="moxin-studio-demo" kind="demo" alt="Moxin Studio demo: Moxin-7B VLM describes a photo, Qwen3-ASR transcribes a recording and FLUX.2-klein generates an image"
+        caption="Moxin Studio on a Mac: Moxin-7B VLM describes a photo, Qwen3-ASR transcribes a recording and FLUX.2-klein draws a cartoon." />
+      <div>
+        <dl class="r-dl">
+          <div><dt>Language and vision</dt><dd>Qwen3 8B, Moxin-7B VLM, Qwen3-VL 4B</dd></div>
+          <div><dt>Voice and speech</dt><dd>Qwen3-TTS, Qwen3-ASR 1.7B</dd></div>
+          <div><dt>Images</dt><dd>FLUX.2-klein 4B, Qwen-Image-2512, Qwen-Image-Edit-2511</dd></div>
+        </dl>
+        <Links links={[{ label: 'moxin-org/Moxin-Studio', href: 'https://github.com/moxin-org/Moxin-Studio' }]} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="c2rust" num={3} title="C2Rust"
+    lead="Qwen3.5-27B, fine-tuned in three stages (Rust pre-training, debugging-aware SFT and task SFT), translates 87.3% of 200 C programs into Rust that passes execution tests.">
+    <div class="r-two">
+      <div>
+        <Bars rows={[
+          { label: 'C2Rust', sub: 'Three-stage fine-tune', value: 87.3, display: '87.3%' },
+          { label: 'Base model', sub: 'Qwen3.5-27B', value: 72.3, display: '72.3%', base: true },
+        ]} max={100} caption="Share of 200 C programs translated into Rust that passes execution tests" head={['Model', 'Pass rate']} />
+        <p class="r-note">Share of 200 C programs translated into Rust that passes execution tests.</p>
+        <Links links={[
+          { label: 'GitHub', href: 'https://github.com/moxin-org/C2Rust' },
+          { label: 'Hugging Face', href: 'https://huggingface.co/moxin-org/C2Rust', note: '812 downloads' },
+          { label: 'arXiv 2608.13681', href: 'https://arxiv.org/abs/2608.13681' },
+          { label: 'Project page', href: 'https://moxin-org.github.io/C2Rust/' },
+          { label: 'GOSIM 2026 talk by Pu Zhao', href: slides.c2rust },
+        ]} />
+      </div>
+      <Figure name="c2rust-gosim-talk" alt="The C2Rust talk on stage at GOSIM Shenzhen 2026"
+        caption="Pu Zhao presenting “C-to-Rust Code Translation: A Three-Stage Curriculum of Pretraining, Debugging-Aware SFT, and Task-Specific SFT” at GOSIM Shenzhen 2026." />
+    </div>
+  </Section>
+
+  <Section id="phyground" num={4} title="PhyGround"
+    lead="A benchmark that scores generated video against each physical law instead of with one overall number, with an open judge so that anyone can reproduce the scores.">
+    <Figure name="phyground-framework" paper alt="PhyGround framework: a criteria-grounded physics taxonomy, a large quality-controlled human evaluation, and the PhyJudge-9B judge"
+      caption="The PhyGround framework: a physics taxonomy, a quality-controlled human study and the open PhyJudge-9B judge." />
+    <Metrics items={[
+      { v: '250', l: 'prompts with expected physical outcomes' },
+      { v: '13', l: 'physical laws', n: 'Solid-body mechanics, fluids and optics' },
+      { v: '2,000', l: 'videos from 8 models' },
+      { v: '29.5K', l: 'fine-grained human labels', n: '352 of 459 annotators kept after quality control' },
+    ]} />
+    <p class="r-p">PhyGround debuted publicly in May 2026 as one of the first results of NU-WORLD, the open world-model platform that Northeastern unveiled at the launch of its Physical AI Research (PAIR) initiative (<a href="https://coe.northeastern.edu/news/northeastern-launches-pair/" rel="noopener">announcement</a>).</p>
+
+    <h3>Benchmark examples</h3>
+    <p class="r-hint">The same prompt rendered by two models, for two of the 13 laws</p>
+    <div class="r-grid c2">
+      <Figure name="pg-gravity-ltx" kind="loop" label="Gravity · LTX-2.3-22B" alt="PhyGround gravity prompt generated by LTX-2.3-22B: two ice hockey players collide" />
+      <Figure name="pg-gravity-cosmos" kind="loop" label="Gravity · Cosmos-14B" alt="PhyGround gravity prompt generated by Cosmos-14B: two ice hockey players collide" />
+      <Figure name="pg-fluid-cosmos" kind="loop" label="Flow dynamics · Cosmos-14B" alt="PhyGround fluid prompt generated by Cosmos-14B: a blowtorch flame over a small object" />
+      <Figure name="pg-fluid-wan" kind="loop" label="Flow dynamics · Wan2.2-27B-A14B" alt="PhyGround fluid prompt generated by Wan2.2: a blowtorch flame over a small object" />
+    </div>
+    <p class="r-groupcap">PhyGround test videos for two of its 13 physical laws. Each video is scored law by law against the criteria for its prompt.</p>
+    <div class="r-two">
+      <div>
+        <h3>Judge bias against human ratings</h3>
+        <p class="r-hint">Held-out Veo-3.1 videos, lower is better</p>
+        <Bars rows={[
+          { label: 'PhyJudge-9B', sub: 'Open, runs on one GPU', value: 3.3, display: '3.3%' },
+          { label: 'Claude Opus 4.7', value: 13.1, display: '13.1%', base: true },
+          { label: 'Gemini-3.1-Pro', value: 16.6, display: '16.6%', base: true },
+        ]} max={18} caption="Aggregate judge bias on held-out Veo-3.1 videos, lower is better" head={['Judge', 'Bias']} />
+        <ul class="r-list">
+          <li>The best Overall score is <b>3.28 out of 5</b> (Wan2.2 and Veo-3.1 tied). No model passes 3.3 on solid-body physics.</li>
+          <li>Model rankings are stable: split-half correlation <b>ρ &gt; 0.90</b>.</li>
+        </ul>
+      </div>
+      <div>
+        <Figure name="phyjudge-example" paper alt="Example: a Veo-3.1 video of a teapot on a rotating base in front of a mirror, scored by humans, PhyJudge and Gemini"
+          caption="A Veo-3.1 optics prompt. PhyJudge’s overall score (4.6) tracks the human one (4.4); Gemini’s (2.2) does not." />
+        <Links links={[
+          { label: 'GitHub', href: 'https://github.com/NU-World-Model-Embodied-AI/PhyGround' },
+          { label: 'Dataset', href: 'https://huggingface.co/datasets/NU-World-Model-Embodied-AI/phyground', note: '22,849 downloads' },
+          { label: 'PhyJudge-9B', href: 'https://huggingface.co/NU-World-Model-Embodied-AI/phyjudge-9B' },
+          { label: 'Project page', href: 'https://phyground.github.io/' },
+          { label: 'arXiv 2605.10806', href: 'https://arxiv.org/abs/2605.10806' },
+        ]} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="phyworld" num={5} title="PhyWorld"
+    lead="PhyWorld post-trains Wan2.2-I2V-A14B so that generated video keeps the physical state of the input scene. It ranks first on all six VBench dimensions among the compared models.">
+    <div class="r-grid c3">
+      <Figure name="phyworld-snowboard" kind="loop" alt="PhyWorld video: a snowboarder carving down a slope" />
+      <Figure name="phyworld-ski" kind="loop" alt="PhyWorld video: a skier jumping off a ridge" />
+      <Figure name="phyworld-paris" kind="loop" alt="PhyWorld video: a black-and-white boat passing under a Paris bridge" />
+    </div>
+    <p class="r-groupcap">PhyWorld sample generations from the VBench evaluation.</p>
+
+    <h3>PhyWorld and other video models</h3>
+    <p class="r-hint">One prompt, four models</p>
+    <div class="r-grid c2">
+      <Figure name="wm4-phyworld" kind="loop" label="PhyWorld" ours alt="PhyWorld video: a passenger jet flies low over the sea past boats" />
+      <Figure name="wm4-cosmos" kind="loop" label="Cosmos" alt="Cosmos video of the same prompt: a passenger jet over the sea" />
+      <Figure name="wm4-ltx" kind="loop" label="LTX" alt="LTX video of the same prompt: a passenger jet over the sea" />
+      <Figure name="wm4-omniweave" kind="loop" label="OmniWeave" alt="OmniWeave video of the same prompt: a passenger jet over the sea" />
+    </div>
+    <p class="r-groupcap">The same prompt generated by PhyWorld and by three other video models: Cosmos, LTX and OmniWeave.</p>
+
+    <h3>Before and after physics training</h3>
+    <p class="r-hint">Over long clips, PhyWorld-Base drifts in color and speed; PhyWorld stays consistent.</p>
+    <Compare prefix="cmp" w={832} h={480} caption="PhyWorld-Base (left) and PhyWorld (right) on the same prompt. Choose a scene above."
+      cols={[{ key: 'base', label: 'PhyWorld-Base' }, { key: 'phyworld', label: 'PhyWorld', ours: true }]}
+      scenes={[
+        { id: 'cradle', label: "Newton's cradle", notes: { base: 'Color shift and speed change', phyworld: 'Consistent color and speed' } },
+        { id: 'cats', label: 'Boxing cats', notes: { base: 'Color shift on the gloves, blurred fur, exposure change', phyworld: 'Better consistency' } },
+        { id: 'arm', label: 'Robot arm', notes: { base: 'Color shift and small violations of physics', phyworld: 'Consistent color and speed' } },
+        { id: 'astronaut', label: 'Astronaut', notes: { base: 'Color and speed change', phyworld: 'Consistent color and speed' } },
+        { id: 'boat', label: 'Speedboat', notes: { base: 'Color change', phyworld: 'Consistent color' } },
+      ]} />
+
+    <div class="r-two">
+      <div>
+        <h3>Method and results</h3>
+        <ul class="r-list">
+          <li><b>Stage 1, continuity:</b> flow-matching fine-tuning on video continuations.</li>
+          <li><b>Stage 2, physics:</b> DPO with LoRA on 1,000 preference pairs from PhyGround’s human annotations (16 H100 GPUs, 250 steps).</li>
+        </ul>
+        <div class="r-table-wrap">
+          <table class="r-table compact">
+            <thead><tr><th scope="col">Model</th><th scope="col" class="num">VBench average</th><th scope="col" class="num">PhyGround physics</th></tr></thead>
+            <tbody>
+              <tr class="us"><th scope="row">PhyWorld</th><td class="num">0.769</td><td class="num">3.09</td></tr>
+              <tr><th scope="row">Wan2.2</th><td class="num">0.756</td><td class="num">2.99</td></tr>
+              <tr><th scope="row">Cosmos-14B</th><td class="num">0.753</td><td class="num">2.80</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="r-tcap">The largest gains are in optics (+0.21) and object persistence (+0.15).</p>
+        <Links links={[
+          { label: 'GitHub', href: 'https://github.com/NU-World-Model-Embodied-AI/PhyWorld' },
+          { label: 'Checkpoint', href: 'https://huggingface.co/NU-World-Model-Embodied-AI/phyworld', note: 'about 69 GB' },
+          { label: 'Project page', href: 'https://nu-world-model-embodied-ai.github.io/PhyWorld/' },
+          { label: 'arXiv 2605.19242', href: 'https://arxiv.org/abs/2605.19242' },
+        ]} />
+      </div>
+      <div>
+        <Figure name="worldmodel-gosim-talk" alt="Yanzhi Wang presenting World Model for All at GOSIM Shenzhen 2026"
+          caption="“World Model for All: Towards Unified Generation, Navigation and Control” at GOSIM Shenzhen 2026." />
+        <Links label="Slides" links={[
+          { label: 'GOSIM Shenzhen 2026', href: slides.gosim },
+          { label: 'May 2026', href: slides.may },
+        ]} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="omni-robot" num={6} title="Omni-Robot"
+    lead="One world model across robot tasks. Its diffusion transformer adds the spatial understanding, robustness and generalization that VLA models lack. On NVIDIA Thor it is the first world action model to run in real time on an edge device.">
+    <div class="r-grid c2">
+      <Figure name="omnirobot-packing" kind="loop" label="Packing" alt="Two robot arms pack a headset and its controllers into a box" />
+      <Figure name="omnirobot-toolkit" kind="loop" label="Tool handling" alt="Two robot arms work with a screwdriver set and a bag of screws" />
+    </div>
+    <Figure name="omnirobot-forklift" kind="loop" label="Autonomous forklift" alt="An autonomous forklift approaches and lifts a pallet, seen from fork, bird's-eye and front cameras" class="tight" />
+    <p class="r-groupcap">Omni-Robot demos at original speed, from the GOSIM Shenzhen 2026 talk: two arms pack a headset and its controllers into a box; two arms work with a screwdriver set; an autonomous forklift lifts a pallet (fork, bird’s-eye and front cameras).</p>
+
+    <h3>Why a world model</h3>
+    <p class="r-p">The same π0.5 task fails when only the table surface changes. On a white table it is stable; on marble or checkered cloth it is less precise; on wood it no longer targets or grasps the cubes. Background shift alone breaks object localization.</p>
+    <div class="r-grid c3">
+      <Figure name="vla-bg-marble" kind="loop" label="Marble" alt="π0.5 picking cubes on a marble tablecloth" />
+      <Figure name="vla-bg-checker" kind="loop" label="Checkered" alt="π0.5 picking cubes on a checkered tablecloth" />
+      <Figure name="vla-bg-wood" kind="loop" label="Wood" alt="π0.5 failing to grasp cubes on a wooden table" />
+    </div>
+    <p class="r-groupcap">π0.5 on three table surfaces.</p>
+
+    <div class="r-two">
+      <Figure name="omnirobot-concept" paper alt="Omni-Robot concept: one world model for high-level planning, perception and environment modeling, action-level execution, and human in the loop"
+        caption="One world model for planning, perception, action and the human in the loop." />
+      <Figure name="omnirobot-architecture" paper alt="Enhanced world model for robots: audio, camera, LiDAR and robot state feed a mixture-of-transformers with audio, understanding, video and action experts"
+        caption="The enhanced world model: speech, three camera views, LiDAR or depth and robot state feed a mixture of transformers with audio, understanding, video and action experts." />
+    </div>
+
+    <h3>Distillation and quantization</h3>
+    <div class="r-blocks">
+      <div class="r-block">
+        <p class="k">Distillation</p>
+        <h4>Flash-WAM</h4>
+        <Figure name="flashwam-figure" paper alt="Flash-WAM per-chunk latency and RoboTwin 2.0 success rate" />
+        <p class="big">348 ms<small>per chunk on one L40S, 23× faster than the 8.1 s teacher</small></p>
+        <p>Video and action are each generated in one denoising step instead of 25 and 50, inside the 500 ms real-time control budget. RoboTwin 2.0 success is 81.4% (teacher LingBot-VA: 91.25%; 85.5% with two action steps), and LIBERO success is 95.7%.</p>
+        <Links links={[
+          { label: 'Project page', href: 'https://flashwam.github.io/' },
+          { label: 'GitHub', href: 'https://github.com/NU-World-Model-Embodied-AI/Flash-WAM' },
+          { label: 'Model', href: 'https://huggingface.co/NU-World-Model-Embodied-AI/FlashWAM-RoboTwin' },
+          { label: 'arXiv', href: 'https://arxiv.org/abs/2606.05254' },
+        ]} />
+      </div>
+      <div class="r-block">
+        <p class="k">Quantization · NeurIPS 2026</p>
+        <h4>ActQuant</h4>
+        <Figure name="actquant-tasks" paper alt="Real-world tasks run with ActQuant-quantized models: picking cylinders and cups, pushing a cup to a marker" />
+        <p class="big">14.3 → 2.7 GB<small>OpenVLA-OFT backbone at 2.5 bits (5.3× smaller)</small></p>
+        <p>At 3 bits OpenVLA-OFT keeps 95.0% LIBERO success (full precision: 96.9%) and π0.5 reaches 94.8% (97.0%); at 2.5 bits OpenVLA-OFT still reaches 90.1%. AWQ and GPTQ fall to zero success at 2 bits.</p>
+        <p>On a real UR3 arm, π0.5 quantized with ActQuant matches the full-precision success rate with 2.5 times less memory.</p>
+        <Links links={[
+          { label: 'Project page', href: 'https://actquant.github.io/' },
+          { label: 'GitHub', href: 'https://github.com/arashakb/ActQuant' },
+          { label: 'Hugging Face', href: 'https://huggingface.co/NU-World-Model-Embodied-AI', note: '2,661 downloads' },
+          { label: 'arXiv', href: 'https://arxiv.org/abs/2605.24011' },
+        ]} />
+      </div>
+      <div class="r-block">
+        <p class="k">Quantization</p>
+        <h4>Q-WAM</h4>
+        <p class="big">89.6–93.0%<small>RoboTwin 2.0 success at 4 bits</small></p>
+        <p>Three world action models at 4-bit weights and activations stay within 1.1 points of 16-bit, with 3.1 to 3.4 times less memory in the quantized blocks.</p>
+        <p>On a Unitree G1 humanoid and a bimanual UR3 robot, Q-WAM beats SVDQuant by 12.8 to 17.6 points.</p>
+        <Links links={[{ label: 'arXiv', href: 'https://arxiv.org/abs/2609.33269' }]} />
+      </div>
+    </div>
+
+    <h3>Flash-WAM on a Unitree G1 humanoid</h3>
+    <p class="r-hint">Three real-world tasks, 10 trials each</p>
+    <div class="r-two wide">
+      <div class="r-grid c3 keep" style="margin-top:0">
+        <Figure name="fw-g1-baseline" kind="loop" label="Original" alt="Unitree G1 running the original LingBot-VA model with 3 video and 10 action steps" />
+        <Figure name="fw-g1-nodistill" kind="loop" label="No distillation" alt="Unitree G1 running LingBot-VA cut to 1 video and 1 action step without distillation" />
+        <Figure name="fw-g1-flash" kind="loop" label="Flash-WAM" ours alt="Unitree G1 running Flash-WAM with 1 video and 1 action step" />
+      </div>
+      <div>
+        <div class="r-table-wrap" style="margin-top:0">
+          <table class="r-table compact">
+            <thead><tr><th scope="col">Setting</th><th scope="col" class="num">Steps (video / action)</th><th scope="col" class="num">Success</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">LingBot-VA</th><td class="num">3 / 10</td><td class="num">66.7%</td></tr>
+              <tr><th scope="row">No distillation</th><td class="num">1 / 1</td><td class="num">23.3%</td></tr>
+              <tr class="us"><th scope="row">Flash-WAM</th><td class="num">1 / 1</td><td class="num">50.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="r-tcap">The original setting succeeds but is too slow for real-time control. Cutting steps without distillation fails; Flash-WAM recovers most of the success at real-time speed.</p>
+      </div>
+    </div>
+    <p class="r-groupcap">Flash-WAM rollouts on a Unitree G1 from the project page: the original model (3 video and 10 action steps), the same model cut to 1 and 1 without distillation, and Flash-WAM at 1 and 1.</p>
+
+    <h3>ActQuant on a UR3 arm</h3>
+    <p class="r-hint">π0.5 quantized with ActQuant, deployed through the OmniModel.cpp C/C++ runtime</p>
+    <Compare prefix="aq" w={640} h={480} caption="ActQuant rollouts on a 6-DoF UR3 arm, from the third-person and wrist cameras. Choose a task above."
+      cols={[{ key: 'third', label: 'Third-person camera' }, { key: 'wrist', label: 'Wrist camera' }]}
+      scenes={[
+        { id: 'pot', label: 'Open the pot lid' },
+        { id: 'cylinder', label: 'Pink cylinder to orange box' },
+        { id: 'glass', label: 'White glass onto coaster' },
+        { id: 'cups', label: 'Remove a nested cup' },
+      ]} />
+  </Section>
+
+  <Section id="papers" num={7} title="Papers and talks"
+    lead="The eight papers behind the projects in this report, newest first.">
+    <ol class="r-refs">
+      {papers.map(([t, d, id]) => (
+        <li><span><span class="t">{t}</span><span class="m">{d} · <a href={`https://arxiv.org/abs/${id}`} rel="noopener">arXiv:{id}</a></span></span></li>
+      ))}
+    </ol>
+    <h3>Talks</h3>
+    <ul class="r-list">
+      <li><b>World Model for All: Towards Unified Generation, Navigation and Control.</b> Yanzhi Wang, GOSIM Shenzhen, October 2026. <a href={slides.gosim} rel="noopener">Slides</a></li>
+      <li><b>World Model for Representation, Generation and Embodied AI.</b> Yanzhi Wang, May 2026. <a href={slides.may} rel="noopener">Slides</a></li>
+      <li><b>C-to-Rust Code Translation: A Three-Stage Curriculum.</b> Pu Zhao, GOSIM Shenzhen, October 2026. <a href={slides.c2rust} rel="noopener">Session</a></li>
+    </ul>
+    <Metrics items={[
+      { v: '54,724', l: 'Hugging Face downloads', n: 'Moxin-7B family, PhyGround, ActQuant and C2Rust' },
+      { v: '640', l: 'GitHub stars', n: 'Across 8 repositories' },
+    ]} />
+    <Links label="Organizations" links={[
+      { label: 'moxin-org on GitHub', href: 'https://github.com/moxin-org' },
+      { label: 'moxin-org on Hugging Face', href: 'https://huggingface.co/moxin-org' },
+      { label: 'NU World Model and Embodied AI lab', href: 'https://github.com/NU-World-Model-Embodied-AI' },
+    ]} />
+  </Section>
+
+  <Section id="related" num={8} title="Related 2026 research"
+    lead="Other 2026 work on world models and robots from Yanzhi Wang’s group. These papers are not counted among the eight above.">
+    <ol class="r-refs">
+      {related.map(([t, v, href, note]) => (
+        <li><span><span class="t"><a href={href} rel="noopener">{t}</a></span><span class="m">{v}{note && <> · {note}</>}</span></span></li>
+      ))}
+    </ol>
+    <p class="r-tcap">Source: <a href="https://www.yanzhiwang.com/publications.html" rel="noopener">yanzhiwang.com</a> publication list and lab project pages.</p>
+  </Section>
+</ReportLayout>

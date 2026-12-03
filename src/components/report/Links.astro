@@ -1,0 +1,13 @@
+---
+// A "Resources" line of plain text links, separated by middle dots.
+export type Lnk = { label: string; href: string; note?: string };
+interface Props { links: Lnk[]; label?: string }
+const { links, label = 'Resources' } = Astro.props;
+---
+
+<p class="r-res">
+  <span class="k">{label}</span>
+  {links.map((l, i) => (
+    <>{i > 0 && <>{' '}<span class="sep" aria-hidden="true">·</span>{' '}</>}<span class="it"><a href={l.href} rel="noopener">{l.label}</a>{l.note && <small> ({l.note})</small>}</span></>
+  ))}
+</p>

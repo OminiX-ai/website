@@ -1,0 +1,33 @@
+---
+// Horizontal bars on one shared scale. `base` rows are the comparison (gray); the rest are the team's (blue).
+// A visually hidden table repeats the numbers for screen readers.
+export type BarRow = { label: string; sub?: string; value: number; display: string; note?: string; base?: boolean };
+interface Props { rows: BarRow[]; max?: number; caption: string; head: [string, string]; legend?: [string, string] }
+const { rows, max, caption, head, legend } = Astro.props;
+const top = max ?? Math.max(...rows.map((r) => r.value));
+---
+
+<div class="r-bars">
+  {legend && (
+    <ul class="r-legend" aria-hidden="true">
+      <li><i style="background:var(--accent)"></i>{legend[0]}</li>
+      <li><i style="background:var(--base)"></i>{legend[1]}</li>
+    </ul>
+  )}
+  <div class:list={['r-rows', { notes: rows.some((r) => r.note) }]} aria-hidden="true">
+    {rows.map((r) => (
+      <div class:list={['r-row', { base: r.base }]}>
+        <span class="lab">{r.label}{r.sub && <small>{r.sub}</small>}</span>
+        <span class="trk">
+          <span class:list={['r-bar', { base: r.base }]} style={`--f:${(r.value / top).toFixed(4)}`}></span>
+          <span class="val">{r.display}</span>{r.note && <span class="nt">{r.note}</span>}
+        </span>
+      </div>
+    ))}
+  </div>
+  <div class="sr-only"><table>
+    <caption>{caption}</caption>
+    <thead><tr><th scope="col">{head[0]}</th><th scope="col">{head[1]}</th></tr></thead>
+    <tbody>{rows.map((r) => <tr><th scope="row">{r.label}{r.sub && ` (${r.sub})`}</th><td>{r.display}{r.note && ` — ${r.note}`}</td></tr>)}</tbody>
+  </table></div>
+</div>

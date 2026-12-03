@@ -1,0 +1,10 @@
+---
+// Key figures inside a section. v may include <small>; l says what it measures; n gives the comparison.
+export type Metric = { v: string; l: string; n?: string };
+interface Props { items: Metric[] }
+const { items } = Astro.props;
+---
+
+<ul class="r-figs">
+  {items.map((m) => <li><span class="v" set:html={m.v} /><span class="l">{m.l}</span>{m.n && <span class="n">{m.n}</span>}</li>)}
+</ul>

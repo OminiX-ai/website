@@ -1,0 +1,18 @@
+---
+// Report cover: kicker, title, standfirst, date and four key figures.
+export type Glance = { v: string; l: string };
+interface Props { name: string; standfirst: string; glance: Glance[] }
+const { name, standfirst, glance } = Astro.props;
+---
+
+<section class="r-cover" aria-labelledby="r-title">
+  <div class="r-wrap">
+    <p class="r-kicker">Annual Report 2026</p>
+    <h1 id="r-title">{name}</h1>
+    <p class="r-standfirst">{standfirst}</p>
+    <p class="r-date">December 2026 · Figures as of December 1, 2026</p>
+    <ul class="r-glance" aria-label="Key figures">
+      {glance.map((g) => <li><span class="v">{g.v}</span><span class="l">{g.l}</span></li>)}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,352 @@
+---
+// OminiX 2026 annual report (English). Standalone document style; only hosted on this site.
+// Figures as of December 1, 2026. Sources: internal benchmark reports, the OminiX-MLX README,
+// Hugging Face, GitHub, henlocal.com and shenzhen2026.gosim.org.
+import ReportLayout from 'components/report/ReportLayout.astro';
+import Cover from 'components/report/Cover.astro';
+import Section from 'components/report/Section.astro';
+import Figure from 'components/report/Figure.astro';
+import Links from 'components/report/Links.astro';
+import Metrics from 'components/report/Metrics.astro';
+import Bars from 'components/report/Bars.astro';
+
+const slides = {
+  gosim: 'https://drive.google.com/file/d/1x8lpeStaJ1AnavqoNrTlvEJwiKBIpRlV/view',
+  may: 'https://drive.google.com/file/d/1vsvDkM6dbpx4jMWJCCQ3716s8qQvdzZr/view',
+};
+
+const toc = [
+  { id: 'framework', label: 'The OminiX framework' },
+  { id: 'phones-macs', label: 'Phones and Macs' },
+  { id: 'robots', label: 'Robot models on edge chips' },
+  { id: 'large-models', label: 'Large models on small hardware' },
+  { id: 'speech', label: 'Speech' },
+  { id: 'hen-local', label: 'Hen Local' },
+  { id: 'open-source', label: 'Open source' },
+  { id: 'related', label: 'Related 2026 research' },
+];
+
+// Other 2026 work on efficient inference from Yanzhi Wang's group (not counted as OminiX papers).
+const pubs = 'https://www.yanzhiwang.com/publications.html';
+const related: [string, string, string, string?][] = [
+  ['From Bits to Chips: An LLM-based Hardware-Aware Quantization Agent for Streamlined Deployment of LLMs', 'arXiv, January 2026', 'https://arxiv.org/abs/2601.03484'],
+  ['CUDAHercules: Benchmarking Hardware-Aware Expert-level CUDA Optimization for LLMs', 'arXiv, May 2026', 'https://arxiv.org/abs/2605.08467'],
+  ['Effective MoE-based LLM Compression by Exploiting Heterogeneous Inter-Group Experts Routing Frequency and Information Density', 'ICML 2026', 'https://arxiv.org/abs/2602.09316'],
+  ['Structured Expert Routing for Efficient MoE Inference under GPU-CPU Orchestration', 'DAC 2026, Late Breaking Results', pubs],
+  ['Cross-Platform Scaling of Vision-Language-Action Models from Edge to Cloud GPUs', 'GLSVLSI 2026', 'https://arxiv.org/abs/2509.11480'],
+  ['Vision-Language-Action Model Optimization for Real-Time Robotic Manipulation', 'ICANN 2026', pubs],
+  ['Hydra: Phase-Aware Workload Characterization of LLM Inference across Edge SoC Generations, Backends, and Quantization Levels', 'IISWC 2026', 'https://arxiv.org/abs/2608.25053'],
+  ['BitNest: Bit-Nested Speculative Decoding for Memory-Efficient LLM Inference Acceleration', 'arXiv, October 2026', 'https://arxiv.org/abs/2610.02800'],
+];
+const patents: [string, string, string, string][] = [
+  ['US 12,554,987 B2', 'February 17, 2026', 'DNN weight pruning for real-time execution on mobile devices', 'https://coe.northeastern.edu/news/patent-for-faster-and-more-efficient-ai-applications-on-smartphones/'],
+  ['US 12,626,131 B2', 'May 12, 2026', 'Compressing recurrent neural network models and accelerating their execution on mobile devices for real-time inference', 'https://coe.northeastern.edu/news/patent-for-compressing-and-accelerating-mobile-ai-models/'],
+];
+
+const speedups = [
+  { label: 'DepthAnything', sub: 'Adreno 750 phone GPU', value: 6.9, display: '6.9×', note: '71 ms vs TVM 487 ms' },
+  { label: 'GPT-Neo', sub: 'Adreno 750 phone GPU', value: 5.7, display: '5.7×', note: '59 ms vs MNN 337 ms' },
+  { label: 'Stable Diffusion 2.1', sub: 'Adreno 750, 10 steps', value: 5.3, display: '5.3×', note: '3.12 s vs MNN 16.47 s' },
+  { label: 'Whisper Medium', sub: 'Adreno 750 phone GPU', value: 4.0, display: '4.0×', note: '336 ms vs MNN 1,343 ms' },
+  { label: 'Qwen-Image-2512', sub: 'Mac M3, per step', value: 3.4, display: '3.4×', note: '13 s (Q4_K_M) vs MLX 44 s (4-bit)' },
+  { label: 'Llama3.2-1B int8', sub: 'Adreno 750, 1K tokens', value: 1.9, display: '1.9×', note: '24.37 vs MNN 12.62 tokens/s' },
+];
+
+const latency = [
+  { label: 'ImageWAM, 4-bit (MLX)', sub: 'Apple M5 Pro', value: 147.9, display: '147.9 ms', note: '3 cameras, 10 steps' },
+  { label: 'π0.5 (embody_edge)', sub: 'Apple M5 Pro', value: 180.6, display: '180.6 ms', note: '3 cameras' },
+  { label: 'π0.5', sub: 'MediaTek NP10', value: 201.6, display: '201.6 ms', note: 'P95 207.3 ms, 72 runs' },
+  { label: 'Qwen3-VL-4B prefill', sub: 'MediaTek NP10', value: 248.5, display: '248.5 ms', note: 'MMBench 86.6%' },
+  { label: 'ImageWAM', sub: 'NVIDIA RTX 3090', value: 294.8, display: '294.8 ms', note: '379.1 ms before CUDA Graph' },
+  { label: 'π0.5 (openvla.cpp)', sub: 'NVIDIA RTX 3090', value: 351.9, display: '351.9 ms', note: 'action horizon 15' },
+  { label: 'LingBot-VLA (openvla.cpp)', sub: 'NVIDIA RTX 3090', value: 490, display: '~490 ms', note: 'cache hit; ~3,600 ms cold' },
+];
+
+const releases = [
+  ['Kimi-K2-Thinking', 7370], ['DeepSeek-V3-0324', 4065], ['Qwen3-235B-A22B-2507', 3313], ['MiniMax-M2', 3116],
+  ['Nemotron-3-Nano-30B', 3017], ['Qwen3-Next-80B', 1636], ['Qwen3.5-35B-A3B', 1222], ['MiniMax-M2.1', 925],
+  ['DeepSeek-R1-0528', 682], ['GLM-4.6', 395],
+].map(([label, v]) => ({ label: label as string, value: v as number, display: (v as number).toLocaleString('en-US') }));
+
+const sovits = [
+  { label: '2 s of audio', sub: 'C++ port', value: 152, display: '152 ms', note: '61% less time' },
+  { label: '2 s of audio', sub: 'Python original', value: 390, display: '390 ms', base: true },
+  { label: '8 s of audio', sub: 'C++ port', value: 490, display: '490 ms', note: '46% less time' },
+  { label: '8 s of audio', sub: 'Python original', value: 900, display: '900 ms', base: true },
+];
+
+const events = [
+  ['GOSIM Paris', 'May 4–6', 'Paris', 'About 1,000'],
+  ['Community Over Code Asia', 'Aug 7–9', 'Beijing', 'Hundreds'],
+  ['AGIC Shenzhen AI Expo', 'Aug 26–28', 'Shenzhen', 'About 100,000'],
+  ['RustChinaConf', 'Oct 15–17', 'Shenzhen', 'Not listed'],
+  ['GOSIM Shenzhen', 'Oct 16–17', 'Shenzhen', 'More than 2,500'],
+];
+
+const repos = [
+  ['OminiX-MLX', 'https://github.com/OminiX-ai/OminiX-MLX', 'Native inference on Apple silicon, 22 model crates'],
+  ['OminiX-API', 'https://github.com/OminiX-ai/OminiX-API', 'OpenAI-compatible local server for LLM, image, ASR and TTS'],
+  ['OminiX-SGLang', 'https://github.com/OminiX-ai/OminiX-SGLang', 'Multi-GPU serving; runs DeepSeek-V4-Flash on 8 × RTX 5090'],
+  ['OminiX-Ascend', 'https://github.com/OminiX-ai/OminiX-Ascend', 'Back end for Huawei Ascend NPUs'],
+  ['OminiX-Router', 'https://github.com/OminiX-ai/OminiX-Router', 'Hardware-agnostic serving router'],
+  ['OminiX-Runtime', 'https://github.com/OminiX-ai/OminiX-Runtime', 'Runtime policy and back-end adapters'],
+  ['OminiX-CUDA', 'https://github.com/OminiX-ai/OminiX-CUDA', 'Back end for NVIDIA GPUs'],
+  ['CC-MoE', 'https://github.com/moxin-org/CC-MoE', 'Collaborative compression for very large MoE models on edge devices'],
+  ['Moxin-Voice', 'https://github.com/moxin-org/Moxin-Voice', 'TTS, voice cloning and live translation in Rust'],
+  ['Hen-Local', 'https://github.com/Hen-Local', 'Translator, Player and Meeting Agent'],
+];
+---
+
+<ReportLayout project="ominix" title="OminiX — 2026 Annual Report"
+  description="OminiX in 2026: native C++/Rust inference for every device. 5.3× faster Stable Diffusion on a phone GPU, Qwen3-235B in 72 GiB, robot models in about 150–200 ms, and live translation for 103,500+ attendees."
+  toc={toc}>
+  <Cover slot="cover" name="OminiX"
+    standfirst="Every model on every device: native C++ and Rust inference, with no Python at runtime, for phones, Macs, PCs, servers and robot chips."
+    glance={[
+      { v: '5.3×', l: 'Stable Diffusion 2.1 vs MNN on a Snapdragon phone GPU' },
+      { v: '3.4×', l: 'Qwen-Image vs MLX on a Mac M3' },
+      { v: '72 GiB', l: 'Qwen3-235B at 2 bits, down from 233 GiB' },
+      { v: '103,500+', l: 'attendees at events served by Hen Local live translation' },
+    ]} />
+
+  <Section id="framework" num={1} title="The OminiX framework"
+    lead="OminiX maps a model to native C++/Rust code for the target device, with no Python at runtime. An AI coding pipeline does most of the porting work.">
+    <Metrics items={[
+      { v: '50+', l: 'custom GGML/GGUF operators', n: 'Generated by the coding pipeline' },
+      { v: '2–3 <small>weeks</small>', l: 'to port a new model' },
+      { v: '≤ 4 <small>bits</small>', l: 'block-wise quantization', n: 'Without visible quality loss, including very large MoE models and π0.5' },
+    ]} />
+
+    <div class="r-flow" role="img" aria-label="The OminiX pipeline: a model and its source code go into the OminiX.cpp coding agent (analyzer, planner, GGUF converter, C++ model design, validator, with a reflect-and-fix loop), which outputs native C++/Rust code and low-bit GGUF weights for phones, Macs, PCs, servers and robot chips.">
+      <div class="col">
+        <div class="box"><b>Any model</b><span>Python source and checkpoints from PyTorch and Hugging Face</span></div>
+        <div class="box"><b>Shared knowledge</b><span>Converted models, C++ codebases and procedural skills</span></div>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="agent">
+        <b>OminiX.cpp coding agent</b>
+        <ol><li>Analyzer</li><li>Planner</li><li>GGUF converter</li><li>C++ model design</li><li>Validator</li></ol>
+        <p class="loop">A reflection loop reads compilation errors and numerical mismatches and fixes the code until the validator passes.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="col">
+        <div class="box"><b>Native C++/Rust</b><span>Low-bit GGUF weights, no Python at runtime</span></div>
+        <ul>
+          <li>Phones<small>Snapdragon GPU</small></li>
+          <li>Macs<small>Apple M3 to M5 Pro</small></li>
+          <li>PCs and servers<small>AMD, NVIDIA, Ascend</small></li>
+          <li>Robot chips<small>MediaTek, Apple</small></li>
+        </ul>
+      </div>
+    </div>
+    <p class="r-groupcap">The OminiX pipeline: any model in, native code and low-bit weights out, for every device.</p>
+
+    <h3>Model coverage</h3>
+    <dl class="r-dl">
+      <div><dt>Image generation</dt><dd>Stable Diffusion 1.5 to 3, FLUX.2, Qwen-Image</dd></div>
+      <div><dt>LLMs and MoE</dt><dd>GLM, MiniMax, Qwen, Kimi, DeepSeek</dd></div>
+      <div><dt>Video and world models</dt><dd>Wan2.2, Cosmos, PhyWorld</dd></div>
+      <div><dt>VLM and VLA</dt><dd>Moxin-VLM, OpenVLA-OFT, Qwen-VL, π0.5</dd></div>
+      <div><dt>Speech</dt><dd>Whisper, GPT-SoVITS, FunASR, Qwen3-ASR, Qwen3-TTS</dd></div>
+    </dl>
+    <Links label="Talks" links={[
+      { label: 'GOSIM Shenzhen 2026 slides', href: slides.gosim },
+      { label: 'May 2026 slides', href: slides.may },
+    ]} />
+  </Section>
+
+  <Section id="phones-macs" num={2} title="Phones and Macs"
+    lead="On a Snapdragon phone GPU, OminiX runs models 1.9 to 6.9 times faster than the fastest alternative runtime. On a Mac M3 it runs Qwen-Image 3.4 times faster than MLX.">
+    <Bars rows={speedups} max={7} caption="OminiX speedup over the fastest alternative runtime" head={['Model and device', 'Speedup']} />
+    <p class="r-note">Speedup over the fastest alternative runtime measured for each model: MNN, TVM or MLX. Source: internal benchmark reports.</p>
+
+    <h3>Apple M3 Max</h3>
+    <p class="r-hint">OminiX-MLX, as published in its README</p>
+    <Metrics items={[
+      { v: '45 <small>tokens/s</small>', l: 'Qwen3-4B' },
+      { v: '30 <small>tokens/s</small>', l: 'Moxin-7B, 8-bit' },
+      { v: '30–50×', l: 'real time, Qwen3-ASR' },
+      { v: '~3 <small>s</small>', l: 'per image, Z-Image' },
+    ]} />
+    <div class="r-grid c2">
+      <figure class="r-fig"><div class="media"><img src="/images/showcase/zimage-black-cat.webp" alt="A black cat licking a red apple, generated by Z-Image-Turbo" loading="lazy" decoding="async" /></div></figure>
+      <figure class="r-fig"><div class="media"><img src="/images/showcase/flux-klein-steam-train.webp" alt="A steam locomotive in a stone tunnel, generated by FLUX.2-klein" loading="lazy" decoding="async" /></div></figure>
+    </div>
+    <p class="r-groupcap">Images generated on a Mac with OminiX-MLX: Z-Image-Turbo in about 3 s (left) and FLUX.2-klein (right).</p>
+  </Section>
+
+  <Section id="robots" num={3} title="Robot models on edge chips"
+    lead="Vision-language-action and world action models run end to end in about 150 to 200 ms per inference on Apple M5 Pro and MediaTek chips.">
+    <Bars rows={latency} max={500} caption="Latency per inference on edge chips, lower is better" head={['Model and chip', 'Latency']} />
+    <p class="r-note">Latency per inference, lower is better. MediaTek NP10 also runs ImageWAM with 3 cameras at 18.4 s per request, including model loading. Source: internal reports, October and November 2026, fixed inputs. The VLA models for OminiX on <a href="https://huggingface.co/MoYoYoTech" rel="noopener">Hugging Face</a> have 3,821 downloads.</p>
+
+    <h3>Quantized VLA on a real robot arm</h3>
+    <div class="r-two">
+      <Figure name="aq-cylinder-third" kind="loop" alt="A UR3 arm running ActQuant-quantized π0.5 picks up a pink cylinder and places it in an orange box"
+        caption="π0.5 quantized with ActQuant places a pink cylinder in an orange box on a UR3 arm." />
+      <div>
+        <p class="r-p" style="margin-top:0">The ActQuant paper (NeurIPS 2026) deploys its quantized VLA models through OmniModel.cpp, an agentic pipeline that ports each model into a native C/C++ runtime with low-bit kernels.</p>
+        <p class="r-p">On a 6-DoF UR3 arm, π0.5 quantized with ActQuant matches the full-precision success rate with 2.5 times less memory.</p>
+        <Links links={[
+          { label: 'Project page', href: 'https://actquant.github.io/' },
+          { label: 'GitHub', href: 'https://github.com/arashakb/ActQuant' },
+          { label: 'Moxin report: ActQuant', href: '/report/2026/moxin/#omni-robot' },
+        ]} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="large-models" num={4} title="Large models on small hardware"
+    lead="2-bit quantization cuts Qwen3-235B-A22B from 232.77 GiB to 72.17 GiB with MMLU 84.9 (original: 86.8), small enough for an AMD AI Max+ 395 laptop.">
+    <div class="r-table-wrap">
+      <table class="r-table">
+        <thead><tr><th scope="col">Qwen3-235B-A22B</th><th scope="col" class="num">Size</th><th scope="col" class="num">MMLU</th><th scope="col" class="num">Winogrande</th><th scope="col" class="num">HellaSwag</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Original, Q8_0</th><td class="num">232.77 GiB</td><td class="num">86.8</td><td class="num">77.8</td><td class="num">84.7</td></tr>
+          <tr class="us"><th scope="row">Ours, IQ2_S</th><td class="num">72.17 GiB</td><td class="num">84.9</td><td class="num">75.9</td><td class="num">83.4</td></tr>
+          <tr><th scope="row">Unsloth, Q2_K</th><td class="num">79.80 GiB</td><td class="num">84.4</td><td class="num">75.2</td><td class="num">83.1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="r-tcap">Our 2-bit model is 7.6 GiB smaller than Unsloth Q2_K and scores higher on all three benchmarks.</p>
+    <div class="r-two wide">
+      <Figure name="qwen3-235b-amd-laptop" kind="loop" alt="Qwen3-235B answering a prompt on an AMD AI Max+ 395 laptop, with Task Manager showing memory and GPU use"
+        caption="Qwen3-235B at 2 bits on an AMD AI Max+ 395 laptop. The model streams an answer while Task Manager shows memory and GPU load." />
+      <div>
+        <Metrics items={[
+          { v: '72 <small>GiB</small>', l: 'Qwen3-235B at 2 bits', n: 'Down from 232.77 GiB' },
+          { v: '−1.9', l: 'MMLU points', n: '84.9 vs 86.8 for the original' },
+        ]} />
+        <p class="r-p">DeepSeek V4 quantization is in progress.</p>
+        <Links links={[
+          { label: 'CC-MoE', href: 'https://github.com/moxin-org/CC-MoE' },
+          { label: 'GGUF releases', href: 'https://huggingface.co/collections/moxin-org/moxin-gguf' },
+          { label: 'Paper (ICASSP 2026)', href: 'https://arxiv.org/abs/2509.25689' },
+        ]} />
+      </div>
+    </div>
+
+    <h3>DeepSeek</h3>
+    <div class="r-blocks two">
+      <div class="r-block">
+        <p class="k">Serving</p>
+        <h4>DeepSeek-V4-Flash on 8 × RTX 5090</h4>
+        <p>Served through OminiX-API and OminiX-SGLang with tensor parallelism 8. It passed functional, performance and FlashMLA acceptance on May 2, 2026.</p>
+        <Links links={[{ label: 'OminiX-SGLang', href: 'https://github.com/OminiX-ai/OminiX-SGLang' }]} />
+      </div>
+      <div class="r-block">
+        <p class="k">Low-bit</p>
+        <h4>DeepSeek V3 in 85 GB</h4>
+        <p>MMLU 79.5, Winogrande 77.0 and 8.34 tokens/s: more accurate than R1-Distill-LLaMA-70B and 1.9 times faster.</p>
+        <Links links={[{ label: 'Hugging Face', href: 'https://huggingface.co/moxin-org/DeepSeek-V3-0324-Moxin-GGUF', note: '4,065 downloads' }]} />
+      </div>
+    </div>
+
+    <h3>Low-bit MoE releases</h3>
+    <p class="r-hint">Hugging Face downloads: 10 releases, 25,741 in total</p>
+    <Bars rows={releases} caption="Hugging Face downloads of the low-bit MoE releases" head={['Release', 'Downloads']} />
+  </Section>
+
+  <Section id="speech" num={5} title="Speech"
+    lead="Moxin Voice runs text-to-speech, voice cloning and live translation on Apple silicon, built on OminiX-MLX. TTS runs at 2.3 times real time on an M3 Max.">
+    <div class="r-two wide">
+      <Figure name="moxin-voice-demo" kind="demo" alt="Moxin Voice demo: live English-to-French translation of a conference talk, then text-to-speech and the voice library"
+        caption="Moxin Voice (with sound): live English-to-French captions for a GOSIM keynote, then text-to-speech with a preset voice." />
+      <div>
+        <Metrics items={[
+          { v: '2.3×', l: 'real-time TTS', n: 'Qwen3-TTS 1.7B, 8-bit, M3 Max' },
+          { v: '9', l: 'preset voices', n: '4 languages' },
+          { v: '5–30 <small>s</small>', l: 'of reference audio for voice cloning', n: 'No training needed' },
+        ]} />
+        <Links links={[{ label: 'moxin-org/Moxin-Voice', href: 'https://github.com/moxin-org/Moxin-Voice', note: '222 installer downloads' }]} />
+      </div>
+    </div>
+
+    <h3>GPT-SoVITS in C++</h3>
+    <p class="r-hint">Measured on an RTX 3090; the code is not yet public</p>
+    <p class="r-p">A GGML-based C++ port of GPT-SoVITS: reference audio and Chinese or English text in, 32 kHz WAV out. It ships with a GGUF export script, a command-line tool and per-stage timing.</p>
+    <Bars rows={sovits} max={900} legend={['C++ port', 'Python original']} caption="GPT-SoVITS synthesis time, lower is better" head={['Audio length and version', 'Synthesis time']} />
+  </Section>
+
+  <Section id="hen-local" num={6} title="Hen Local"
+    lead="Hen Local, a branch of Moxin Voice, brings offline live translation to meetings and events. In 2026 it served five events with more than 103,500 attendees.">
+    <div class="r-table-wrap">
+      <table class="r-table">
+        <thead><tr><th scope="col">Event, 2026</th><th scope="col">Dates</th><th scope="col">City</th><th scope="col" class="num">Attendees</th></tr></thead>
+        <tbody>
+          {events.map(([n, d, c, a]) => <tr><th scope="row">{n}</th><td>{d}</td><td>{c}</td><td class="num">{a}</td></tr>)}
+          <tr class="total"><th scope="row">Five events</th><td></td><td>3 cities</td><td class="num">More than 103,500</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="r-tcap">Source: henlocal.com; GOSIM Shenzhen from shenzhen2026.gosim.org.</p>
+
+    <Figure name="henlocal-gosim-sz" kind="loop" sound alt="A talk at GOSIM Shenzhen 2026 given in Chinese, with Hen Local's live English captions appearing at the top of the main screen"
+      caption="Live demo at GOSIM Shenzhen 2026: a talk given in Chinese, with Hen Local’s English captions appearing at the top of the main screen as the speaker talks. Unmute the video to hear the original talk." />
+    <div class="r-grid c2">
+      <Figure name="henlocal-agic-sz" alt="An RFID seminar at the AGIC Shenzhen AI Expo with Hen Local live captions in Chinese and English on both side screens"
+        caption="AGIC Shenzhen AI Expo, August 26, 2026: Hen Local captions in Chinese and English on both side screens of an RFID seminar held with the co-located IOTE 2026 expo." />
+      <Figure name="henlocal-omarchy" alt="DHH speaking at the Omarchy Meetup with Hen Local live captions on screen"
+        caption="Hen Local Live Translator supporting DHH’s talk at the Omarchy Meetup." />
+    </div>
+
+    <h3>Products</h3>
+    <div class="r-blocks">
+        <div class="r-block">
+          <p class="k">Free Mac beta</p>
+          <h4>Live Translator</h4>
+          <p>Bilingual captions and translated speech as people talk, in Chinese, English and French. Qwen3-ASR transcribes and Hy-MT2-1.8B translates, offline on Apple silicon.</p>
+          <Links links={[{ label: 'henlocal.com', href: 'https://henlocal.com/en/' }]} />
+        </div>
+        <div class="r-block">
+          <p class="k">Open source · v1.0</p>
+          <h4>Player</h4>
+          <p>Transcribes and translates a local video and shows the original and translated subtitles together.</p>
+          <Links links={[{ label: 'Hen-Local-Player', href: 'https://github.com/Hen-Local/Hen-Local-Player' }]} />
+        </div>
+        <div class="r-block">
+          <p class="k">Open source</p>
+          <h4>Meeting Agent</h4>
+          <p>Local transcripts, subtitles and minutes for bilingual forums and meetings.</p>
+          <Links links={[{ label: 'Hen-Local-Meeting-Agent', href: 'https://github.com/Hen-Local/Hen-Local-Meeting-Agent' }]} />
+        </div>
+    </div>
+  </Section>
+
+  <Section id="open-source" num={7} title="Open source"
+    lead="The framework, servers and apps are on GitHub; the quantized models are on Hugging Face.">
+    <Metrics items={[
+      { v: '29,562', l: 'Hugging Face downloads', n: 'Low-bit MoE releases and VLA models for OminiX' },
+      { v: '846', l: 'OminiX installer downloads', n: 'GitHub releases' },
+      { v: '127', l: 'GitHub stars', n: 'Across the repositories below' },
+    ]} />
+    <div class="r-table-wrap">
+      <table class="r-table">
+        <thead><tr><th scope="col">Repository</th><th scope="col">Description</th></tr></thead>
+        <tbody>
+          {repos.map(([n, href, d]) => <tr><th scope="row"><a href={href} rel="noopener">{n}</a></th><td>{d}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="r-tcap">Website: <a href="https://www.ominix.ai">ominix.ai</a>. Star total as of December 3, 2026.</p>
+  </Section>
+
+  <Section id="related" num={8} title="Related 2026 research"
+    lead="Other 2026 work on efficient and on-device inference from Yanzhi Wang’s group. These papers are not counted as OminiX papers.">
+    <ol class="r-refs">
+      {related.map(([t, v, href]) => (
+        <li><span><span class="t"><a href={href} rel="noopener">{t}</a></span><span class="m">{v}</span></span></li>
+      ))}
+    </ol>
+    <h3>Patents granted in 2026</h3>
+    <div class="r-table-wrap">
+      <table class="r-table">
+        <thead><tr><th scope="col">Patent</th><th scope="col">Granted</th><th scope="col">Subject</th></tr></thead>
+        <tbody>
+          {patents.map(([n, d, t, href]) => <tr><th scope="row" style="white-space:nowrap"><a href={href} rel="noopener">{n}</a></th><td style="white-space:nowrap">{d}</td><td>{t}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="r-tcap">Source: <a href="https://www.yanzhiwang.com/publications.html" rel="noopener">yanzhiwang.com</a> publication and patent lists.</p>
+  </Section>
+</ReportLayout>

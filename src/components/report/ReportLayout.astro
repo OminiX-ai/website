@@ -1,0 +1,187 @@
+---
+// Standalone layout for the 2026 annual reports. It does not use the OminiX site layout, header or styles:
+// the pages are only hosted on this site. Light document style, see styles/report.css.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/source-serif-4';
+import 'styles/report.css';
+
+type Project = 'ominix' | 'moxin';
+interface Props { project: Project; title: string; description: string; toc: { id: string; label: string }[] }
+const { project, title, description, toc } = Astro.props;
+
+const reports: Record<Project, { name: string; href: string; blurb: string }> = {
+  ominix: { name: 'OminiX', href: '/report/2026/ominix/', blurb: 'Native C++/Rust inference for phones, Macs, PCs, servers and robot chips.' },
+  moxin: { name: 'Moxin', href: '/report/2026/moxin/', blurb: 'Open foundation models, physics-grounded world models and world action models for robots.' },
+};
+const other: Project = project === 'ominix' ? 'moxin' : 'ominix';
+const site = (Astro.site?.toString() ?? 'https://www.ominix.ai/').replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, site + '/').href;
+const og = new URL(`/report/2026/og-${project}.png`, site + '/').href;
+const initial = reports[project].name[0];
+const favicon = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#102A43"/><text x="16" y="23" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">${initial}</text></svg>`)}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={favicon} />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="r-bar">
+      <div class="r-wrap">
+        <a class="r-brand" href={reports[project].href}>2026 Annual Report</a>
+        <nav class="r-switch" aria-label="Reports">
+          <a href={reports.ominix.href} aria-current={project === 'ominix' ? 'page' : undefined}>OminiX</a>
+          <a href={reports.moxin.href} aria-current={project === 'moxin' ? 'page' : undefined}>Moxin</a>
+        </nav>
+      </div>
+    </header>
+
+    <slot name="cover" />
+
+    <div class="r-wrap r-body">
+      <nav class="r-toc" aria-label="Contents">
+        <p>Contents</p>
+        <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ol>
+      </nav>
+      <main class="r-main" id="main">
+        <slot />
+      </main>
+    </div>
+
+    <footer class="r-foot">
+      <div class="r-wrap">
+        <div class="next">
+          <span>Also in the 2026 report: {reports[other].name}</span>
+          <a href={reports[other].href}>Read the {reports[other].name} report →</a>
+        </div>
+        <span>OminiX and Moxin · 2026 Annual Report · Figures as of December 1, 2026</span>
+        <nav aria-label="Elsewhere">
+          <a href="https://github.com/OminiX-ai" rel="noopener">OminiX on GitHub</a>
+          <a href="https://github.com/moxin-org" rel="noopener">Moxin on GitHub</a>
+          <a href="https://huggingface.co/moxin-org" rel="noopener">Hugging Face</a>
+        </nav>
+      </div>
+    </footer>
+
+    <dialog class="r-lightbox" aria-label="Enlarged figure">
+      <button type="button" class="r-lb-close" aria-label="Close">×</button>
+      <div class="r-lb-body"></div>
+      <p class="r-lb-cap"></p>
+    </dialog>
+
+    <script>
+      // Click any figure image or looping video to see it enlarged (Esc, the × button or a click outside closes it).
+      const lb = document.querySelector<HTMLDialogElement>('.r-lightbox')!;
+      const lbBody = lb.querySelector<HTMLElement>('.r-lb-body')!;
+      const lbCap = lb.querySelector<HTMLElement>('.r-lb-cap')!;
+      const zoomable = (el: Element | null) =>
+        el?.closest('.r-fig .media') ? (el.closest('.r-fig .media')!.querySelector('img, video[data-loop], video[data-cmp-v]') as HTMLImageElement | HTMLVideoElement | null) : null;
+      let resumeAfter: HTMLVideoElement | null = null;
+      const open = (m: HTMLImageElement | HTMLVideoElement) => {
+        lbBody.replaceChildren();
+        const fig = m.closest('figure');
+        const label = fig?.querySelector('.lbl')?.textContent?.trim() ?? '';
+        const cap = fig?.querySelector('figcaption')?.textContent?.trim() ?? '';
+        lbCap.textContent = [label, cap].filter(Boolean).join(' — ');
+        if (m instanceof HTMLImageElement) {
+          const img = document.createElement('img');
+          img.src = (m.closest('a') as HTMLAnchorElement | null)?.href || m.currentSrc || m.src;
+          img.alt = m.alt;
+          lbBody.append(img);
+        } else {
+          const v = document.createElement('video');
+          v.src = m.currentSrc || m.querySelector('source')?.src || '';
+          v.poster = m.poster;
+          Object.assign(v, { controls: true, loop: true, muted: m.muted, playsInline: true, autoplay: true });
+          if (!m.muted && !m.paused) { m.pause(); resumeAfter = m; } // carry the sound over instead of playing twice
+          v.setAttribute('aria-label', m.getAttribute('aria-label') ?? '');
+          v.addEventListener('loadedmetadata', () => { try { v.currentTime = m.currentTime; } catch {} }, { once: true });
+          lbBody.append(v);
+        }
+        lb.showModal();
+      };
+      lb.addEventListener('close', () => {
+        lbBody.replaceChildren();
+        resumeAfter?.play().catch(() => {});
+        resumeAfter = null;
+      });
+      lb.querySelector('.r-lb-close')!.addEventListener('click', () => lb.close());
+      lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+      document.addEventListener('click', (e) => {
+        const t = e.target as Element;
+        if (t.closest('.r-lightbox')) return;
+        const m = zoomable(t);
+        if (!m) return;
+        // Videos with their own controls (sound) enlarge only from the corner button, so play, volume and seek still work.
+        if (m instanceof HTMLVideoElement && m.controls && !t.closest('.r-zoom-btn')) return;
+        e.preventDefault();
+        open(m);
+      });
+      document.querySelectorAll('.r-fig .media').forEach((media) => {
+        const m = zoomable(media);
+        if (!m) return;
+        if (m instanceof HTMLVideoElement && m.controls) { media.classList.add('has-controls'); return; }
+        media.classList.add('zoomable');
+        if (m instanceof HTMLVideoElement) {
+          media.setAttribute('tabindex', '0');
+          media.setAttribute('role', 'button');
+          media.setAttribute('aria-label', `Enlarge: ${m.getAttribute('aria-label') ?? 'video'}`);
+          media.addEventListener('keydown', (e) => {
+            const k = (e as KeyboardEvent).key;
+            if (k === 'Enter' || k === ' ') { e.preventDefault(); open(m); }
+          });
+        }
+      });
+
+      // Contents: mark the section in view.
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.r-toc a')];
+      const seen = new Map<string, boolean>();
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+          const cur = links.find((a) => seen.get(a.hash.slice(1)));
+          links.forEach((a) => (a === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+          const ol = cur?.closest('ol');
+          if (cur && ol && ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: cur.offsetLeft - 16, behavior: 'smooth' });
+        },
+        { rootMargin: '-120px 0px -60% 0px' },
+      );
+      links.forEach((a) => { const el = document.getElementById(a.hash.slice(1)); if (el) io.observe(el); });
+
+      // Muted loops play only while on screen; reduced-motion readers get controls instead.
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const vids = document.querySelectorAll<HTMLVideoElement>('video[data-loop]');
+      if (reduce) vids.forEach((v) => (v.controls = true));
+      else {
+        const vio = new IntersectionObserver(
+          (entries) => entries.forEach((e) => {
+            const v = e.target as HTMLVideoElement;
+            if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch((err) => { if (err?.name === 'NotAllowedError') v.controls = true; }); }
+            else v.pause();
+          }),
+          { threshold: 0.35 },
+        );
+        vids.forEach((v) => vio.observe(v));
+      }
+    </script>
+  </body>
+</html>
