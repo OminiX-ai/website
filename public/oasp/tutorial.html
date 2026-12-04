@@ -10,12 +10,12 @@
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/tutorial.html">
   <meta name="theme-color" content="#041918">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="site.css?v=20261204">
+  <link rel="stylesheet" href="site.css?v=20261204b">
   <script>
     (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
   </script>
 </head>
-<body>
+<body class="course-page">
   <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
 
@@ -64,8 +64,8 @@
 
   <main id="main" class="wrap">
     <div class="doc-shell">
-      <!-- Sticky Course Syllabus Rail -->
-      <aside class="toc" aria-label="Course syllabus">
+      <!-- Floating Auto-Hide Course Syllabus -->
+      <aside class="toc course-toc" id="course-toc-drawer" aria-label="Course syllabus">
         <div class="toc-title">OASP 101 · COURSE SYLLABUS</div>
         <a href="#intro" class="active">Course Overview</a>
         <a href="#video">Full Lecture Video</a>
@@ -417,16 +417,16 @@
                 <text x="30" y="38" fill="#F07560" font-family="var(--mono)" font-size="11.5" font-weight="700">STATELESS /v1/chat/completions (3× RECOMPUTE)</text>
 
                 <text x="30" y="72" fill="#98B5B2" font-family="var(--mono)" font-size="11">Subagent 1 (14K + 300)</text>
-                <rect x="155" y="58" width="270" height="20" rx="4" fill="#0B2C2A"/>
-                <rect id="kv-cc-bar-0" class="bar-anim" x="155" y="58" width="0" height="20" rx="4" fill="#CE412B"/>
+                <rect x="192" y="58" width="233" height="20" rx="4" fill="#0B2C2A"/>
+                <rect id="kv-cc-bar-0" class="bar-anim" x="192" y="58" width="0" height="20" rx="4" fill="#CE412B"/>
 
                 <text x="30" y="118" fill="#98B5B2" font-family="var(--mono)" font-size="11">Subagent 2 (14K + 300)</text>
-                <rect x="155" y="104" width="270" height="20" rx="4" fill="#0B2C2A"/>
-                <rect id="kv-cc-bar-1" class="bar-anim" x="155" y="104" width="0" height="20" rx="4" fill="#CE412B"/>
+                <rect x="192" y="104" width="233" height="20" rx="4" fill="#0B2C2A"/>
+                <rect id="kv-cc-bar-1" class="bar-anim" x="192" y="104" width="0" height="20" rx="4" fill="#CE412B"/>
 
                 <text x="30" y="164" fill="#98B5B2" font-family="var(--mono)" font-size="11">Subagent 3 (14K + 300)</text>
-                <rect x="155" y="150" width="270" height="20" rx="4" fill="#0B2C2A"/>
-                <rect id="kv-cc-bar-2" class="bar-anim" x="155" y="150" width="0" height="20" rx="4" fill="#CE412B"/>
+                <rect x="192" y="150" width="233" height="20" rx="4" fill="#0B2C2A"/>
+                <rect id="kv-cc-bar-2" class="bar-anim" x="192" y="150" width="0" height="20" rx="4" fill="#CE412B"/>
 
                 <rect x="30" y="198" width="395" height="40" rx="7" fill="#0A2927" stroke="#3a404a"/>
                 <text x="44" y="222" fill="#98B5B2" font-family="var(--mono)" font-size="11">GPU Prefill Work:</text>
@@ -924,6 +924,6 @@ asyncio.run(main())</pre>
   <script src="spec-data.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js?v=20261204"></script>
-  <script src="tutorial.js?v=20261204"></script>
+  <script src="tutorial.js?v=20261204b"></script>
 </body>
 </html>

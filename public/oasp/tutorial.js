@@ -147,14 +147,16 @@
       ["#E58AA4", "#E58AA4", "#2EC4BC"]
     ][s];
     const opacities = [
-      ["0.75", "0.75", "0.75"],
-      ["1", "0.3", "0.3"],
-      ["0.3", "1", "0.3"],
-      ["0.3", "0.3", "1"],
-      ["0.92", "0.92", "1"]
+      ["1", "1", "1"],
+      ["1", "0.46", "0.46"],
+      ["0.46", "1", "0.46"],
+      ["0.46", "0.46", "1"],
+      ["0.94", "0.94", "1"]
     ][s];
     ["cc", "rs", "oa"].forEach((k, i) => {
-      setAttr(svg, `#gen-card-${k}`, "stroke", strokes[i]);
+      const highlighted = strokes[i] !== "#224442";
+      setAttr(svg, `#gen-card-${k} > rect`, "stroke", strokes[i]);
+      setAttr(svg, `#gen-card-${k} > rect`, "stroke-width", highlighted ? "2.2" : "1.6");
       setAttr(svg, `#gen-card-${k}`, "opacity", opacities[i]);
     });
     setAttr(svg, "#gen-bar-cc", "width", s >= 1 ? 205 : 20);
@@ -181,7 +183,7 @@
         ? (s >= 3 ? "语音 TTFT：185 ms（后台已暂停）" : "语音 TTFT：—")
         : (s >= 3 ? "Voice TTFT: 185 ms (bg paused)" : "Voice TTFT: —")
     );
-    setAttr(svg, "#gen-bridge", "opacity", activeGen === 4 ? "1" : "0");
+    setAttr(svg, "#gen-bridge", "opacity", activeGen === 4 ? "1" : "0.28");
   });
 
   // =========================================================================
@@ -206,10 +208,10 @@
   mountAnimator("anim-kv-tree", kvSteps, (svg, s) => {
     const leftWidths = [
       [0, 0, 0],
-      [190, 60, 0],
-      [270, 210, 95],
-      [270, 270, 270],
-      [270, 270, 270]
+      [164, 52, 0],
+      [233, 181, 82],
+      [233, 233, 233],
+      [233, 233, 233]
     ][s];
     leftWidths.forEach((w, i) => setAttr(svg, `#kv-cc-bar-${i}`, "width", w));
     const leftTotals = isZh
@@ -461,15 +463,245 @@
     });
   });
 
-  // Scroll reading progress bar in TOC
+  // Scroll reading progress bar in TOC + floating trigger rail sync
   const progFill = document.getElementById("read-prog-fill");
   const progPct = document.getElementById("read-prog-pct");
+  let fabProgEl = null;
+  let fabRailFillEl = null;
+
+  // =========================================================================
+  // FLOATING AUTO-HIDE COURSE SYLLABUS DRAWER + THEATER ANIMATION EXPAND
+  // =========================================================================
+  const courseToc = document.querySelector("body.course-page .toc.course-toc");
+  if (courseToc) {
+    const canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let isOpen = false;
+    let isPinned = false;
+    let hideTimer = null;
+    let idleTimer = null;
+    let openedAtScrollY = window.scrollY || 0;
+    let openedAtTime = 0;
+
+    // Upgrade TOC title bar with Pin & Close controls
+    const oldTitle = courseToc.querySelector(".toc-title");
+    const head = document.createElement("div");
+    head.className = "toc-head";
+    if (oldTitle) head.appendChild(oldTitle);
+    const headBtns = document.createElement("div");
+    headBtns.className = "toc-head-btns";
+    const pinBtn = document.createElement("button");
+    pinBtn.type = "button";
+    pinBtn.className = "toc-mini-btn";
+    pinBtn.textContent = isZh ? "固定" : "Pin";
+    pinBtn.setAttribute("aria-pressed", "false");
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "toc-mini-btn";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", isZh ? "隐藏课程目录" : "Hide course syllabus");
+    headBtns.appendChild(pinBtn);
+    headBtns.appendChild(closeBtn);
+    head.appendChild(headBtns);
+    courseToc.insertBefore(head, courseToc.firstChild);
+
+    const hint = document.createElement("div");
+    hint.className = "toc-hint";
+    hint.textContent = isZh ? "移出自动隐藏 · 按 [ 键快速展开" : "Auto-hides on leave · press [ to toggle";
+    courseToc.appendChild(hint);
+
+    // Left-edge hover reveal hotzone (desktop)
+    const edgeZone = document.createElement("div");
+    edgeZone.className = "toc-edge-zone";
+    edgeZone.setAttribute("aria-hidden", "true");
+    document.body.appendChild(edgeZone);
+
+    // Click-away backdrop (mobile / touch)
+    const backdrop = document.createElement("div");
+    backdrop.className = "toc-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    document.body.appendChild(backdrop);
+
+    // Floating Auto-Hide Syllabus Edge Handle (desktop) / Bottom-Right Pill (mobile)
+    const fab = document.createElement("button");
+    fab.type = "button";
+    fab.className = "toc-fab";
+    fab.title = isZh ? "课程目录 — 悬停左侧边缘或按 [ 键切换" : "Course Syllabus — hover left edge or press [ to toggle";
+    fab.setAttribute("aria-expanded", "false");
+    fab.setAttribute("aria-controls", courseToc.id || "course-toc-drawer");
+    if (!courseToc.id) courseToc.id = "course-toc-drawer";
+    fab.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h12M4 17h16"/></svg><span class="toc-fab-label">${isZh ? "课程目录" : "Syllabus"}</span><span class="toc-fab-rail" aria-hidden="true"><span class="toc-fab-rail-fill"></span></span><span class="toc-fab-prog">0%</span>`;
+    document.body.appendChild(fab);
+    fabProgEl = fab.querySelector(".toc-fab-prog");
+    fabRailFillEl = fab.querySelector(".toc-fab-rail-fill");
+
+    function clearHide() {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    }
+
+    function openDrawer() {
+      clearHide();
+      isOpen = true;
+      openedAtScrollY = window.scrollY || 0;
+      openedAtTime = Date.now();
+      courseToc.classList.add("is-open");
+      fab.classList.add("is-hidden");
+      fab.setAttribute("aria-expanded", "true");
+      if (!canHover) backdrop.classList.add("show");
+    }
+
+    function closeDrawer(force = false) {
+      clearHide();
+      if (isPinned && !force) return;
+      isOpen = false;
+      courseToc.classList.remove("is-open");
+      fab.classList.remove("is-hidden");
+      fab.setAttribute("aria-expanded", "false");
+      backdrop.classList.remove("show");
+    }
+
+    function scheduleAutoHide(delayMs = 360) {
+      clearHide();
+      if (isPinned) return;
+      hideTimer = setTimeout(() => closeDrawer(false), delayMs);
+    }
+
+    fab.addEventListener("click", () => (isOpen ? closeDrawer(true) : openDrawer()));
+    closeBtn.addEventListener("click", () => {
+      isPinned = false;
+      pinBtn.setAttribute("aria-pressed", "false");
+      pinBtn.textContent = isZh ? "固定" : "Pin";
+      closeDrawer(true);
+    });
+    pinBtn.addEventListener("click", () => {
+      isPinned = !isPinned;
+      pinBtn.setAttribute("aria-pressed", String(isPinned));
+      pinBtn.textContent = isPinned ? (isZh ? "已固定" : "Pinned") : (isZh ? "固定" : "Pin");
+      if (isPinned) {
+        clearHide();
+        backdrop.classList.remove("show");
+      }
+    });
+    backdrop.addEventListener("click", () => closeDrawer(true));
+
+    if (canHover) {
+      fab.addEventListener("mouseenter", openDrawer);
+      edgeZone.addEventListener("mouseenter", openDrawer);
+      courseToc.addEventListener("mouseenter", clearHide);
+      courseToc.addEventListener("mouseleave", () => scheduleAutoHide(360));
+      fab.addEventListener("mouseleave", () => {
+        if (isOpen) scheduleAutoHide(400);
+      });
+    }
+
+    // Auto-hide after jumping to a chapter (so full-width animation is unobstructed)
+    courseToc.querySelectorAll("a[href^='#']").forEach((a) => {
+      a.addEventListener("click", () => {
+        if (!isPinned) setTimeout(() => closeDrawer(false), 120);
+      });
+    });
+
+    // Click outside to close + keyboard shortcuts ([ toggle, Esc close)
+    document.addEventListener("click", (e) => {
+      if (!isOpen || isPinned) return;
+      if (!courseToc.contains(e.target) && !fab.contains(e.target)) {
+        closeDrawer(false);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen) {
+        closeDrawer(true);
+        fab.focus();
+      } else if (
+        e.key === "[" &&
+        !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "")
+      ) {
+        e.preventDefault();
+        if (isOpen) closeDrawer(true);
+        else openDrawer();
+      }
+    });
+
+    // Auto-hide unpinned drawer on deliberate scroll + softly tuck edge tab while reading
+    window.addEventListener(
+      "scroll",
+      () => {
+        const y = window.scrollY || 0;
+        if (isOpen && !isPinned && Date.now() - openedAtTime > 380 && Math.abs(y - openedAtScrollY) > 90) {
+          closeDrawer(false);
+        }
+        fab.classList.remove("is-idle");
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (!isOpen) fab.classList.add("is-idle");
+        }, 1600);
+      },
+      { passive: true }
+    );
+  }
+
+  // One-Click Theater / Fullscreen Expand for every interactive animation card
+  const animCards = Array.from(document.querySelectorAll("body.course-page .anim-card"));
+  if (animCards.length) {
+    const tBackdrop = document.createElement("div");
+    tBackdrop.className = "theater-backdrop";
+    tBackdrop.setAttribute("aria-hidden", "true");
+    document.body.appendChild(tBackdrop);
+    let activeTheater = null;
+
+    function exitTheater() {
+      if (!activeTheater) return;
+      activeTheater.classList.remove("is-theater");
+      const btn = activeTheater.querySelector("[data-anim-expand]");
+      if (btn) {
+        btn.textContent = isZh ? "⤢ 放大视图" : "⤢ Expand";
+        btn.setAttribute("aria-pressed", "false");
+      }
+      activeTheater = null;
+      tBackdrop.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+
+    animCards.forEach((card) => {
+      const ctrls = card.querySelector(".anim-controls");
+      if (!ctrls) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.animExpand = "1";
+      btn.textContent = isZh ? "⤢ 放大视图" : "⤢ Expand";
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", () => {
+        if (activeTheater === card) {
+          exitTheater();
+        } else {
+          exitTheater();
+          activeTheater = card;
+          card.classList.add("is-theater");
+          btn.textContent = isZh ? "✕ 退出放大" : "✕ Close (Esc)";
+          btn.setAttribute("aria-pressed", "true");
+          tBackdrop.classList.add("show");
+          document.body.style.overflow = "hidden";
+        }
+      });
+      ctrls.appendChild(btn);
+    });
+
+    tBackdrop.addEventListener("click", exitTheater);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && activeTheater) exitTheater();
+    });
+  }
+
   if (progFill && progPct) {
     const updateRead = () => {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100)));
       progFill.style.width = `${pct}%`;
       progPct.textContent = T.readProgress(pct);
+      if (fabProgEl) fabProgEl.textContent = `${pct}%`;
+      if (fabRailFillEl) fabRailFillEl.style.height = `${pct}%`;
     };
     window.addEventListener("scroll", updateRead, { passive: true });
     updateRead();

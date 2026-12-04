@@ -214,6 +214,12 @@ code, pre, kbd, .mono {
   color: var(--bright);
   white-space: nowrap;
 }
+@media (max-width: 640px) {
+  :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 
 .night-band :not(pre) > code {
   background: rgb(255 255 255 / 0.08);
@@ -253,7 +259,7 @@ header.top {
   position: sticky;
   top: 0;
   z-index: 90;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
   backdrop-filter: saturate(180%) blur(18px);
   -webkit-backdrop-filter: saturate(180%) blur(18px);
   border-bottom: 1px solid var(--s3);
@@ -2994,11 +3000,12 @@ h2:hover .anchor-link, .anchor-link:focus { opacity: 1; }
   min-width: 620px;
 }
 
-.step-dots {
+.step-dots,
+.anim-step-dots {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
+  gap: 7px;
+  margin-top: 14px;
 }
 .step-dot {
   font-family: var(--mono);
@@ -3067,16 +3074,361 @@ h2:hover .anchor-link, .anchor-link:focus { opacity: 1; }
   border-color: var(--vermilion);
   color: var(--vermilion-text);
 }
-.quiz-fb {
+.quiz-fb,
+.quiz-feedback {
   margin-top: 10px;
   font-size: 13.5px;
   padding: 10px 13px;
   border-radius: 10px;
   display: none;
 }
-.quiz-fb.show { display: block; }
-.quiz-fb.ok { background: var(--teal-soft); border: 1px solid rgb(22 163 156 / 0.32); color: var(--bright); }
-.quiz-fb.bad { background: var(--vermilion-soft); border: 1px solid rgb(206 65 43 / 0.34); color: var(--vermilion-text); }
+.quiz-fb.show,
+.quiz-feedback.show { display: block; }
+.quiz-fb.ok,
+.quiz-feedback.ok { background: var(--teal-soft); border: 1px solid rgb(22 163 156 / 0.32); color: var(--bright); }
+.quiz-fb.bad,
+.quiz-feedback.bad { background: var(--vermilion-soft); border: 1px solid rgb(206 65 43 / 0.34); color: var(--vermilion-text); }
+
+/* ==========================================================================
+   Full-Width Course Canvas & Floating Auto-Hide Syllabus (tutorial.html)
+   ========================================================================== */
+body.course-page .wrap {
+  max-width: min(1920px, 100%);
+  padding-inline: clamp(48px, 3.8vw, 68px);
+}
+@media (max-width: 767px) {
+  body.course-page .wrap {
+    padding-inline: 16px;
+  }
+}
+body.course-page .doc-shell {
+  display: block;
+  padding: 32px 0 96px;
+}
+body.course-page .doc-article {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+body.course-page .doc-article > section {
+  min-width: 0;
+}
+body.course-page .doc-article > section > p,
+body.course-page .doc-article > section > ul,
+body.course-page .doc-article > section > ol {
+  max-width: 92ch;
+}
+body.course-page .hero-lead {
+  max-width: 88ch !important;
+}
+
+/* Cinema-Wide Video & Interactive Animation Windows */
+body.course-page .video-card {
+  padding: 22px 26px;
+}
+body.course-page .video-frame video {
+  max-height: 76vh;
+}
+body.course-page .anim-card {
+  padding: 22px 26px;
+  margin: 28px 0;
+}
+body.course-page .anim-stage {
+  padding: 20px 24px;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+body.course-page .anim-stage svg {
+  width: 100%;
+  height: auto;
+  max-height: 76vh;
+}
+body.course-page .anim-caption {
+  font-size: 14.5px;
+  padding: 14px 18px;
+}
+@media (max-width: 640px) {
+  body.course-page .video-card,
+  body.course-page .anim-card {
+    padding: 14px;
+  }
+  body.course-page .anim-stage {
+    padding: 10px;
+  }
+}
+
+/* One-Click Theater Expand Mode for Any Animation Card */
+.anim-card.is-theater {
+  position: fixed;
+  inset: 14px;
+  z-index: 160;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--s1);
+  border: 1.5px solid var(--teal);
+  box-shadow: 0 36px 96px rgb(0 0 0 / 0.78);
+}
+.anim-card.is-theater .anim-stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 28px;
+}
+.anim-card.is-theater .anim-stage svg {
+  max-height: calc(100vh - 210px);
+  width: 100%;
+}
+.theater-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgb(2 14 13 / 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.theater-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Floating Auto-Hide Left-Edge Course Navigation Drawer */
+.toc-edge-zone {
+  position: fixed;
+  left: 0;
+  top: 68px;
+  bottom: 0;
+  width: 18px;
+  z-index: 80;
+}
+@media (max-width: 767px) {
+  .toc-edge-zone { display: none; }
+}
+
+/* Desktop: sleek vertical docked edge handle hugging left=0 inside the >=48px margin (zero overlap) */
+.toc-fab {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  transform: translate(0, -50%);
+  z-index: 84;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 34px;
+  padding: 14px 0;
+  border-radius: 0 14px 14px 0;
+  border: 1px solid var(--s3-strong);
+  border-left: 0;
+  background: color-mix(in srgb, var(--s1) 90%, transparent);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  color: var(--bright);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: opacity 0.25s ease, transform 0.28s var(--ease), border-color 0.2s ease, background 0.2s ease;
+}
+.toc-fab:hover,
+.toc-fab:focus-visible {
+  opacity: 1 !important;
+  border-color: var(--teal);
+  transform: translate(2px, -50%);
+}
+.toc-fab.is-idle {
+  opacity: 0.58;
+  transform: translate(-3px, -50%);
+}
+.toc-fab.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-100%, -50%);
+}
+.toc-fab svg {
+  width: 15px;
+  height: 15px;
+  color: var(--teal-text);
+  flex: none;
+}
+.toc-fab-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 10px;
+  color: var(--dim);
+  line-height: 1;
+}
+html[lang="zh-CN"] .toc-fab-label {
+  letter-spacing: 0.14em;
+  text-transform: none;
+  font-size: 11px;
+}
+.toc-fab-rail {
+  width: 3px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--s3);
+  overflow: hidden;
+  position: relative;
+}
+.toc-fab-rail-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0%;
+  border-radius: 999px;
+  background: var(--teal);
+  transition: height 0.12s linear;
+}
+.toc-fab-prog {
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--teal-text);
+  line-height: 1;
+}
+
+@media (max-width: 767px) {
+  .toc-fab {
+    left: auto;
+    top: auto;
+    right: 16px;
+    bottom: 18px;
+    transform: none;
+    flex-direction: row;
+    width: auto;
+    height: 44px;
+    padding: 0 15px 0 13px;
+    gap: 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--cta);
+    background: var(--cta);
+    color: var(--cta-text);
+    opacity: 1 !important;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  }
+  .toc-fab:hover,
+  .toc-fab:focus-visible,
+  .toc-fab.is-idle {
+    transform: none;
+    opacity: 1 !important;
+  }
+  .toc-fab.is-hidden {
+    opacity: 0 !important;
+    transform: translateY(14px);
+  }
+  .toc-fab svg { color: var(--cta-text); }
+  .toc-fab-label {
+    writing-mode: horizontal-tb;
+    letter-spacing: 0.02em;
+    font-size: 12px;
+    color: var(--cta-text);
+  }
+  .toc-fab-rail { display: none; }
+  .toc-fab-prog {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    background: rgb(4 25 24 / 0.16);
+    color: var(--cta-text);
+  }
+}
+
+body.course-page .toc.course-toc {
+  position: fixed;
+  left: 14px;
+  top: 82px;
+  width: min(306px, calc(100vw - 28px));
+  max-height: calc(100vh - 102px);
+  z-index: 88;
+  background: color-mix(in srgb, var(--s1) 94%, transparent);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  border: 1px solid var(--s3-strong);
+  box-shadow: 0 28px 64px -18px rgb(0 0 0 / 0.62);
+  transform: translateX(calc(-100% - 28px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s var(--ease), opacity 0.22s ease;
+}
+body.course-page .toc.course-toc.is-open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+body.course-page .toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 6px 10px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--s3);
+}
+body.course-page .toc-head .toc-title {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.toc-head-btns {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+}
+.toc-mini-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--s3);
+  background: var(--s2);
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.toc-mini-btn:hover {
+  border-color: var(--teal);
+  color: var(--bright);
+}
+.toc-mini-btn[aria-pressed="true"] {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+  color: var(--teal-text);
+  font-weight: 650;
+}
+.toc-hint {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--faint);
+  padding: 0 6px;
+}
+
+.toc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: rgb(2 14 13 / 0.48);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.toc-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
 
 /* ==========================================================================
    Schema / Wire Reference Components (schema.html)
