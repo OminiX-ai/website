@@ -10,12 +10,12 @@
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/spec.html">
   <meta name="theme-color" content="#041918">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="site.css?v=20261204">
+  <link rel="stylesheet" href="site.css?v=20261204c">
   <script>
     (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
   </script>
 </head>
-<body>
+<body class="spec-page">
   <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
 
@@ -66,7 +66,7 @@
 
   <main id="main" class="wrap">
     <div class="doc-shell">
-      <aside class="toc" aria-label="Specification Table of Contents">
+      <aside class="toc floating-toc" id="spec-toc-drawer" aria-label="Specification Table of Contents">
         <div class="toc-title">OASP-SPEC-1.0-DRAFT</div>
         <a href="#abstract" class="active">Abstract &amp; Metadata</a>
         <a href="#s1">1. Conformance Notation and Versioning</a>
@@ -559,7 +559,7 @@
           <h3>8.4 Normative Task State Machine</h3>
 
           <div class="diagram-box" style="margin-block:14px 18px" role="img" aria-label="OASP normative task lifecycle state machine diagram">
-            <svg viewBox="0 0 980 275" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="0 -14 980 289" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <marker id="sm-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#98B5B2"/>
@@ -591,7 +591,7 @@
               <line x1="650" y1="56" x2="692" y2="56" stroke="#98B5B2" stroke-width="1.5" marker-end="url(#sm-arr)"/>
               <line x1="826" y1="56" x2="860" y2="56" stroke="#2EC4BC" stroke-width="1.7" marker-end="url(#sm-good)"/>
               <path d="M 239 34 C 239 8, 585 8, 585 32" fill="none" stroke="#2EC4BC" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sm-good)"/>
-              <text x="412" y="18" text-anchor="middle" fill="#2EC4BC" font-family="var(--mono)" font-size="10">L1 cache hit (skip kv_restoring)</text>
+              <text x="412" y="3" text-anchor="middle" fill="#2EC4BC" font-family="var(--mono)" font-size="10.5">L1 cache hit (skip kv_restoring)</text>
               <path d="M 562 78 L 562 134" fill="none" stroke="#FBD220" stroke-width="1.5" marker-end="url(#sm-warn)"/>
               <path d="M 608 136 L 608 80" fill="none" stroke="#2EC4BC" stroke-width="1.5" marker-end="url(#sm-good)"/>
               <text x="518" y="112" text-anchor="end" fill="#FBD220" font-family="var(--mono)" font-size="10">preempt</text>
@@ -864,6 +864,6 @@
 
   <script src="spec-data.js"></script>
   <script src="i18n.js"></script>
-  <script src="app.js?v=20261204"></script>
+  <script src="app.js?v=20261204c"></script>
 </body>
 </html>

@@ -1500,7 +1500,7 @@ oasp-conformance --socket /var/run/ominix/oasp.sock \\
     h2.appendChild(a);
   });
 
-  // 17. Scroll-Spy TOC on spec.html
+  // 17. Scroll-Spy TOC & Floating Auto-Hide Spec Drawer on spec.html
   const toc = document.querySelector(".toc");
   if (toc) {
     const links = Array.from(toc.querySelectorAll("a[href^='#']"));
@@ -1518,6 +1518,188 @@ oasp-conformance --socket /var/run/ominix/oasp.sock \\
         { rootMargin: "-15% 0px -72% 0px", threshold: 0 }
       );
       sections.forEach((s) => obs.observe(s));
+    }
+
+    // Floating Auto-Hide TOC Drawer for Formal Specification (spec.html)
+    const specToc = document.querySelector("body.spec-page .toc.floating-toc");
+    if (specToc && !specToc.dataset.floatingMounted) {
+      specToc.dataset.floatingMounted = "1";
+      const canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      let isOpen = false;
+      let isPinned = false;
+      let hideTimer = null;
+      let idleTimer = null;
+      let openedAtScrollY = window.scrollY || 0;
+      let openedAtTime = 0;
+
+      // Upgrade TOC title bar with Pin & Close controls
+      const oldTitle = specToc.querySelector(".toc-title");
+      const head = document.createElement("div");
+      head.className = "toc-head";
+      if (oldTitle) head.appendChild(oldTitle);
+      const headBtns = document.createElement("div");
+      headBtns.className = "toc-head-btns";
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = "toc-mini-btn";
+      pinBtn.textContent = isZh ? "固定" : "Pin";
+      pinBtn.setAttribute("aria-pressed", "false");
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "toc-mini-btn";
+      closeBtn.textContent = "×";
+      closeBtn.setAttribute("aria-label", isZh ? "隐藏规范目录" : "Hide specification contents");
+      headBtns.appendChild(pinBtn);
+      headBtns.appendChild(closeBtn);
+      head.appendChild(headBtns);
+      specToc.insertBefore(head, specToc.firstChild);
+
+      // Reading progress widget inside the floating spec drawer
+      const progBox = document.createElement("div");
+      progBox.className = "progress-box";
+      progBox.innerHTML = `<div class="progress-label"><span id="spec-read-pct">${isZh ? "阅读进度 0%" : "Progress 0%"}</span><span>${isZh ? "16 个章节" : "16 sections"}</span></div><div class="progress-track"><div class="progress-fill" id="spec-read-fill"></div></div>`;
+      specToc.appendChild(progBox);
+      const specProgPct = progBox.querySelector("#spec-read-pct");
+      const specProgFill = progBox.querySelector("#spec-read-fill");
+
+      const hint = document.createElement("div");
+      hint.className = "toc-hint";
+      hint.textContent = isZh ? "移出自动隐藏 · 按 [ 键快速展开" : "Auto-hides on leave · press [ to toggle";
+      specToc.appendChild(hint);
+
+      // Left-edge hover reveal hotzone (desktop)
+      const edgeZone = document.createElement("div");
+      edgeZone.className = "toc-edge-zone";
+      edgeZone.setAttribute("aria-hidden", "true");
+      document.body.appendChild(edgeZone);
+
+      // Click-away backdrop (mobile / touch)
+      const backdrop = document.createElement("div");
+      backdrop.className = "toc-backdrop";
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.appendChild(backdrop);
+
+      // Floating Auto-Hide Edge Handle (desktop) / Bottom-Right Pill (mobile)
+      const fab = document.createElement("button");
+      fab.type = "button";
+      fab.className = "toc-fab";
+      fab.title = isZh ? "规范目录 — 悬停左侧边缘或按 [ 键切换" : "Specification Contents — hover left edge or press [ to toggle";
+      fab.setAttribute("aria-expanded", "false");
+      if (!specToc.id) specToc.id = "spec-toc-drawer";
+      fab.setAttribute("aria-controls", specToc.id);
+      fab.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h12M4 17h16"/></svg><span class="toc-fab-label">${isZh ? "规范目录" : "Contents"}</span><span class="toc-fab-rail" aria-hidden="true"><span class="toc-fab-rail-fill"></span></span><span class="toc-fab-prog">0%</span>`;
+      document.body.appendChild(fab);
+      const fabProgEl = fab.querySelector(".toc-fab-prog");
+      const fabRailFillEl = fab.querySelector(".toc-fab-rail-fill");
+
+      function clearHide() {
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+      }
+
+      function openDrawer() {
+        clearHide();
+        isOpen = true;
+        openedAtScrollY = window.scrollY || 0;
+        openedAtTime = Date.now();
+        specToc.classList.add("is-open");
+        fab.classList.add("is-hidden");
+        fab.setAttribute("aria-expanded", "true");
+        if (!canHover) backdrop.classList.add("show");
+      }
+
+      function closeDrawer(force = false) {
+        clearHide();
+        if (isPinned && !force) return;
+        isOpen = false;
+        specToc.classList.remove("is-open");
+        fab.classList.remove("is-hidden");
+        fab.setAttribute("aria-expanded", "false");
+        backdrop.classList.remove("show");
+      }
+
+      function scheduleAutoHide(delayMs = 360) {
+        clearHide();
+        if (isPinned) return;
+        hideTimer = setTimeout(() => closeDrawer(false), delayMs);
+      }
+
+      fab.addEventListener("click", () => (isOpen ? closeDrawer(true) : openDrawer()));
+      closeBtn.addEventListener("click", () => {
+        isPinned = false;
+        pinBtn.setAttribute("aria-pressed", "false");
+        pinBtn.textContent = isZh ? "固定" : "Pin";
+        closeDrawer(true);
+      });
+      pinBtn.addEventListener("click", () => {
+        isPinned = !isPinned;
+        pinBtn.setAttribute("aria-pressed", String(isPinned));
+        pinBtn.textContent = isPinned ? (isZh ? "已固定" : "Pinned") : (isZh ? "固定" : "Pin");
+        if (isPinned) {
+          clearHide();
+          backdrop.classList.remove("show");
+        }
+      });
+      backdrop.addEventListener("click", () => closeDrawer(true));
+
+      if (canHover) {
+        fab.addEventListener("mouseenter", openDrawer);
+        edgeZone.addEventListener("mouseenter", openDrawer);
+        specToc.addEventListener("mouseenter", clearHide);
+        specToc.addEventListener("mouseleave", () => scheduleAutoHide(360));
+        fab.addEventListener("mouseleave", () => {
+          if (isOpen) scheduleAutoHide(400);
+        });
+      }
+
+      links.forEach((a) => {
+        a.addEventListener("click", () => {
+          if (!isPinned) setTimeout(() => closeDrawer(false), 120);
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!isOpen || isPinned) return;
+        if (!specToc.contains(e.target) && !fab.contains(e.target)) {
+          closeDrawer(false);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isOpen) {
+          closeDrawer(true);
+          fab.focus();
+        } else if (
+          e.key === "[" &&
+          !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "")
+        ) {
+          e.preventDefault();
+          if (isOpen) closeDrawer(true);
+          else openDrawer();
+        }
+      });
+
+      const syncSpecRead = () => {
+        const y = window.scrollY || 0;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, Math.round((y / max) * 100)));
+        if (specProgFill) specProgFill.style.width = `${pct}%`;
+        if (specProgPct) specProgPct.textContent = isZh ? `阅读进度 ${pct}%` : `Progress ${pct}%`;
+        if (fabProgEl) fabProgEl.textContent = `${pct}%`;
+        if (fabRailFillEl) fabRailFillEl.style.height = `${pct}%`;
+
+        if (isOpen && !isPinned && Date.now() - openedAtTime > 380 && Math.abs(y - openedAtScrollY) > 90) {
+          closeDrawer(false);
+        }
+        fab.classList.remove("is-idle");
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (!isOpen) fab.classList.add("is-idle");
+        }, 1600);
+      };
+      window.addEventListener("scroll", syncSpecRead, { passive: true });
+      syncSpecRead();
     }
   }
 
