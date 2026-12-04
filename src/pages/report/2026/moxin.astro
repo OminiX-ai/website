@@ -55,7 +55,7 @@ const related: [string, string, string, string?][] = [
 ---
 
 <ReportLayout project="moxin" title="Moxin — 2026 Annual Report"
-  description="Moxin in 2026: C2Rust code translation, world action models for real robots (Flash-WAM, ActQuant at NeurIPS 2026, Q-WAM), the PhyGround benchmark and PhyWorld world model, Moxin Studio and the fully open Moxin-7B. 8 papers and 54K+ Hugging Face downloads."
+  description="Moxin in 2026: C2Rust code translation, Flash-WAM and ActQuant for real robots, the PhyGround benchmark and PhyWorld world model, Moxin Studio and the fully open Moxin-7B. 8 papers and 54K+ Hugging Face downloads."
   toc={toc}>
   <Cover slot="cover" name="Moxin" logo="/report/2026/logos/moxin.png"
     standfirst="C-to-Rust code translation, world action models that run on real robots, a physics benchmark and a physics-faithful world model, and fully open foundation models."
@@ -89,38 +89,21 @@ const related: [string, string, string, string?][] = [
   </Section>
 
   <Section id="omni-robot" num={2} title="Omni-Robot"
-    lead="One world model across robot tasks. Its diffusion transformer adds the spatial understanding, robustness and generalization that VLA models lack. On NVIDIA Thor it is the first world action model to run in real time on an edge device.">
+    lead="Omni-Robot uses one world model across tasks, from packing a headset with two arms to lifting a pallet with a forklift.">
     <div class="r-grid c2">
       <Figure name="omnirobot-packing" kind="loop" label="Packing" alt="Two robot arms pack a headset and its controllers into a box" />
-      <Figure name="omnirobot-toolkit" kind="loop" label="Tool handling" alt="Two robot arms work with a screwdriver set and a bag of screws" />
+      <Figure name="omnirobot-forklift" kind="loop" label="Autonomous forklift" alt="An autonomous forklift approaches and lifts a pallet, seen from fork, bird's-eye and front cameras" />
     </div>
-    <Figure name="omnirobot-forklift" kind="loop" label="Autonomous forklift" alt="An autonomous forklift approaches and lifts a pallet, seen from fork, bird's-eye and front cameras" class="tight" />
-    <p class="r-groupcap">Omni-Robot demos at original speed, from the GOSIM Shenzhen 2026 talk: two arms pack a headset and its controllers into a box; two arms work with a screwdriver set; an autonomous forklift lifts a pallet (fork, bird’s-eye and front cameras).</p>
-
-    <h3>Why a world model</h3>
-    <p class="r-p">The same π0.5 task fails when only the table surface changes. On a white table it is stable; on marble or checkered cloth it is less precise; on wood it no longer targets or grasps the cubes. Background shift alone breaks object localization.</p>
-    <div class="r-grid c3">
-      <Figure name="vla-bg-marble" kind="loop" label="Marble" alt="π0.5 picking cubes on a marble tablecloth" />
-      <Figure name="vla-bg-checker" kind="loop" label="Checkered" alt="π0.5 picking cubes on a checkered tablecloth" />
-      <Figure name="vla-bg-wood" kind="loop" label="Wood" alt="π0.5 failing to grasp cubes on a wooden table" />
-    </div>
-    <p class="r-groupcap">π0.5 on three table surfaces.</p>
-
-    <div class="r-two">
-      <Figure name="omnirobot-concept" paper alt="Omni-Robot concept: one world model for high-level planning, perception and environment modeling, action-level execution, and human in the loop"
-        caption="One world model for planning, perception, action and the human in the loop." />
-      <Figure name="omnirobot-architecture" paper alt="Enhanced world model for robots: audio, camera, LiDAR and robot state feed a mixture-of-transformers with audio, understanding, video and action experts"
-        caption="The enhanced world model: speech, three camera views, LiDAR or depth and robot state feed a mixture of transformers with audio, understanding, video and action experts." />
-    </div>
+    <p class="r-groupcap">Both demos were shown at original speed in the GOSIM Shenzhen 2026 talk.</p>
 
     <h3>Distillation and quantization</h3>
-    <div class="r-blocks">
+    <div class="r-blocks two">
       <div class="r-block">
         <p class="k">Distillation</p>
         <h4>Flash-WAM</h4>
         <Figure name="flashwam-figure" paper alt="Flash-WAM per-chunk latency and RoboTwin 2.0 success rate" />
         <p class="big">348 ms<small>per chunk on one L40S, 23× faster than the 8.1 s teacher</small></p>
-        <p>Video and action are each generated in one denoising step instead of 25 and 50, inside the 500 ms real-time control budget. RoboTwin 2.0 success is 81.4% (teacher LingBot-VA: 91.25%; 85.5% with two action steps), and LIBERO success is 95.7%.</p>
+        <p>Flash-WAM generates video and action in one denoising step each. On RoboTwin 2.0 it completes 81.4% of tasks, compared with 91.25% for its teacher.</p>
         <Links links={[
           { label: 'Project page', href: 'https://flashwam.github.io/' },
           { label: 'GitHub', href: 'https://github.com/NU-World-Model-Embodied-AI/Flash-WAM' },
@@ -133,8 +116,7 @@ const related: [string, string, string, string?][] = [
         <h4>ActQuant</h4>
         <Figure name="actquant-tasks" paper alt="Real-world tasks run with ActQuant-quantized models: picking cylinders and cups, pushing a cup to a marker" />
         <p class="big">14.3 → 2.7 GB<small>OpenVLA-OFT backbone at 2.5 bits (5.3× smaller)</small></p>
-        <p>At 3 bits OpenVLA-OFT keeps 95.0% LIBERO success (full precision: 96.9%) and π0.5 reaches 94.8% (97.0%); at 2.5 bits OpenVLA-OFT still reaches 90.1%. AWQ and GPTQ fall to zero success at 2 bits.</p>
-        <p>On a real UR3 arm, π0.5 quantized with ActQuant matches the full-precision success rate with 2.5 times less memory.</p>
+        <p>At 2.5 bits, OpenVLA-OFT completes 90.1% of LIBERO tasks, compared with 96.9% at full precision.</p>
         <Links links={[
           { label: 'Project page', href: 'https://actquant.github.io/' },
           { label: 'GitHub', href: 'https://github.com/arashakb/ActQuant' },
@@ -142,49 +124,24 @@ const related: [string, string, string, string?][] = [
           { label: 'arXiv', href: 'https://arxiv.org/abs/2605.24011' },
         ]} />
       </div>
-      <div class="r-block">
-        <p class="k">Quantization</p>
-        <h4>Q-WAM</h4>
-        <p class="big">89.6–93.0%<small>RoboTwin 2.0 success at 4 bits</small></p>
-        <p>Three world action models at 4-bit weights and activations stay within 1.1 points of 16-bit, with 3.1 to 3.4 times less memory in the quantized blocks.</p>
-        <p>On a Unitree G1 humanoid and a bimanual UR3 robot, Q-WAM beats SVDQuant by 12.8 to 17.6 points.</p>
-        <Links links={[{ label: 'arXiv', href: 'https://arxiv.org/abs/2609.33269' }]} />
-      </div>
     </div>
 
     <h3>Flash-WAM on a Unitree G1 humanoid</h3>
-    <p class="r-hint">Three real-world tasks, 10 trials each</p>
-    <div class="r-two wide">
-      <div class="r-grid c3 keep" style="margin-top:0">
-        <Figure name="fw-g1-baseline" kind="loop" label="Original" alt="Unitree G1 running the original LingBot-VA model with 3 video and 10 action steps" />
-        <Figure name="fw-g1-nodistill" kind="loop" label="No distillation" alt="Unitree G1 running LingBot-VA cut to 1 video and 1 action step without distillation" />
-        <Figure name="fw-g1-flash" kind="loop" label="Flash-WAM" ours alt="Unitree G1 running Flash-WAM with 1 video and 1 action step" />
-      </div>
-      <div>
-        <div class="r-table-wrap" style="margin-top:0">
-          <table class="r-table compact">
-            <thead><tr><th scope="col">Setting</th><th scope="col" class="num">Steps (video / action)</th><th scope="col" class="num">Success</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">LingBot-VA</th><td class="num">3 / 10</td><td class="num">66.7%</td></tr>
-              <tr><th scope="row">No distillation</th><td class="num">1 / 1</td><td class="num">23.3%</td></tr>
-              <tr class="us"><th scope="row">Flash-WAM</th><td class="num">1 / 1</td><td class="num">50.0%</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="r-tcap">The original setting succeeds but is too slow for real-time control. Cutting steps without distillation fails; Flash-WAM recovers most of the success at real-time speed.</p>
-      </div>
+    <p class="r-hint">Task success across three real-world tasks, 10 trials each</p>
+    <div class="r-grid c3">
+      <Figure name="fw-g1-baseline" kind="loop" label="Original · 66.7%" alt="Unitree G1 running the original LingBot-VA model with 3 video and 10 action steps" />
+      <Figure name="fw-g1-nodistill" kind="loop" label="No distillation · 23.3%" alt="Unitree G1 running LingBot-VA with one video step and one action step" />
+      <Figure name="fw-g1-flash" kind="loop" label="Flash-WAM · 50.0%" ours alt="Unitree G1 running Flash-WAM with one video step and one action step" />
     </div>
-    <p class="r-groupcap">Flash-WAM rollouts on a Unitree G1 from the project page: the original model (3 video and 10 action steps), the same model cut to 1 and 1 without distillation, and Flash-WAM at 1 and 1.</p>
+    <p class="r-groupcap">LingBot-VA uses three video steps and ten action steps. Both one-step variants use one step for each.</p>
 
     <h3>ActQuant on a UR3 arm</h3>
-    <p class="r-hint">π0.5 quantized with ActQuant, deployed through the OmniModel.cpp C/C++ runtime</p>
+    <p class="r-hint">On the UR3, quantized π0.5 matches the full-precision success rate using 40% as much memory.</p>
     <Compare prefix="aq" w={640} h={480} caption="ActQuant rollouts on a 6-DoF UR3 arm, from the third-person and wrist cameras. Choose a task above."
       cols={[{ key: 'third', label: 'Third-person camera' }, { key: 'wrist', label: 'Wrist camera' }]}
       scenes={[
         { id: 'pot', label: 'Open the pot lid' },
-        { id: 'cylinder', label: 'Pink cylinder to orange box' },
         { id: 'glass', label: 'White glass onto coaster' },
-        { id: 'cups', label: 'Remove a nested cup' },
       ]} />
   </Section>
 
@@ -386,6 +343,5 @@ const related: [string, string, string, string?][] = [
         <li><span><span class="t"><a href={href} rel="noopener">{t}</a></span><span class="m">{v}{note && <> · {note}</>}</span></span></li>
       ))}
     </ol>
-    <p class="r-tcap">Source: <a href="https://www.yanzhiwang.com/publications.html" rel="noopener">yanzhiwang.com</a> publication list and lab project pages.</p>
   </Section>
 </ReportLayout>
