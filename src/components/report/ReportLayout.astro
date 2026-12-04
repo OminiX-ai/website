@@ -9,16 +9,16 @@ type Project = 'ominix' | 'moxin';
 interface Props { project: Project; title: string; description: string; toc: { id: string; label: string }[] }
 const { project, title, description, toc } = Astro.props;
 
-const reports: Record<Project, { name: string; href: string; blurb: string }> = {
-  ominix: { name: 'OminiX', href: '/report/2026/ominix/', blurb: 'Native C++/Rust inference for phones, Macs, PCs, servers and robot chips.' },
-  moxin: { name: 'Moxin', href: '/report/2026/moxin/', blurb: 'Open foundation models, physics-grounded world models and world action models for robots.' },
+const reports: Record<Project, { name: string; href: string; blurb: string; logo: string }> = {
+  ominix: { name: 'OminiX', href: '/report/2026/ominix/', blurb: 'Native C++/Rust inference for phones, Macs, PCs, servers and robot chips.', logo: '/report/2026/logos/ominix.svg' },
+  moxin: { name: 'Moxin', href: '/report/2026/moxin/', blurb: 'Open foundation models, physics-grounded world models and world action models for robots.', logo: '/report/2026/logos/moxin.png' },
 };
 const other: Project = project === 'ominix' ? 'moxin' : 'ominix';
 const site = (Astro.site?.toString() ?? 'https://www.ominix.ai/').replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, site + '/').href;
 const og = new URL(`/report/2026/og-${project}.png`, site + '/').href;
-const initial = reports[project].name[0];
-const favicon = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#102A43"/><text x="16" y="23" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">${initial}</text></svg>`)}`;
+const favicon = project === 'ominix' ? '/report/2026/logos/ominix-favicon.svg' : reports.moxin.logo;
+const wide = (p: Project) => p === 'ominix'; // the OminiX mark is about twice as wide as it is tall
 ---
 
 <!doctype html>
@@ -30,7 +30,8 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href={favicon} />
+    <link rel="icon" href={favicon} type={favicon.endsWith('.svg') ? 'image/svg+xml' : 'image/png'} />
+    <link rel="apple-touch-icon" href={project === 'ominix' ? '/report/2026/logos/ominix-touch.png' : '/report/2026/logos/moxin.png'} />
     <meta property="og:type" content="article" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
@@ -49,8 +50,8 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www
       <div class="r-wrap">
         <a class="r-brand" href={reports[project].href}>2026 Annual Report</a>
         <nav class="r-switch" aria-label="Reports">
-          <a href={reports.ominix.href} aria-current={project === 'ominix' ? 'page' : undefined}>OminiX</a>
-          <a href={reports.moxin.href} aria-current={project === 'moxin' ? 'page' : undefined}>Moxin</a>
+          <a href={reports.ominix.href} aria-current={project === 'ominix' ? 'page' : undefined}><img class="wide" src={reports.ominix.logo} alt="" width="27" height="14" />OminiX</a>
+          <a href={reports.moxin.href} aria-current={project === 'moxin' ? 'page' : undefined}><img src={reports.moxin.logo} alt="" width="20" height="20" />Moxin</a>
         </nav>
       </div>
     </header>
@@ -70,7 +71,7 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www
     <footer class="r-foot">
       <div class="r-wrap">
         <div class="next">
-          <span>Also in the 2026 report: {reports[other].name}</span>
+          <span><img class:list={[{ wide: wide(other) }]} src={reports[other].logo} alt="" width={wide(other) ? 47 : 36} height={wide(other) ? 24 : 36} />Also in the 2026 report: {reports[other].name}</span>
           <a href={reports[other].href}>Read the {reports[other].name} report →</a>
         </div>
         <span>OminiX and Moxin · 2026 Annual Report · Figures as of December 1, 2026</span>

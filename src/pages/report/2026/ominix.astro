@@ -99,7 +99,7 @@ const repos = [
 <ReportLayout project="ominix" title="OminiX — 2026 Annual Report"
   description="OminiX in 2026: native C++/Rust inference for every device. Hen Local live translation for 103,500+ attendees, robot models in about 150–200 ms on edge chips, Qwen3-235B in 72 GiB, and up to 6.9× faster models on a phone GPU."
   toc={toc}>
-  <Cover slot="cover" name="OminiX"
+  <Cover slot="cover" name="OminiX" logo="/report/2026/logos/ominix.svg"
     standfirst="Every model on every device: native C++ and Rust inference, with no Python at runtime, for phones, Macs, PCs, servers and robot chips."
     glance={[
       { v: '103,500+', l: 'attendees at five events served by Hen Local live translation' },
@@ -154,7 +154,7 @@ const repos = [
     ]} />
   </Section>
 
-  <Section id="hen-local" num={2} title="Hen Local live translation"
+  <Section id="hen-local" num={2} title="Hen Local live translation" logo="/report/2026/logos/hen-local.png" logoAlt="Hen Local logo"
     lead="Hen Local turns the speech models that OminiX runs on a Mac into offline live translation for meetings and events. In 2026 it translated talks at five events with more than 103,500 attendees.">
     <Figure name="henlocal-gosim-sz" kind="loop" sound alt="A talk at GOSIM Shenzhen 2026 given in Chinese, with Hen Local's live English captions appearing at the top of the main screen"
       caption="Live demo at GOSIM Shenzhen 2026: a talk given in Chinese, with Hen Local’s English captions appearing at the top of the main screen as the speaker talks. Unmute the video to hear the original talk." />
@@ -203,18 +203,21 @@ const repos = [
     <p class="r-hint">Each layer is built on the one before it</p>
     <div class="r-chain" role="img" aria-label="OminiX-MLX runs the speech models on Apple silicon; Moxin Voice builds text-to-speech, voice cloning and live translation on it; Hen Local branches from Moxin Voice to deliver live translation at events.">
       <div class="r-link">
+        <img class="lg wide" src="/report/2026/logos/ominix.svg" alt="" width="51" height="26" />
         <p class="k">Runtime</p>
         <h4>OminiX-MLX</h4>
         <p>Runs speech models such as Qwen3-ASR and Qwen3-TTS natively on Apple silicon, with no Python.</p>
       </div>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="r-link">
+        <img class="lg" src="/report/2026/logos/moxin.png" alt="" width="40" height="40" />
         <p class="k">Open-source app</p>
         <h4>Moxin Voice</h4>
         <p>Text-to-speech, voice cloning and live translation in Rust, on top of OminiX-MLX.</p>
       </div>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="r-link ours">
+        <img class="lg" src="/report/2026/logos/hen-local.png" alt="" width="40" height="40" />
         <p class="k">Product for events</p>
         <h4>Hen Local</h4>
         <p>Branched from Moxin Voice and built with Rust, Dora and OminiX-MLX for whole conferences: captions and translated speech, offline on a Mac.</p>

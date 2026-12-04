@@ -1,11 +1,11 @@
 ---
 // A numbered report section: heading, a one-sentence lead, then content.
-interface Props { id: string; num: number; title: string; lead?: string }
-const { id, num, title, lead } = Astro.props;
+interface Props { id: string; num: number; title: string; lead?: string; logo?: string; logoAlt?: string }
+const { id, num, title, lead, logo, logoAlt = '' } = Astro.props;
 ---
 
 <section class="r-sec" id={id} aria-labelledby={`${id}-h`}>
-  <h2 id={`${id}-h`}><span class="n">{num}</span>{title}</h2>
+  <h2 id={`${id}-h`}><span class="n">{num}</span>{logo && <img class="r-h2-logo" src={logo} alt={logoAlt} width="44" height="44" />}{title}</h2>
   {lead && <p class="r-lead" set:html={lead} />}
   <slot />
 </section>

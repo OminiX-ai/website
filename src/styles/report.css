@@ -278,3 +278,17 @@ p { text-wrap: pretty; }
 .r-link p:not(.k) { margin: 8px 0 0; font-size: 15px; line-height: 1.55; }
 .r-chain .arrow { display: grid; place-items: center; color: var(--muted); font-size: 18px; }
 @media (max-width: 899px) { .r-chain .arrow { transform: rotate(90deg); height: 18px; } }
+
+/* ---- Logos ------------------------------------------------------------------ */
+.r-switch a img { width: 20px; height: 20px; margin-right: 8px; border-radius: 5px; object-fit: contain; }
+.r-cover .r-logo { display: block; width: 80px; height: 80px; margin: 0 0 28px; object-fit: contain; }
+@media (max-width: 640px) { .r-cover .r-logo { width: 64px; height: 64px; margin-bottom: 22px; } }
+.r-sec > h2 .r-h2-logo { width: 1.1em; height: 1.1em; align-self: center; object-fit: contain; flex: none; }
+.r-link .lg { display: block; width: 40px; height: 40px; margin: 0 0 12px; object-fit: contain; }
+.r-foot .next span { display: inline-flex; align-items: center; gap: 14px; }
+.r-foot .next span img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.r-switch a img.wide { width: auto; height: 13px; border-radius: 0; }
+.r-cover .r-logo.wide { width: auto; height: 52px; margin-bottom: 32px; }
+@media (max-width: 640px) { .r-cover .r-logo.wide { height: 42px; } }
+.r-link .lg.wide { width: auto; height: 26px; margin: 7px 0 19px; }
+.r-foot .next span img.wide { width: auto; height: 24px; }

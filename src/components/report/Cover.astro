@@ -1,12 +1,15 @@
 ---
 // Report cover: kicker, title, standfirst, date and four key figures.
 export type Glance = { v: string; l: string };
-interface Props { name: string; standfirst: string; glance: Glance[] }
-const { name, standfirst, glance } = Astro.props;
+interface Props { name: string; standfirst: string; glance: Glance[]; logo?: string }
+const { name, standfirst, glance, logo } = Astro.props;
 ---
 
 <section class="r-cover" aria-labelledby="r-title">
   <div class="r-wrap">
+    {logo && (logo.endsWith('.svg')
+      ? <img class="r-logo wide" src={logo} alt={`${name} logo`} width="102" height="52" />
+      : <img class="r-logo" src={logo} alt={`${name} logo`} width="80" height="80" />)}
     <p class="r-kicker">Annual Report 2026</p>
     <h1 id="r-title">{name}</h1>
     <p class="r-standfirst">{standfirst}</p>
