@@ -8,18 +8,31 @@
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/tutorial.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/tutorial.html">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/tutorial.html">
+  <meta name="theme-color" content="#041918">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="stylesheet" href="../site.css">
   <script>
     (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
   </script>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">跳到正文</a>
 
   <header class="top">
     <div class="wrap top-row">
       <a class="brand" href="index.html">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 112 28" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="13" fill="#16A39C"/>
+            <path d="M31 27V11a6.5 6.5 0 0 1 13 0a6.5 6.5 0 0 1 13 0v16z" fill="#CE412B"/>
+            <path d="M61 27V11a6.5 6.5 0 0 1 13 0v16zM74 1h13v16a6.5 6.5 0 0 1-13 0z" fill="#FBD220"/>
+            <g fill="#CA5879">
+              <circle cx="96.5" cy="7.5" r="5.5"/><circle cx="106.5" cy="7.5" r="5.5"/>
+              <circle cx="96.5" cy="20.5" r="5.5"/><circle cx="106.5" cy="20.5" r="5.5"/>
+            </g>
+          </svg>
+        </span>
         <span>OASP</span>
         <span class="brand-sub">1.0-draft</span>
       </a>
@@ -34,8 +47,11 @@
           <a href="../tutorial.html" hreflang="en" lang="en" data-lang-link>EN</a>
           <a href="tutorial.html" hreflang="zh-CN" lang="zh-CN" aria-current="true" data-lang-link>中文</a>
         </div>
-        <button type="button" class="btn-ghost" data-theme-toggle>浅色</button>
-        <a class="btn-outline" href="spec.html">正式规范</a>
+        <button type="button" class="theme-btn" data-theme-toggle aria-label="切换主题">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+        <a class="btn-primary btn-sm nav-cta" href="spec.html">阅读规范 →</a>
       </div>
     </div>
     <div class="wrap mobile-nav" aria-label="移动端导航">
@@ -220,46 +236,46 @@
             <div class="anim-stage">
               <svg viewBox="0 0 920 280" xmlns="http://www.w3.org/2000/svg">
                 <g id="gen-card-cc" class="node-anim" opacity="0.75">
-                  <rect x="14" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
-                  <text x="28" y="38" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">第 1 代 · /v1/chat/completions</text>
-                  <text x="28" y="60" fill="#a8adb7" font-family="var(--sans)" font-size="11">• 上下文：3 路重传完整 14K 前缀</text>
-                  <text x="28" y="79" fill="#a8adb7" font-family="var(--sans)" font-size="11">• 队列：盲目 FIFO（无法抢占）</text>
-                  <text x="28" y="98" fill="#a8adb7" font-family="var(--sans)" font-size="11">• 扇出：落败分支继续占用 GPU</text>
-                  <text x="28" y="117" fill="#a8adb7" font-family="var(--sans)" font-size="11">• 工具等待：被 LRU 随机淘汰</text>
-                  <rect x="28" y="142" width="256" height="16" rx="4" fill="#20242b"/>
-                  <rect id="gen-bar-cc" class="bar-anim" x="28" y="142" width="20" height="16" rx="4" fill="#f58b8b"/>
-                  <text id="gen-ttft-cc" x="28" y="180" fill="#f58b8b" font-family="var(--sans)" font-size="11" font-weight="700">语音 TTFT：—</text>
-                  <text x="28" y="200" fill="#7d8593" font-family="var(--sans)" font-size="10.5">面向：无状态云端聊天 RPC</text>
+                  <rect x="14" y="14" width="286" height="202" rx="10" fill="#072120" stroke="#224442" stroke-width="1.6"/>
+                  <text x="28" y="38" fill="#F07560" font-family="var(--mono)" font-size="11.5" font-weight="700">第 1 代 · /v1/chat/completions</text>
+                  <text x="28" y="60" fill="#98B5B2" font-family="var(--sans)" font-size="11">• 上下文：3 路重传完整 14K 前缀</text>
+                  <text x="28" y="79" fill="#98B5B2" font-family="var(--sans)" font-size="11">• 队列：盲目 FIFO（无法抢占）</text>
+                  <text x="28" y="98" fill="#98B5B2" font-family="var(--sans)" font-size="11">• 扇出：落败分支继续占用 GPU</text>
+                  <text x="28" y="117" fill="#98B5B2" font-family="var(--sans)" font-size="11">• 工具等待：被 LRU 随机淘汰</text>
+                  <rect x="28" y="142" width="256" height="16" rx="4" fill="#0B2C2A"/>
+                  <rect id="gen-bar-cc" class="bar-anim" x="28" y="142" width="20" height="16" rx="4" fill="#F07560"/>
+                  <text id="gen-ttft-cc" x="28" y="180" fill="#F07560" font-family="var(--sans)" font-size="11" font-weight="700">语音 TTFT：—</text>
+                  <text x="28" y="200" fill="#85A29F" font-family="var(--sans)" font-size="10.5">面向：无状态云端聊天 RPC</text>
                 </g>
 
                 <g id="gen-card-rs" class="node-anim" opacity="0.75">
-                  <rect x="317" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
-                  <text x="331" y="38" fill="#f0c97a" font-family="var(--mono)" font-size="11.5" font-weight="700">第 2 代 · /v1/responses</text>
-                  <text x="331" y="60" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ 单条线性会话（prev_resp_id）</text>
-                  <text x="331" y="79" fill="#f0c97a" font-family="var(--sans)" font-size="11">✗ 无分支 KV 树与换页提示</text>
-                  <text x="331" y="98" fill="#f0c97a" font-family="var(--sans)" font-size="11">✗ 无优先级、截止时间与抢占</text>
-                  <text x="331" y="117" fill="#f0c97a" font-family="var(--sans)" font-size="11">✗ 无 race/quorum 组内取消</text>
-                  <rect x="331" y="142" width="256" height="16" rx="4" fill="#20242b"/>
-                  <rect id="gen-bar-rs" class="bar-anim" x="331" y="142" width="20" height="16" rx="4" fill="#f0c97a"/>
-                  <text id="gen-ttft-rs" x="331" y="180" fill="#f0c97a" font-family="var(--sans)" font-size="11" font-weight="700">语音 TTFT：—</text>
-                  <text x="331" y="200" fill="#7d8593" font-family="var(--sans)" font-size="10.5">面向：云端单智能体线性循环</text>
+                  <rect x="317" y="14" width="286" height="202" rx="10" fill="#072120" stroke="#224442" stroke-width="1.6"/>
+                  <text x="331" y="38" fill="#FBD220" font-family="var(--mono)" font-size="11.5" font-weight="700">第 2 代 · /v1/responses</text>
+                  <text x="331" y="60" fill="#2EC4BC" font-family="var(--sans)" font-size="11">✓ 单条线性会话（prev_resp_id）</text>
+                  <text x="331" y="79" fill="#FBD220" font-family="var(--sans)" font-size="11">✗ 无分支 KV 树与换页提示</text>
+                  <text x="331" y="98" fill="#FBD220" font-family="var(--sans)" font-size="11">✗ 无优先级、截止时间与抢占</text>
+                  <text x="331" y="117" fill="#FBD220" font-family="var(--sans)" font-size="11">✗ 无 race/quorum 组内取消</text>
+                  <rect x="331" y="142" width="256" height="16" rx="4" fill="#0B2C2A"/>
+                  <rect id="gen-bar-rs" class="bar-anim" x="331" y="142" width="20" height="16" rx="4" fill="#FBD220"/>
+                  <text id="gen-ttft-rs" x="331" y="180" fill="#FBD220" font-family="var(--sans)" font-size="11" font-weight="700">语音 TTFT：—</text>
+                  <text x="331" y="200" fill="#85A29F" font-family="var(--sans)" font-size="10.5">面向：云端单智能体线性循环</text>
                 </g>
 
                 <g id="gen-card-oa" class="node-anim" opacity="0.75">
-                  <rect x="620" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
-                  <text x="634" y="38" fill="#9ad7b4" font-family="var(--mono)" font-size="11.5" font-weight="700">第 3 代 · OASP（1.0-draft）</text>
-                  <text x="634" y="60" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ ctx.fork 树 1 次预热（99% 命中）</text>
-                  <text x="634" y="79" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ pause_in_slot + wrr_floor</text>
-                  <text x="634" y="98" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ race 胜出后引擎内取消落败分支</text>
-                  <text x="634" y="117" fill="#9ad7b4" font-family="var(--sans)" font-size="11">✓ tool_wait 分级迁移 + 零遗漏重放</text>
-                  <rect x="634" y="142" width="256" height="16" rx="4" fill="#20242b"/>
-                  <rect id="gen-bar-oa" class="bar-anim" x="634" y="142" width="20" height="16" rx="4" fill="#9ad7b4"/>
-                  <text id="gen-ttft-oa" x="634" y="180" fill="#9ad7b4" font-family="var(--sans)" font-size="11" font-weight="700">语音 TTFT：—</text>
-                  <text x="634" y="200" fill="#7d8593" font-family="var(--sans)" font-size="10.5">面向：本地多智能体控制平面</text>
+                  <rect x="620" y="14" width="286" height="202" rx="10" fill="#072120" stroke="#224442" stroke-width="1.6"/>
+                  <text x="634" y="38" fill="#2EC4BC" font-family="var(--mono)" font-size="11.5" font-weight="700">第 3 代 · OASP（1.0-draft）</text>
+                  <text x="634" y="60" fill="#2EC4BC" font-family="var(--sans)" font-size="11">✓ ctx.fork 树 1 次预热（99% 命中）</text>
+                  <text x="634" y="79" fill="#2EC4BC" font-family="var(--sans)" font-size="11">✓ pause_in_slot + wrr_floor</text>
+                  <text x="634" y="98" fill="#2EC4BC" font-family="var(--sans)" font-size="11">✓ race 胜出后引擎内取消落败分支</text>
+                  <text x="634" y="117" fill="#2EC4BC" font-family="var(--sans)" font-size="11">✓ tool_wait 分级迁移 + 零遗漏重放</text>
+                  <rect x="634" y="142" width="256" height="16" rx="4" fill="#0B2C2A"/>
+                  <rect id="gen-bar-oa" class="bar-anim" x="634" y="142" width="20" height="16" rx="4" fill="#2EC4BC"/>
+                  <text id="gen-ttft-oa" x="634" y="180" fill="#2EC4BC" font-family="var(--sans)" font-size="11" font-weight="700">语音 TTFT：—</text>
+                  <text x="634" y="200" fill="#85A29F" font-family="var(--sans)" font-size="10.5">面向：本地多智能体控制平面</text>
                 </g>
 
                 <g id="gen-bridge" class="node-anim" opacity="0">
-                  <rect x="14" y="228" width="892" height="40" rx="8" fill="rgba(169,182,239,0.16)" stroke="#a9b6ef"/>
+                  <rect x="14" y="228" width="892" height="40" rx="8" fill="rgba(202,88,121,0.16)" stroke="#E58AA4"/>
                   <text x="460" y="252" text-anchor="middle" fill="#f4f1ea" font-family="var(--sans)" font-size="12" font-weight="700">兼容共存：OminiX-API 将 /v1/chat/completions 与 /v1/responses 映射至 OASP，现有 SDK 无需改动</text>
                 </g>
               </svg>
@@ -389,62 +405,62 @@
             <div class="anim-stage">
               <svg viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg">
                 <!-- Left Panel -->
-                <rect x="14" y="14" width="430" height="242" rx="10" fill="#15181d" stroke="#2d323a"/>
-                <text x="30" y="38" fill="#f58b8b" font-family="var(--sans)" font-size="11.5" font-weight="700">无状态 /v1/chat/completions（重复预填充 3 次）</text>
+                <rect x="14" y="14" width="430" height="242" rx="10" fill="#072120" stroke="#224442"/>
+                <text x="30" y="38" fill="#F07560" font-family="var(--sans)" font-size="11.5" font-weight="700">无状态 /v1/chat/completions（重复预填充 3 次）</text>
 
-                <text x="30" y="72" fill="#a8adb7" font-family="var(--mono)" font-size="11">子任务 1 (14K+300)</text>
-                <rect x="155" y="58" width="270" height="20" rx="4" fill="#20242b"/>
-                <rect id="kv-cc-bar-0" class="bar-anim" x="155" y="58" width="0" height="20" rx="4" fill="#ff8067"/>
+                <text x="30" y="72" fill="#98B5B2" font-family="var(--mono)" font-size="11">子任务 1 (14K+300)</text>
+                <rect x="155" y="58" width="270" height="20" rx="4" fill="#0B2C2A"/>
+                <rect id="kv-cc-bar-0" class="bar-anim" x="155" y="58" width="0" height="20" rx="4" fill="#CE412B"/>
 
-                <text x="30" y="118" fill="#a8adb7" font-family="var(--mono)" font-size="11">子任务 2 (14K+300)</text>
-                <rect x="155" y="104" width="270" height="20" rx="4" fill="#20242b"/>
-                <rect id="kv-cc-bar-1" class="bar-anim" x="155" y="104" width="0" height="20" rx="4" fill="#ff8067"/>
+                <text x="30" y="118" fill="#98B5B2" font-family="var(--mono)" font-size="11">子任务 2 (14K+300)</text>
+                <rect x="155" y="104" width="270" height="20" rx="4" fill="#0B2C2A"/>
+                <rect id="kv-cc-bar-1" class="bar-anim" x="155" y="104" width="0" height="20" rx="4" fill="#CE412B"/>
 
-                <text x="30" y="164" fill="#a8adb7" font-family="var(--mono)" font-size="11">子任务 3 (14K+300)</text>
-                <rect x="155" y="150" width="270" height="20" rx="4" fill="#20242b"/>
-                <rect id="kv-cc-bar-2" class="bar-anim" x="155" y="150" width="0" height="20" rx="4" fill="#ff8067"/>
+                <text x="30" y="164" fill="#98B5B2" font-family="var(--mono)" font-size="11">子任务 3 (14K+300)</text>
+                <rect x="155" y="150" width="270" height="20" rx="4" fill="#0B2C2A"/>
+                <rect id="kv-cc-bar-2" class="bar-anim" x="155" y="150" width="0" height="20" rx="4" fill="#CE412B"/>
 
-                <rect x="30" y="198" width="395" height="40" rx="7" fill="#191c21" stroke="#3a404a"/>
-                <text x="44" y="222" fill="#a8adb7" font-family="var(--sans)" font-size="11.5">GPU 累计预填充量：</text>
-                <text id="kv-cc-total" x="410" y="222" text-anchor="end" fill="#f58b8b" font-family="var(--mono)" font-size="12.5" font-weight="700">0 tok</text>
+                <rect x="30" y="198" width="395" height="40" rx="7" fill="#0A2927" stroke="#3a404a"/>
+                <text x="44" y="222" fill="#98B5B2" font-family="var(--sans)" font-size="11.5">GPU 累计预填充量：</text>
+                <text id="kv-cc-total" x="410" y="222" text-anchor="end" fill="#F07560" font-family="var(--mono)" font-size="12.5" font-weight="700">0 tok</text>
 
                 <!-- Right Panel -->
-                <rect x="466" y="14" width="440" height="242" rx="10" fill="#15181d" stroke="#9ad7b4" stroke-opacity="0.5"/>
-                <text x="482" y="38" fill="#9ad7b4" font-family="var(--sans)" font-size="11.5" font-weight="700">OASP ctx.fork 树（1 次预热 + 3 次微小增量）</text>
+                <rect x="466" y="14" width="440" height="242" rx="10" fill="#072120" stroke="#2EC4BC" stroke-opacity="0.5"/>
+                <text x="482" y="38" fill="#2EC4BC" font-family="var(--sans)" font-size="11.5" font-weight="700">OASP ctx.fork 树（1 次预热 + 3 次微小增量）</text>
 
                 <text x="482" y="72" fill="#f4f1ea" font-family="var(--mono)" font-size="11">ctx_91 根前缀 (14,000)</text>
-                <rect x="645" y="58" width="242" height="20" rx="4" fill="#20242b"/>
-                <rect id="kv-oasp-root" class="bar-anim" x="645" y="58" width="0" height="20" rx="4" fill="#9ad7b4"/>
+                <rect x="645" y="58" width="242" height="20" rx="4" fill="#0B2C2A"/>
+                <rect id="kv-oasp-root" class="bar-anim" x="645" y="58" width="0" height="20" rx="4" fill="#2EC4BC"/>
 
                 <g id="kv-l2-badge" class="node-anim" opacity="0">
-                  <rect x="645" y="84" width="242" height="22" rx="5" fill="rgba(169,182,239,0.18)" stroke="#a9b6ef"/>
-                  <text x="766" y="99" text-anchor="middle" fill="#a9b6ef" font-family="var(--sans)" font-size="10.5" font-weight="700">进程重启 → L2 NVMe 28 ms 恢复</text>
+                  <rect x="645" y="84" width="242" height="22" rx="5" fill="rgba(202,88,121,0.18)" stroke="#E58AA4"/>
+                  <text x="766" y="99" text-anchor="middle" fill="#E58AA4" font-family="var(--sans)" font-size="10.5" font-weight="700">进程重启 → L2 NVMe 28 ms 恢复</text>
                 </g>
 
                 <g id="kv-branch-0" class="node-anim" opacity="0.22">
-                  <text x="498" y="128" fill="#a9b6ef" font-family="var(--mono)" font-size="11">├─ ctx_91a (+300 tok)</text>
-                  <rect x="645" y="115" width="242" height="16" rx="4" fill="#20242b"/>
-                  <rect x="645" y="115" width="205" height="16" rx="4" fill="rgba(154,215,180,0.22)" stroke="#9ad7b4" stroke-dasharray="3 2"/>
-                  <rect id="kv-oasp-d-0" class="bar-anim" x="854" y="115" width="0" height="16" rx="4" fill="#f0c97a"/>
+                  <text x="498" y="128" fill="#E58AA4" font-family="var(--mono)" font-size="11">├─ ctx_91a (+300 tok)</text>
+                  <rect x="645" y="115" width="242" height="16" rx="4" fill="#0B2C2A"/>
+                  <rect x="645" y="115" width="205" height="16" rx="4" fill="rgba(22,163,156,0.22)" stroke="#2EC4BC" stroke-dasharray="3 2"/>
+                  <rect id="kv-oasp-d-0" class="bar-anim" x="854" y="115" width="0" height="16" rx="4" fill="#FBD220"/>
                 </g>
 
                 <g id="kv-branch-1" class="node-anim" opacity="0.22">
-                  <text x="498" y="153" fill="#a9b6ef" font-family="var(--mono)" font-size="11">├─ ctx_91b (+300 tok)</text>
-                  <rect x="645" y="140" width="242" height="16" rx="4" fill="#20242b"/>
-                  <rect x="645" y="140" width="205" height="16" rx="4" fill="rgba(154,215,180,0.22)" stroke="#9ad7b4" stroke-dasharray="3 2"/>
-                  <rect id="kv-oasp-d-1" class="bar-anim" x="854" y="140" width="0" height="16" rx="4" fill="#f0c97a"/>
+                  <text x="498" y="153" fill="#E58AA4" font-family="var(--mono)" font-size="11">├─ ctx_91b (+300 tok)</text>
+                  <rect x="645" y="140" width="242" height="16" rx="4" fill="#0B2C2A"/>
+                  <rect x="645" y="140" width="205" height="16" rx="4" fill="rgba(22,163,156,0.22)" stroke="#2EC4BC" stroke-dasharray="3 2"/>
+                  <rect id="kv-oasp-d-1" class="bar-anim" x="854" y="140" width="0" height="16" rx="4" fill="#FBD220"/>
                 </g>
 
                 <g id="kv-branch-2" class="node-anim" opacity="0.22">
-                  <text x="498" y="178" fill="#a9b6ef" font-family="var(--mono)" font-size="11">└─ ctx_91c (+300 tok)</text>
-                  <rect x="645" y="165" width="242" height="16" rx="4" fill="#20242b"/>
-                  <rect x="645" y="165" width="205" height="16" rx="4" fill="rgba(154,215,180,0.22)" stroke="#9ad7b4" stroke-dasharray="3 2"/>
-                  <rect id="kv-oasp-d-2" class="bar-anim" x="854" y="165" width="0" height="16" rx="4" fill="#f0c97a"/>
+                  <text x="498" y="178" fill="#E58AA4" font-family="var(--mono)" font-size="11">└─ ctx_91c (+300 tok)</text>
+                  <rect x="645" y="165" width="242" height="16" rx="4" fill="#0B2C2A"/>
+                  <rect x="645" y="165" width="205" height="16" rx="4" fill="rgba(22,163,156,0.22)" stroke="#2EC4BC" stroke-dasharray="3 2"/>
+                  <rect id="kv-oasp-d-2" class="bar-anim" x="854" y="165" width="0" height="16" rx="4" fill="#FBD220"/>
                 </g>
 
-                <rect x="482" y="198" width="405" height="40" rx="7" fill="#191c21" stroke="#9ad7b4" stroke-opacity="0.5"/>
-                <text x="496" y="222" fill="#a8adb7" font-family="var(--sans)" font-size="11.5">GPU 累计预填充量：</text>
-                <text id="kv-oasp-total" x="872" y="222" text-anchor="end" fill="#9ad7b4" font-family="var(--mono)" font-size="12.5" font-weight="700">0 tok</text>
+                <rect x="482" y="198" width="405" height="40" rx="7" fill="#0A2927" stroke="#2EC4BC" stroke-opacity="0.5"/>
+                <text x="496" y="222" fill="#98B5B2" font-family="var(--sans)" font-size="11.5">GPU 累计预填充量：</text>
+                <text id="kv-oasp-total" x="872" y="222" text-anchor="end" fill="#2EC4BC" font-family="var(--mono)" font-size="12.5" font-weight="700">0 tok</text>
               </svg>
             </div>
             <div class="anim-foot">
@@ -513,40 +529,40 @@
             </div>
             <div class="anim-stage">
               <svg viewBox="0 0 920 275" xmlns="http://www.w3.org/2000/svg">
-                <rect x="14" y="12" width="892" height="34" rx="7" fill="#15181d" stroke="#2d323a"/>
-                <text x="30" y="33" fill="#a8adb7" font-family="var(--sans)" font-size="11.5" font-weight="600">引擎调度器时间线（dsv41-serve · 4K 分块预填充）</text>
-                <text id="sc-clock" x="890" y="33" text-anchor="end" fill="#ff9e88" font-family="var(--mono)" font-size="12.5" font-weight="700">t = 0 ms</text>
+                <rect x="14" y="12" width="892" height="34" rx="7" fill="#072120" stroke="#224442"/>
+                <text x="30" y="33" fill="#98B5B2" font-family="var(--sans)" font-size="11.5" font-weight="600">引擎调度器时间线（dsv41-serve · 4K 分块预填充）</text>
+                <text id="sc-clock" x="890" y="33" text-anchor="end" fill="#F07560" font-family="var(--mono)" font-size="12.5" font-weight="700">t = 0 ms</text>
 
-                <rect x="14" y="58" width="560" height="72" rx="9" fill="#15181d" stroke="#2d323a"/>
-                <text x="30" y="80" fill="#f0c97a" font-family="var(--mono)" font-size="11.5" font-weight="700">GPU 槽位 0 · background（prio 20 · 40K tok）</text>
-                <text id="sc-slot0-state" x="558" y="80" text-anchor="end" fill="#a8adb7" font-family="var(--sans)" font-size="11">预填充中（分块 2/10）</text>
-                <rect x="30" y="94" width="340" height="22" rx="5" fill="#20242b"/>
-                <rect id="sc-bg-done" class="bar-anim" x="30" y="94" width="95" height="22" rx="5" fill="#f0c97a"/>
+                <rect x="14" y="58" width="560" height="72" rx="9" fill="#072120" stroke="#224442"/>
+                <text x="30" y="80" fill="#FBD220" font-family="var(--mono)" font-size="11.5" font-weight="700">GPU 槽位 0 · background（prio 20 · 40K tok）</text>
+                <text id="sc-slot0-state" x="558" y="80" text-anchor="end" fill="#98B5B2" font-family="var(--sans)" font-size="11">预填充中（分块 2/10）</text>
+                <rect x="30" y="94" width="340" height="22" rx="5" fill="#0B2C2A"/>
+                <rect id="sc-bg-done" class="bar-anim" x="30" y="94" width="95" height="22" rx="5" fill="#FBD220"/>
                 <g id="sc-bg-paused" class="node-anim" opacity="0">
-                  <rect x="386" y="92" width="172" height="26" rx="5" fill="rgba(240,201,122,0.18)" stroke="#f0c97a"/>
-                  <text x="472" y="109" text-anchor="middle" fill="#f0c97a" font-family="var(--sans)" font-size="10.5" font-weight="700">原地暂停（零算力浪费）</text>
+                  <rect x="386" y="92" width="172" height="26" rx="5" fill="rgba(251,210,32,0.18)" stroke="#FBD220"/>
+                  <text x="472" y="109" text-anchor="middle" fill="#FBD220" font-family="var(--sans)" font-size="10.5" font-weight="700">原地暂停（零算力浪费）</text>
                 </g>
 
-                <rect id="sc-int-box" class="node-anim" x="14" y="142" width="560" height="72" rx="9" fill="#15181d" stroke="#9ad7b4" opacity="0.25"/>
-                <text x="30" y="164" fill="#9ad7b4" font-family="var(--mono)" font-size="11.5" font-weight="700">GPU 槽位 1 · interactive（prio 220 · 截止 500 ms）</text>
-                <text id="sc-slot1-state" x="558" y="164" text-anchor="end" fill="#9ad7b4" font-family="var(--sans)" font-size="11">空闲槽位</text>
-                <rect x="30" y="178" width="340" height="22" rx="5" fill="#20242b"/>
-                <rect id="sc-int-bar" class="bar-anim" x="30" y="178" width="0" height="22" rx="5" fill="#9ad7b4"/>
+                <rect id="sc-int-box" class="node-anim" x="14" y="142" width="560" height="72" rx="9" fill="#072120" stroke="#2EC4BC" opacity="0.25"/>
+                <text x="30" y="164" fill="#2EC4BC" font-family="var(--mono)" font-size="11.5" font-weight="700">GPU 槽位 1 · interactive（prio 220 · 截止 500 ms）</text>
+                <text id="sc-slot1-state" x="558" y="164" text-anchor="end" fill="#2EC4BC" font-family="var(--sans)" font-size="11">空闲槽位</text>
+                <rect x="30" y="178" width="340" height="22" rx="5" fill="#0B2C2A"/>
+                <rect id="sc-int-bar" class="bar-anim" x="30" y="178" width="0" height="22" rx="5" fill="#2EC4BC"/>
 
-                <rect id="sc-shed-box" class="node-anim" x="590" y="58" width="316" height="72" rx="9" fill="#15181d" stroke="#3a404a" opacity="0.18"/>
-                <text x="606" y="80" fill="#f58b8b" font-family="var(--sans)" font-size="11.5" font-weight="700">准入门控 · drop_if_missed</text>
+                <rect id="sc-shed-box" class="node-anim" x="590" y="58" width="316" height="72" rx="9" fill="#072120" stroke="#3a404a" opacity="0.18"/>
+                <text x="606" y="80" fill="#F07560" font-family="var(--sans)" font-size="11.5" font-weight="700">准入门控 · drop_if_missed</text>
                 <text x="606" y="100" fill="#f4f1ea" font-family="var(--mono)" font-size="11">ttft_deadline_ms: 50 &lt; 预估 185 ms</text>
-                <text x="606" y="119" fill="#f58b8b" font-family="var(--mono)" font-size="11" font-weight="700">→ 28.3 ms 快速拒绝 -32020（0 槽位）</text>
+                <text x="606" y="119" fill="#F07560" font-family="var(--mono)" font-size="11" font-weight="700">→ 28.3 ms 快速拒绝 -32020（0 槽位）</text>
 
-                <rect id="sc-wrr-box" class="node-anim" x="590" y="142" width="316" height="118" rx="9" fill="#15181d" stroke="#a9b6ef" opacity="0.2"/>
-                <text x="606" y="164" fill="#a9b6ef" font-family="var(--sans)" font-size="11.5" font-weight="700">防饥饿保底机制 · wrr_floor</text>
-                <text x="606" y="185" fill="#a8adb7" font-family="var(--sans)" font-size="11">排队 batch 任务等待达 10 秒</text>
-                <rect x="606" y="198" width="284" height="18" rx="5" fill="#20242b"/>
-                <rect id="sc-wrr-bar" class="bar-anim" x="606" y="198" width="75" height="18" rx="5" fill="#a9b6ef"/>
+                <rect id="sc-wrr-box" class="node-anim" x="590" y="142" width="316" height="118" rx="9" fill="#072120" stroke="#E58AA4" opacity="0.2"/>
+                <text x="606" y="164" fill="#E58AA4" font-family="var(--sans)" font-size="11.5" font-weight="700">防饥饿保底机制 · wrr_floor</text>
+                <text x="606" y="185" fill="#98B5B2" font-family="var(--sans)" font-size="11">排队 batch 任务等待达 10 秒</text>
+                <rect x="606" y="198" width="284" height="18" rx="5" fill="#0B2C2A"/>
+                <rect id="sc-wrr-bar" class="bar-anim" x="606" y="198" width="75" height="18" rx="5" fill="#E58AA4"/>
                 <text id="sc-wrr-prio" x="606" y="239" fill="#f4f1ea" font-family="var(--mono)" font-size="11.5" font-weight="700">eff_prio: 80（等待 3 秒）</text>
 
-                <rect x="14" y="226" width="560" height="34" rx="7" fill="#15181d" stroke="#2d323a"/>
-                <text x="30" y="247" fill="#a8adb7" font-family="var(--sans)" font-size="11.5">可在概览页的 <tspan fill="#ff9e88">交互式调度模拟器</tspan> 中调节参数并实时验证。</text>
+                <rect x="14" y="226" width="560" height="34" rx="7" fill="#072120" stroke="#224442"/>
+                <text x="30" y="247" fill="#98B5B2" font-family="var(--sans)" font-size="11.5">可在概览页的 <tspan fill="#F07560">交互式调度模拟器</tspan> 中调节参数并实时验证。</text>
               </svg>
             </div>
             <div class="anim-foot">
@@ -608,32 +624,32 @@
             </div>
             <div class="anim-stage">
               <svg viewBox="0 0 920 265" xmlns="http://www.w3.org/2000/svg">
-                <rect id="gp-hub" class="node-anim" x="24" y="76" width="236" height="106" rx="10" fill="#15181d" stroke="#a9b6ef" stroke-width="1.6"/>
+                <rect id="gp-hub" class="node-anim" x="24" y="76" width="236" height="106" rx="10" fill="#072120" stroke="#E58AA4" stroke-width="1.6"/>
                 <text x="40" y="102" fill="#f4f1ea" font-family="var(--mono)" font-size="12.5" font-weight="700">任务组: grp_7</text>
-                <text x="40" y="122" fill="#a8adb7" font-family="var(--mono)" font-size="11">policy: "race" · exp: 3</text>
-                <text x="40" y="141" fill="#a8adb7" font-family="var(--mono)" font-size="11">shared_ctx: ctx_91</text>
-                <text id="gp-state" x="40" y="165" fill="#9ad7b4" font-family="var(--mono)" font-size="11.5" font-weight="700">开放中 (0/3)</text>
+                <text x="40" y="122" fill="#98B5B2" font-family="var(--mono)" font-size="11">policy: "race" · exp: 3</text>
+                <text x="40" y="141" fill="#98B5B2" font-family="var(--mono)" font-size="11">shared_ctx: ctx_91</text>
+                <text id="gp-state" x="40" y="165" fill="#2EC4BC" font-family="var(--mono)" font-size="11.5" font-weight="700">开放中 (0/3)</text>
 
                 <line x1="260" y1="102" x2="352" y2="44" stroke="#414752" stroke-width="1.6"/>
                 <line x1="260" y1="129" x2="352" y2="112" stroke="#414752" stroke-width="1.6"/>
                 <line x1="260" y1="156" x2="352" y2="180" stroke="#414752" stroke-width="1.6"/>
-                <line id="gp-wd-line" class="node-anim" x1="260" y1="170" x2="352" y2="234" stroke="#f58b8b" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.12"/>
+                <line id="gp-wd-line" class="node-anim" x1="260" y1="170" x2="352" y2="234" stroke="#F07560" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.12"/>
 
-                <rect id="gp-wa" class="node-anim" x="354" y="18" width="540" height="52" rx="8" fill="#191c21" stroke="#3a404a" stroke-width="1.4"/>
+                <rect id="gp-wa" class="node-anim" x="354" y="18" width="540" height="52" rx="8" fill="#0A2927" stroke="#3a404a" stroke-width="1.4"/>
                 <text x="372" y="40" fill="#f4f1ea" font-family="var(--sans)" font-size="12" font-weight="700">tsk_A · 分支 1（贪心算法思路）</text>
-                <text id="gp-wa-st" x="876" y="48" text-anchor="end" fill="#a8adb7" font-family="var(--sans)" font-size="11.5" font-weight="600">等待提交</text>
+                <text id="gp-wa-st" x="876" y="48" text-anchor="end" fill="#98B5B2" font-family="var(--sans)" font-size="11.5" font-weight="600">等待提交</text>
 
-                <rect id="gp-wb" class="node-anim" x="354" y="86" width="540" height="52" rx="8" fill="#191c21" stroke="#3a404a" stroke-width="1.5"/>
+                <rect id="gp-wb" class="node-anim" x="354" y="86" width="540" height="52" rx="8" fill="#0A2927" stroke="#3a404a" stroke-width="1.5"/>
                 <text x="372" y="108" fill="#f4f1ea" font-family="var(--sans)" font-size="12" font-weight="700">tsk_B · 分支 2（动态规划思路）</text>
-                <text id="gp-wb-st" x="876" y="116" text-anchor="end" fill="#a8adb7" font-family="var(--sans)" font-size="11.5" font-weight="700">等待提交</text>
+                <text id="gp-wb-st" x="876" y="116" text-anchor="end" fill="#98B5B2" font-family="var(--sans)" font-size="11.5" font-weight="700">等待提交</text>
 
-                <rect id="gp-wc" class="node-anim" x="354" y="154" width="540" height="52" rx="8" fill="#191c21" stroke="#3a404a" stroke-width="1.4"/>
+                <rect id="gp-wc" class="node-anim" x="354" y="154" width="540" height="52" rx="8" fill="#0A2927" stroke="#3a404a" stroke-width="1.4"/>
                 <text x="372" y="176" fill="#f4f1ea" font-family="var(--sans)" font-size="12" font-weight="700">tsk_C · 分支 3（分治剪枝思路）</text>
-                <text id="gp-wc-st" x="876" y="184" text-anchor="end" fill="#a8adb7" font-family="var(--sans)" font-size="11.5" font-weight="600">等待提交</text>
+                <text id="gp-wc-st" x="876" y="184" text-anchor="end" fill="#98B5B2" font-family="var(--sans)" font-size="11.5" font-weight="600">等待提交</text>
 
                 <g id="gp-wd" class="node-anim" opacity="0.18">
-                  <rect x="354" y="216" width="540" height="36" rx="8" fill="rgba(245,139,139,0.14)" stroke="#f58b8b" stroke-dasharray="4 3"/>
-                  <text x="372" y="239" fill="#f58b8b" font-family="var(--sans)" font-size="11.5" font-weight="700">tsk_D · 晚交重试提交 → 立即拒绝 -32014（group_closed）</text>
+                  <rect x="354" y="216" width="540" height="36" rx="8" fill="rgba(245,139,139,0.14)" stroke="#F07560" stroke-dasharray="4 3"/>
+                  <text x="372" y="239" fill="#F07560" font-family="var(--sans)" font-size="11.5" font-weight="700">tsk_D · 晚交重试提交 → 立即拒绝 -32014（group_closed）</text>
                 </g>
               </svg>
             </div>
@@ -685,46 +701,46 @@
             </div>
             <div class="anim-stage">
               <svg viewBox="0 0 920 265" xmlns="http://www.w3.org/2000/svg">
-                <rect x="14" y="14" width="330" height="236" rx="10" fill="#15181d" stroke="#2d323a"/>
-                <text x="30" y="38" fill="#a8adb7" font-family="var(--sans)" font-size="11.5" font-weight="700">三级 KV 缓存层次结构</text>
+                <rect x="14" y="14" width="330" height="236" rx="10" fill="#072120" stroke="#224442"/>
+                <text x="30" y="38" fill="#98B5B2" font-family="var(--sans)" font-size="11.5" font-weight="700">三级 KV 缓存层次结构</text>
 
-                <rect x="30" y="54" width="298" height="48" rx="7" fill="#191c21" stroke="#2d323a"/>
-                <text x="42" y="74" fill="#9ad7b4" font-family="var(--sans)" font-size="10.5" font-weight="700">L1 · GPU 显存（最快 · ~0 ms）</text>
+                <rect x="30" y="54" width="298" height="48" rx="7" fill="#0A2927" stroke="#224442"/>
+                <text x="42" y="74" fill="#2EC4BC" font-family="var(--sans)" font-size="10.5" font-weight="700">L1 · GPU 显存（最快 · ~0 ms）</text>
 
-                <rect x="30" y="114" width="298" height="48" rx="7" fill="#191c21" stroke="#2d323a"/>
-                <text x="42" y="134" fill="#a9b6ef" font-family="var(--sans)" font-size="10.5" font-weight="700">L1.5 · 条带主机内存（~5 ms）</text>
+                <rect x="30" y="114" width="298" height="48" rx="7" fill="#0A2927" stroke="#224442"/>
+                <text x="42" y="134" fill="#E58AA4" font-family="var(--sans)" font-size="10.5" font-weight="700">L1.5 · 条带主机内存（~5 ms）</text>
 
-                <rect x="30" y="174" width="298" height="48" rx="7" fill="#191c21" stroke="#2d323a"/>
-                <text x="42" y="194" fill="#f0c97a" font-family="var(--sans)" font-size="10.5" font-weight="700">L2 · 条带 NVMe SSD（~28 ms · 重启持久化）</text>
+                <rect x="30" y="174" width="298" height="48" rx="7" fill="#0A2927" stroke="#224442"/>
+                <text x="42" y="194" fill="#FBD220" font-family="var(--sans)" font-size="10.5" font-weight="700">L2 · 条带 NVMe SSD（~28 ms · 重启持久化）</text>
 
                 <g id="rp-kv-block" class="pkt-anim" transform="translate(0, 0)">
-                  <rect id="rp-kv-rect" x="42" y="79" width="274" height="19" rx="4" fill="rgba(154,215,180,0.22)" stroke="#9ad7b4"/>
+                  <rect id="rp-kv-rect" x="42" y="79" width="274" height="19" rx="4" fill="rgba(22,163,156,0.22)" stroke="#2EC4BC"/>
                   <text id="rp-tier-lbl" x="179" y="92" text-anchor="middle" fill="#f4f1ea" font-family="var(--sans)" font-size="10.5" font-weight="700">L1 显存（热态）</text>
                 </g>
 
-                <rect x="362" y="14" width="544" height="236" rx="10" fill="#15181d" stroke="#2d323a"/>
-                <text x="378" y="38" fill="#a8adb7" font-family="var(--sans)" font-size="11.5" font-weight="700">有界事件环形缓冲区（2,048 条 / 300 秒）</text>
+                <rect x="362" y="14" width="544" height="236" rx="10" fill="#072120" stroke="#224442"/>
+                <text x="378" y="38" fill="#98B5B2" font-family="var(--sans)" font-size="11.5" font-weight="700">有界事件环形缓冲区（2,048 条 / 300 秒）</text>
 
                 <g font-family="var(--mono)" font-size="11" font-weight="700" text-anchor="middle">
-                  <rect id="rp-seq-1" class="node-anim" x="378" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="406" y="84" fill="#f4f1ea">seq 1</text>
-                  <rect id="rp-seq-2" class="node-anim" x="442" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="470" y="84" fill="#f4f1ea">seq 2</text>
-                  <rect id="rp-seq-3" class="node-anim" x="506" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="534" y="84" fill="#f4f1ea">seq 3</text>
-                  <rect id="rp-seq-4" class="node-anim" x="570" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="598" y="84" fill="#f4f1ea">seq 4</text>
-                  <rect id="rp-seq-5" class="node-anim" x="634" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="662" y="84" fill="#f4f1ea">seq 5</text>
-                  <rect id="rp-seq-6" class="node-anim" x="698" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="726" y="84" fill="#f4f1ea">seq 6</text>
-                  <rect id="rp-seq-7" class="node-anim" x="762" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="790" y="84" fill="#f4f1ea">seq 7</text>
-                  <rect id="rp-seq-8" class="node-anim" x="826" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="854" y="84" fill="#f4f1ea">seq 8</text>
+                  <rect id="rp-seq-1" class="node-anim" x="378" y="58" width="56" height="44" rx="6" fill="#0A2927" stroke="#224442"/><text x="406" y="84" fill="#f4f1ea">seq 1</text>
+                  <rect id="rp-seq-2" class="node-anim" x="442" y="58" width="56" height="44" rx="6" fill="#0A2927" stroke="#224442"/><text x="470" y="84" fill="#f4f1ea">seq 2</text>
+                  <rect id="rp-seq-3" class="node-anim" x="506" y="58" width="56" height="44" rx="6" fill="#0A2927" stroke="#224442"/><text x="534" y="84" fill="#f4f1ea">seq 3</text>
+                  <rect id="rp-seq-4" class="node-anim" x="570" y="58" width="56" height="44" rx="6" fill="#0A2927" stroke="#224442"/><text x="598" y="84" fill="#f4f1ea">seq 4</text>
+                  <rect id="rp-seq-5" class="node-anim" x="634" y="58" width="56" height="44" rx="6" fill="#0A2927" stroke="#224442"/><text x="662" y="84" fill="#f4f1ea">seq 5</text>
+                  <rect id="rp-seq-6" class="node-anim" x="698" y="58" width="56" height="44" rx="6" fill="#0A2927" stroke="#224442"/><text x="726" y="84" fill="#f4f1ea">seq 6</text>
+                  <rect id="rp-seq-7" class="node-anim" x="762" y="58" width="56" height="44" rx="6" fill="#0A2927" stroke="#224442"/><text x="790" y="84" fill="#f4f1ea">seq 7</text>
+                  <rect id="rp-seq-8" class="node-anim" x="826" y="58" width="56" height="44" rx="6" fill="#0A2927" stroke="#224442"/><text x="854" y="84" fill="#f4f1ea">seq 8</text>
                 </g>
 
-                <text x="378" y="126" fill="#9ad7b4" font-family="var(--sans)" font-size="11">■ 已送达 / 实时流</text>
-                <text x="530" y="126" fill="#ff8067" font-family="var(--sans)" font-size="11">■ 断线期间暂存</text>
-                <text x="715" y="126" fill="#f0c97a" font-family="var(--sans)" font-size="11">■ 原子重放 [5,6]</text>
+                <text x="378" y="126" fill="#2EC4BC" font-family="var(--sans)" font-size="11">■ 已送达 / 实时流</text>
+                <text x="530" y="126" fill="#CE412B" font-family="var(--sans)" font-size="11">■ 断线期间暂存</text>
+                <text x="715" y="126" fill="#FBD220" font-family="var(--sans)" font-size="11">■ 原子重放 [5,6]</text>
 
-                <rect id="rp-conn-box" class="node-anim" x="378" y="148" width="508" height="44" rx="8" fill="#191c21" stroke="#a9b6ef" stroke-width="1.5"/>
+                <rect id="rp-conn-box" class="node-anim" x="378" y="148" width="508" height="44" rx="8" fill="#0A2927" stroke="#E58AA4" stroke-width="1.5"/>
                 <text id="rp-conn-lbl" x="632" y="175" text-anchor="middle" fill="#f4f1ea" font-family="var(--sans)" font-size="12" font-weight="700">UDS 已连接 · 已收到 seq 1..4</text>
 
-                <text x="378" y="218" fill="#a8adb7" font-family="var(--sans)" font-size="11">若 after_seq 落后于缓冲区最早保留序号 → 确定性返回 -32013（replay_cursor_expired）</text>
-                <text x="378" y="236" fill="#a8adb7" font-family="var(--sans)" font-size="11">若引擎进程完整重启 → 握手通告新 engine_epoch_id → 重建 ctx（L2 NVMe 自动恢复）</text>
+                <text x="378" y="218" fill="#98B5B2" font-family="var(--sans)" font-size="11">若 after_seq 落后于缓冲区最早保留序号 → 确定性返回 -32013（replay_cursor_expired）</text>
+                <text x="378" y="236" fill="#98B5B2" font-family="var(--sans)" font-size="11">若引擎进程完整重启 → 握手通告新 engine_epoch_id → 重建 ctx（L2 NVMe 自动恢复）</text>
               </svg>
             </div>
             <div class="anim-foot">
@@ -853,9 +869,9 @@ asyncio.run(main())</pre>
   </main>
 
   <footer class="foot">
-    <div class="wrap foot-row">
+    <div class="wrap foot-row" style="padding-bottom:24px">
       <div>
-        <strong style="color:var(--ink)">OASP</strong> — 开放智能体会话协议 ·
+        <strong style="color:#FFFFFF">OASP</strong> — 开放智能体会话协议 ·
         <span class="mono">OASP-SPEC-1.0-DRAFT</span>（2026-12-03）
       </div>
       <div class="foot-links">

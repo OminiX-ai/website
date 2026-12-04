@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OASP — Open Agentic Session Protocol (oasp/1.0-draft)</title>
   <meta name="description" content="Open Agentic Session Protocol (OASP): a JSON-RPC 2.0 session, KV-cache context tree, priority and deadline scheduling, correlated group, and telemetry protocol for local and LAN/RDMA inference engines.">
+  <meta name="theme-color" content="#041918">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/">
@@ -13,198 +15,706 @@
     (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
   </script>
 </head>
-<body>
+<body class="has-night-hero">
+  <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
     <div class="wrap top-row">
       <a class="brand" href="index.html">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 112 28" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="13" fill="#16A39C"/>
+            <path d="M31 27V11a6.5 6.5 0 0 1 13 0a6.5 6.5 0 0 1 13 0v16z" fill="#CE412B"/>
+            <path d="M61 27V11a6.5 6.5 0 0 1 13 0v16zM74 1h13v16a6.5 6.5 0 0 1-13 0z" fill="#FBD220"/>
+            <g fill="#CA5879">
+              <circle cx="96.5" cy="7.5" r="5.5"/><circle cx="106.5" cy="7.5" r="5.5"/>
+              <circle cx="96.5" cy="20.5" r="5.5"/><circle cx="106.5" cy="20.5" r="5.5"/>
+            </g>
+          </svg>
+        </span>
         <span>OASP</span>
         <span class="brand-sub">1.0-draft</span>
       </a>
+
       <nav aria-label="Primary">
         <a href="index.html" aria-current="page">Overview</a>
+        <a href="#gpu-arena">Live Arena</a>
         <a href="tutorial.html">Course</a>
-        <a href="#why-what-how">Design</a>
-        <a href="#comparison">Compare APIs</a>
+        <a href="#benchmarks">Benchmarks</a>
         <a href="spec.html">Formal Spec</a>
         <a href="schema.html">Wire Reference</a>
       </nav>
+
       <div class="top-actions">
         <div class="lang-switch" role="group" aria-label="Language">
           <a href="index.html" hreflang="en" lang="en" aria-current="true" data-lang-link>EN</a>
           <a href="zh/index.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文</a>
         </div>
-        <button type="button" class="btn-ghost" data-theme-toggle>Light</button>
-        <a class="btn-primary" href="spec.html">Read Formal Spec</a>
+        <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch theme">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+        <a class="btn-primary btn-sm nav-cta" href="spec.html">Read Spec →</a>
       </div>
     </div>
-    <div class="wrap mobile-nav" aria-label="Mobile navigation">
+
+    <div class="mobile-nav" aria-label="Mobile navigation">
       <a href="index.html" aria-current="page">Overview</a>
+      <a href="#gpu-arena">Live Arena</a>
       <a href="tutorial.html">Course</a>
-      <a href="#why-what-how">Design</a>
-      <a href="#comparison">Compare</a>
+      <a href="#benchmarks">Benchmarks</a>
       <a href="spec.html">Spec</a>
       <a href="schema.html">Reference</a>
     </div>
   </header>
 
   <main id="main">
-    <!-- Hero -->
-    <div class="wrap">
-      <section class="hero">
-        <div>
-          <div class="stamp">
-            <span class="dot" aria-hidden="true"></span>
-            <strong>OASP-SPEC-1.0-DRAFT</strong>
-            <span class="sep">/</span>
-            <span>JSON-RPC 2.0</span>
-            <span class="sep">/</span>
-            <span>UDS + WebSocket</span>
+    <!-- ====================================================================
+         NIGHT BAND 1: FLAGSHIP HERO + INTERACTIVE 4-LAYER AGENT STACK CONSOLE
+         ==================================================================== -->
+    <section class="night-band nb-hero" id="hero">
+      <div class="dotgrid" aria-hidden="true"></div>
+      <div class="deco ghost d-circle" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="assets/shapes.svg#dot"/></svg></div>
+      <div class="deco ghost d-arch" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="assets/shapes.svg#double-arch"/></svg></div>
+      <div class="deco ghost d-wave" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="assets/shapes.svg#wave"/></svg></div>
+      <div class="deco ghost d-quad" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="assets/shapes.svg#quad"/></svg></div>
+      <div class="deco d-dot" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="assets/shapes.svg#dot"/></svg></div>
+
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-pill">
+              <b>OASP 1.0-DRAFT</b>
+              <span>JSON-RPC 2.0 · UDS + WebSocket · BCP 14</span>
+            </div>
+
+            <h1>Open session control<br><em>for local agent GPUs.</em></h1>
+
+            <p class="hero-lead">
+              The <strong>Open Agentic Session Protocol (OASP)</strong> exposes branching key-value (KV)
+              context trees, priority and deadline scheduling, explicit multi-agent groups, and live
+              engine telemetry directly to agent runtimes over Unix Domain Sockets and WebSockets.
+            </p>
+
+            <div class="hero-cta">
+              <a class="btn-primary" href="#gpu-arena">Launch Live GPU Arena ↓</a>
+              <a class="btn-outline" href="tutorial.html#video">▶ Watch 101 Course</a>
+              <a class="btn-outline" href="schema.html">Wire Reference</a>
+            </div>
+
+            <div class="connect-chip">
+              <code><span class="p">$</span>curl -fsSLO https://www.ominix.ai/oasp/downloads/oasp-1.0-draft.schema.json</code>
+              <button type="button" data-copy-text="curl -fsSLO https://www.ominix.ai/oasp/downloads/oasp-1.0-draft.schema.json">Copy</button>
+            </div>
           </div>
-          <h1>An open <em>Agent ↔ Inference</em> session protocol.</h1>
-          <p class="hero-lead">
-            The <strong>Open Agentic Session Protocol (OASP)</strong> is a JSON-RPC 2.0 session,
-            key-value (KV) cache, and scheduling protocol for local and LAN/RDMA inference engines.
-            It exposes branching KV context trees, priority and deadline scheduling, explicit task
-            groups, principal access control, and live engine telemetry over Unix Domain Sockets (UDS)
-            and WebSockets.
-          </p>
-          <div class="hero-cta">
-            <a class="btn-primary" href="tutorial.html#video">▶ Watch Video Course</a>
-            <a class="btn-outline" href="spec.html">Read Formal Specification</a>
-            <a class="btn-outline" href="schema.html">Wire Reference</a>
-            <a class="btn-ghost" href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
-          </div>
-          <div class="hero-meta">
-            <span>Protocol <strong>oasp/1.0-draft</strong></span>
-            <span>Spec <strong>BCP 14 (RFC 2119 / 8174)</strong></span>
-            <span>Schema <strong>Draft 2020-12</strong></span>
-            <span>Conformance <strong>10 M1 Cases</strong></span>
-          </div>
+
+          <!-- Interactive 4-Boundary Agent Stack Console -->
+          <aside class="stack-console" data-stack-console aria-label="Interactive four-boundary agent stack">
+            <div class="console-head">
+              <span class="console-title">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span>Stack · Click Boundary</span>
+              </span>
+              <span class="chip chip-teal" data-layer-badge><i class="d"></i>Boundary 4</span>
+            </div>
+
+            <div class="layer-list" role="group" aria-label="Protocol layers">
+              <button type="button" class="layer-btn" data-layer="ui" aria-pressed="false">
+                <span class="layer-edge">Agent ↔ UI</span>
+                <span class="layer-proto">OUP / AG-UI</span>
+                <span class="layer-desc">Streaming surfaces, approvals, transcript replay</span>
+              </button>
+              <button type="button" class="layer-btn" data-layer="mcp" aria-pressed="false">
+                <span class="layer-edge">Agent ↔ Tools</span>
+                <span class="layer-proto">MCP</span>
+                <span class="layer-desc">Tool discovery, sandboxed execution, resources</span>
+              </button>
+              <button type="button" class="layer-btn" data-layer="a2a" aria-pressed="false">
+                <span class="layer-edge">Agent ↔ Agent</span>
+                <span class="layer-proto">A2A</span>
+                <span class="layer-desc">Peer delegation, artifacts, multi-agent handoff</span>
+              </button>
+              <button type="button" class="layer-btn active" data-layer="oasp" aria-pressed="true">
+                <span class="layer-edge">Agent ↔ Engine</span>
+                <span class="layer-proto">OASP 1.0</span>
+                <span class="layer-desc">KV context trees, priority/EDF scheduler, groups</span>
+              </button>
+            </div>
+
+            <div class="packet-preview">
+              <div class="packet-bar">
+                <span data-packet-bar>Boundary 4 · OASP 1.0 · UDS 117 µs / WS</span>
+                <strong data-packet-tag>Inference Control Plane</strong>
+              </div>
+              <pre data-packet-code></pre>
+            </div>
+          </aside>
         </div>
 
-        <aside class="stack-card" aria-label="Four-boundary agent stack">
-          <div class="card-kicker">
-            <span>Four-Boundary Agent Ecosystem</span>
-            <span class="pill accent">Layer 4 · Inference</span>
+        <!-- Four OminiX Bauhaus Glyph Hero Metrics -->
+        <div class="hero-metrics">
+          <div class="h-stat">
+            <div class="h-stat-top">
+              <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="assets/shapes.svg#dot"/></svg>
+              <span class="v">117 µs</span>
+            </div>
+            <span class="l">Same-host UDS ctx.inspect p50 RTT</span>
           </div>
-          <div class="boundary-list">
-            <div class="boundary-row">
-              <span class="boundary-edge">Agent ↔ UI</span>
-              <span class="boundary-proto">OUP / AG-UI</span>
-              <span class="boundary-desc">Streaming surfaces, approvals, transcript replay</span>
+          <div class="h-stat">
+            <div class="h-stat-top">
+              <svg viewBox="0 0 400 400" style="color:var(--vermilion)" aria-hidden="true"><use href="assets/shapes.svg#double-arch"/></svg>
+              <span class="v">185 ms</span>
             </div>
-            <div class="boundary-row">
-              <span class="boundary-edge">Agent ↔ Tools</span>
-              <span class="boundary-proto">MCP</span>
-              <span class="boundary-desc">Tool discovery, sandboxed execution, external resources</span>
-            </div>
-            <div class="boundary-row">
-              <span class="boundary-edge">Agent ↔ Agent</span>
-              <span class="boundary-proto">A2A</span>
-              <span class="boundary-desc">Peer delegation, artifacts, multi-agent handoff</span>
-            </div>
-            <div class="boundary-row active">
-              <span class="boundary-edge">Agent ↔ Engine</span>
-              <span class="boundary-proto">OASP 1.0</span>
-              <span class="boundary-desc">KV context trees, priority/EDF scheduler, groups, telemetry</span>
-            </div>
+            <span class="l">Voice TTFT under 40K background load</span>
           </div>
-          <dl class="rig-specs">
-            <div>
-              <dt>117 µs</dt>
-              <dd>Same-host UDS <code>ctx.inspect</code> p50 RTT</dd>
+          <div class="h-stat">
+            <div class="h-stat-top">
+              <svg viewBox="0 0 400 400" style="color:var(--sunflower)" aria-hidden="true"><use href="assets/shapes.svg#wave"/></svg>
+              <span class="v">28 ms</span>
             </div>
-            <div>
-              <dt>28 ms</dt>
-              <dd>3,918-token L2 NVMe KV restore after restart</dd>
+            <span class="l">3,918-token L2 NVMe KV restart restore</span>
+          </div>
+          <div class="h-stat">
+            <div class="h-stat-top">
+              <svg viewBox="0 0 400 400" style="color:var(--rose)" aria-hidden="true"><use href="assets/shapes.svg#quad"/></svg>
+              <span class="v">98.4%</span>
             </div>
-            <div>
-              <dt>19 RPCs</dt>
-              <dd>4 primitives · 4 push streams · 12 errors (+ <code>ctx.create</code> alias)</dd>
-            </div>
-          </dl>
-        </aside>
-      </section>
-    </div>
+            <span class="l">Live KV hit rate across 4,213 requests</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Design Motivation & Lifecycle -->
-    <section class="section" id="why-what-how">
+    <!-- ====================================================================
+         SECTION 1: FOUR CORE PRIMITIVES (ASYMMETRIC BAUHAUS BENTO)
+         ==================================================================== -->
+    <section class="sec" id="primitives">
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>Why OASP Exists</h2>
-            <p>
-              Cloud completion APIs treat every inference request as an isolated text call.
-              On dedicated local or LAN/RDMA accelerators, agent runtimes need direct control over
-              shared KV state, queueing priorities, and correlated subagent batches.
+            <div class="eyebrow">
+              <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="assets/shapes.svg#dot"/></svg>
+              <span>Four Orthogonal Namespaces · §7 – §10</span>
+            </div>
+            <h2>Four primitives, one wire contract.</h2>
+            <p class="lede">
+              Cloud completion APIs treat every turn as an isolated text call. OASP gives local and
+              LAN/RDMA agent runtimes direct, ACL-scoped control over shared KV memory, hardware queues,
+              correlated fan-out groups, and engine telemetry.
             </p>
           </div>
-          <span class="tag">Design Model · §1 – §12</span>
+          <a class="btn-outline btn-sm" href="schema.html">Explore all 19 RPCs →</a>
         </div>
 
-        <div class="grid-3">
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill accent">Problem</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">Stateless Cloud APIs</span>
+        <div class="bento">
+          <!-- Primitive 1: ctx.* (Teal, span 4) -->
+          <article class="card b-ctx reveal" data-c="teal">
+            <svg class="corner-glyph" viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="assets/shapes.svg#dot"/></svg>
+            <span class="chip chip-teal"><i class="d"></i>Primitive 1 · §7</span>
+            <h3>Branching KV Context Trees (<code>ctx.*</code>)</h3>
+            <p>
+              Immutable, ACL-scoped KV-cache handles with BPE-safe boundary-trimmed eager warm-up,
+              exact engine <code>token_count</code>, pin leases, cooperative tiering hints, and atomic
+              cascading cleanup.
+            </p>
+            <div class="mini-well" data-kv-mini>
+              <div class="kv-tree-mini">
+                <button type="button" class="kv-root-node active" data-kv-node="root" aria-pressed="true">
+                  <span><strong>ctx_91 (root)</strong> · 14,300 tok</span>
+                  <span class="pill good">L1 GPU · pinned</span>
+                </button>
+                <div class="kv-branches">
+                  <button type="button" class="kv-branch" data-kv-node="a" aria-pressed="false"><strong>Branch A</strong>+210 tok delta</button>
+                  <button type="button" class="kv-branch" data-kv-node="b" aria-pressed="false"><strong>Branch B</strong>+185 tok delta</button>
+                  <button type="button" class="kv-branch" data-kv-node="c" aria-pressed="false"><strong>Branch C</strong>+240 tok delta</button>
+                </div>
+                <div class="kv-mini-readout" data-kv-readout><strong>ctx_91 (root)</strong> · 14,300 tok resident in L1 · refcount 3 · BPE-trimmed zero-copy shared prefix</div>
+              </div>
             </div>
-            <h3>Four Gaps in HTTP Completion RPCs</h3>
-            <ul class="wwh-list">
-              <li><strong>No KV tree handles:</strong> Parallel subagents re-prefill shared 100K-token prefixes or rely on best-effort implicit prefix hashing.</li>
-              <li><strong>Head-of-line blocking:</strong> Background compaction or eval jobs stall interactive chat and voice turns in FIFO queues.</li>
-              <li><strong>Wasted fan-out compute:</strong> Losing branches in Best-of-N or speculative races hold GPU slots until HTTP connections drop.</li>
-              <li><strong>No runtime visibility:</strong> Clients cannot inspect queue time-to-first-token (TTFT) estimates or KV tier residency before submitting work.</li>
-            </ul>
+            <div class="prim-methods">
+              <code>ctx.fork</code><code>ctx.inspect</code><code>ctx.pin</code><code>ctx.hint</code><code>ctx.drop</code>
+            </div>
           </article>
 
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill good">Architecture</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§2.3 · Split Control Plane</span>
+          <!-- Primitive 2: task.* (Vermilion, tall span 2 x row-span 2) -->
+          <article class="card b-task reveal" data-c="verm">
+            <svg class="corner-glyph" viewBox="0 0 400 400" style="color:var(--vermilion)" aria-hidden="true"><use href="assets/shapes.svg#double-arch"/></svg>
+            <span class="chip chip-verm"><i class="d"></i>Primitive 2 · §8</span>
+            <h3>Schedulable Tasks (<code>task.*</code>)</h3>
+            <p>
+              Five workload classes, <code>0..255</code> priorities with principal ceiling clamping,
+              split TTFT and completion deadlines, chunk-boundary preemption, and gap-free stream replay.
+            </p>
+            <div class="mini-well prio-ladder" data-prio-mini role="group" aria-label="Interactive five workload priority bands">
+              <button type="button" class="prio-rung active" data-prio-cls="interactive" aria-pressed="true"><span class="nm">interactive</span><span class="tr"><i style="width:88%;background:var(--vermilion)"></i></span><span class="num">220</span></button>
+              <button type="button" class="prio-rung" data-prio-cls="control" aria-pressed="false"><span class="nm">control</span><span class="tr"><i style="width:76%;background:var(--sunflower)"></i></span><span class="num">190</span></button>
+              <button type="button" class="prio-rung" data-prio-cls="agent" aria-pressed="false"><span class="nm">agent</span><span class="tr"><i style="width:58%;background:var(--teal)"></i></span><span class="num">140</span></button>
+              <button type="button" class="prio-rung" data-prio-cls="batch" aria-pressed="false"><span class="nm">batch</span><span class="tr"><i style="width:36%;background:var(--rose)"></i></span><span class="num">80</span></button>
+              <button type="button" class="prio-rung" data-prio-cls="background" aria-pressed="false"><span class="nm">background</span><span class="tr"><i style="width:16%;background:var(--faint)"></i></span><span class="num">20</span></button>
+              <div class="prio-detail" data-prio-detail><strong>interactive (220)</strong> · non-preemptible · cap 255 · Live voice &amp; chat; preempts background at 4K chunk boundaries.</div>
             </div>
-            <h3>Clear Division Between Gateway and Engine</h3>
-            <ul class="wwh-list">
-              <li><strong>Inference engines</strong> (<code>dsv41-serve</code>, <code>OminiX-MLX</code>, <code>vLLM</code>, <code>SGLang</code>) own hardware scheduling, chunk preemption, KV tiering (L1/L1.5/L2), and tensor-parallel collectives.</li>
-              <li><strong>Gateways</strong> (<code>OminiX-API</code>) own principal resolution, handle access control lists (ACLs), privilege ceilings, KV-affinity routing, and OpenAI HTTP adapters (§12).</li>
-              <li><strong>Direct or routed:</strong> Clients speak the same JSON-RPC 2.0 contract over same-host UDS (<code>0600</code> NDJSON) or LAN WebSocket (<code>/v1/oasp/ws</code>).</li>
-            </ul>
+            <div class="prim-methods">
+              <code>task.submit</code><code>task.reprioritize</code><code>task.cancel</code><code>task.attach</code><code>task.pause</code><code>task.resume</code>
+            </div>
           </article>
 
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill ref">Lifecycle</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">Typical Agent Session</span>
+          <!-- Primitive 3: group.* (Sunflower, span 4) -->
+          <article class="card b-group reveal" data-c="sun">
+            <svg class="corner-glyph" viewBox="0 0 400 400" style="color:var(--sunflower)" aria-hidden="true"><use href="assets/shapes.svg#wave"/></svg>
+            <span class="chip chip-sun"><i class="d"></i>Primitive 3 · §9</span>
+            <h3>Correlated Multi-Agent Groups (<code>group.*</code>)</h3>
+            <p>
+              Explicit membership boundaries via <code>expected_members</code> or <code>group.seal</code>.
+              Engines cancel losing branches in-engine on the next decode step and boost stragglers once
+              75% of a sealed group finishes.
+            </p>
+            <div class="mini-well" data-group-mini>
+              <div class="group-modes" role="group" aria-label="Inspect group policies">
+                <button type="button" class="gm-btn active" data-gm="race" aria-pressed="true">race</button>
+                <button type="button" class="gm-btn" data-gm="quorum" aria-pressed="false">quorum(k)</button>
+                <button type="button" class="gm-btn" data-gm="all" aria-pressed="false">all + straggler_boost</button>
+              </div>
+              <div class="gm-desc" data-gm-desc>
+                race: resolves as soon as the first member succeeds; engine cancels all losing siblings on the next decode step and rejects late joins with -32014 group_closed.
+              </div>
             </div>
-            <h3>Four-Step Session Flow</h3>
-            <ul class="wwh-list">
-              <li><strong>1. Negotiate:</strong> <code>oasp/hello</code> establishes <code>principal_id</code>, <code>engine_epoch_id</code>, accepted profiles, and replay limits.</li>
-              <li><strong>2. Warm a prefix tree:</strong> <code>ctx.fork(warm: "eager")</code> caches shared system and repo context into L1 (with L2 NVMe restore across restarts).</li>
-              <li><strong>3. Schedule and coordinate:</strong> <code>task.submit</code> and <code>group.create</code> enforce deadlines, priority ceilings, preemption, and early sibling cancellation.</li>
-              <li><strong>4. Hint and reconnect:</strong> <code>ctx.hint("tool_wait")</code> guides L1↔L1.5 offloading; <code>task.attach(after_seq)</code> resumes streams across UDS↔WS without gaps.</li>
-            </ul>
+            <div class="prim-methods">
+              <code>group.create</code><code>group.seal</code><code>group.status</code><code>group.cancel</code>
+            </div>
+          </article>
+
+          <!-- Primitive 4: Closed-Loop Telemetry (Rose, full-width span 6) -->
+          <article class="card b-tele reveal" data-c="rose">
+            <svg class="corner-glyph" viewBox="0 0 400 400" style="color:var(--rose)" aria-hidden="true"><use href="assets/shapes.svg#quad"/></svg>
+            <div class="tele-split">
+              <div>
+                <span class="chip chip-rose"><i class="d"></i>Primitive 4 · §10</span>
+                <h3>Closed-Loop Engine &amp; KV Telemetry</h3>
+                <p>
+                  Instead of guessing queue depth from HTTP timeouts, gateways and runtimes subscribe to
+                  server-pushed <code>engine/state</code> and <code>kv/residency</code> notifications for
+                  KV-affinity routing, deadline shedding, and proactive offloading.
+                </p>
+                <div class="prim-methods">
+                  <code>engine/state</code><code>engine/state.get</code><code>kv/residency</code>
+                </div>
+              </div>
+              <div class="mini-well" data-tele-live>
+                <div class="tele-grid">
+                  <div class="tele-cell"><span>Active Slots</span><strong style="color:var(--teal-text)">3 / 4</strong></div>
+                  <div class="tele-cell"><span>interactive TTFT</span><strong data-tele-ttft>185 ms</strong></div>
+                  <div class="tele-cell"><span>L1 / L1.5 / L2</span><strong data-tele-tiers>68 / 14 / 22%</strong></div>
+                  <div class="tele-cell"><span>preemptions_1m</span><strong style="color:var(--sunflower-text)">1</strong></div>
+                  <div class="tele-cell"><span>wrr_floor</span><strong style="color:var(--teal-text)">armed</strong></div>
+                  <div class="tele-cell"><span>overload</span><strong style="color:var(--rose-text)">false</strong></div>
+                </div>
+              </div>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Protocol Comparison -->
-    <section class="section" id="comparison">
+    <!-- ====================================================================
+         NIGHT BAND 2: LIVE GPU CLUSTER ARENA (INTERACTIVE SIMULATOR)
+         ==================================================================== -->
+    <section class="night-band nb-alt nb-arena" id="gpu-arena">
+      <div class="dotgrid" aria-hidden="true"></div>
+      <div class="deco ghost d-quad" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="assets/shapes.svg#quad"/></svg></div>
+      <div class="deco ghost d-circle" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="assets/shapes.svg#dot"/></svg></div>
+
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>Comparing <code>/v1/chat/completions</code>, <code>/v1/responses</code>, and OASP</h2>
-            <p>
-              Gateways translate OpenAI HTTP APIs onto OASP primitives (§12.1), so existing SDKs
-              continue to work while native agent runtimes gain direct scheduling and KV control.
+            <div class="eyebrow">
+              <svg viewBox="0 0 400 400" style="color:var(--sunflower)" aria-hidden="true"><use href="assets/shapes.svg#wave"/></svg>
+              <span>Interactive Control Plane Sandbox</span>
+            </div>
+            <h2>Watch OASP run a live GPU cluster.</h2>
+            <p class="lede">
+              Toggle between <strong>OASP 1.0</strong> and <strong>HTTP / FIFO</strong> across four real
+              multi-agent failure modes. Every slot bar, KV tier shift, and JSON-RPC 2.0 frame below mirrors
+              the normative wire contract.
             </p>
           </div>
-          <span class="tag">§2, §12 · Protocol Comparison</span>
+          <span class="tag">4 Scenarios · Synced JSON-RPC Trace</span>
         </div>
 
-        <div class="table-wrap">
+        <div class="arena-shell reveal">
+          <div class="arena-toolbar">
+            <div class="mode-toggle" role="group" aria-label="Protocol mode">
+              <button type="button" class="active" data-mode="oasp" aria-pressed="true">OASP 1.0 Control Plane</button>
+              <button type="button" data-mode="fifo" aria-pressed="false">HTTP / FIFO Stateless</button>
+            </div>
+
+            <div class="arena-playback">
+              <button type="button" class="arena-btn primary" data-arena-play>▶ Auto-Play</button>
+              <button type="button" class="arena-btn" data-arena-step>Step (2/3)</button>
+              <button type="button" class="arena-btn" data-arena-reset>Reset</button>
+            </div>
+          </div>
+
+          <div class="scenario-tabs" role="tablist" aria-label="Cluster scenarios">
+            <button type="button" class="scen-btn active" role="tab" data-scen="voice" aria-selected="true">
+              <span class="scen-num">01 · PREEMPTION</span>
+              <span class="scen-title">Voice vs. 40K Background</span>
+              <span class="scen-sub">4K chunk pause_in_slot · 185 ms TTFT</span>
+            </button>
+            <button type="button" class="scen-btn" role="tab" data-scen="race" aria-selected="false">
+              <span class="scen-num">02 · FAN-OUT RACE</span>
+              <span class="scen-title">3-Way Coding Fleet</span>
+              <span class="scen-sub">1× ctx.fork warm · sibling cancel + -32014</span>
+            </button>
+            <button type="button" class="scen-btn" role="tab" data-scen="replay" aria-selected="false">
+              <span class="scen-num">03 · TIERING &amp; REPLAY</span>
+              <span class="scen-title">10s Tool Wait + Socket Drop</span>
+              <span class="scen-sub">L1↔L1.5 hint · UDS→WS atomic replay</span>
+            </button>
+            <button type="button" class="scen-btn" role="tab" data-scen="deadline" aria-selected="false">
+              <span class="scen-num">04 · ADMISSION &amp; FAIRNESS</span>
+              <span class="scen-title">Overload Shed &amp; wrr_floor</span>
+              <span class="scen-sub">28.3 ms -32020 fast-fail · ACL clamp</span>
+            </button>
+          </div>
+
+          <!-- Live HUD Strip -->
+          <div class="arena-hud">
+            <div class="hud-box"><div class="hud-lbl">Voice / Primary Outcome</div><div class="hud-val good" data-hud-ttft>185 ms</div></div>
+            <div class="hud-box"><div class="hud-lbl">Compute / KV Saved</div><div class="hud-val good" data-hud-saved>12K KV intact</div></div>
+            <div class="hud-box"><div class="hud-lbl">Active GPU Slots</div><div class="hud-val" data-hud-slots>2 / 4</div></div>
+            <div class="hud-box"><div class="hud-lbl">KV Residency State</div><div class="hud-val warn" data-hud-tier>L1 GPU</div></div>
+            <div class="hud-box"><div class="hud-lbl">Replay / Wire Cursor</div><div class="hud-val rose" data-hud-seq>seq 3</div></div>
+          </div>
+
+          <div class="arena-grid">
+            <!-- Left: Live GPU Execution Slots + 3-Tier KV Memory -->
+            <div class="gpu-panel">
+              <div class="panel-kicker">
+                <span>Hardware Execution Slots &amp; KV Memory Hierarchy</span>
+                <span>4 × M5 Ultra RDMA</span>
+              </div>
+
+              <div class="slot-list" data-arena-slots></div>
+
+              <div class="kv-strip" aria-label="Three-tier KV cache utilization">
+                <div class="kv-tier hot" data-kv-l1>
+                  <div class="kv-tier-head"><span>L1 GPU VRAM</span><strong data-kv-l1-val>52%</strong></div>
+                  <div class="kv-tier-bar"><i data-kv-l1-bar style="width:52%;background:var(--teal)"></i></div>
+                </div>
+                <div class="kv-tier" data-kv-l15>
+                  <div class="kv-tier-head"><span>L1.5 Host RAM</span><strong data-kv-l15-val>8%</strong></div>
+                  <div class="kv-tier-bar"><i data-kv-l15-bar style="width:8%;background:var(--sunflower)"></i></div>
+                </div>
+                <div class="kv-tier" data-kv-l2>
+                  <div class="kv-tier-head"><span>L2 NVMe Slabs</span><strong data-kv-l2-val>22%</strong></div>
+                  <div class="kv-tier-bar"><i data-kv-l2-bar style="width:22%;background:var(--rose)"></i></div>
+                </div>
+              </div>
+
+              <div class="arena-caption" data-arena-caption></div>
+            </div>
+
+            <!-- Right: Live Synced JSON-RPC 2.0 Wire Feed -->
+            <div class="wire-panel">
+              <div class="panel-kicker">
+                <span data-arena-wire-title>Live JSON-RPC 2.0 Wire Frames</span>
+                <span data-arena-wire-proto>oasp/1.0-draft</span>
+              </div>
+              <div class="wire-feed" data-arena-wire aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2: INTERACTIVE SPLIT CONTROL PLANE ARCHITECTURE
+         ==================================================================== -->
+    <section class="sec" id="architecture">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 400 400" style="color:var(--rose)" aria-hidden="true"><use href="assets/shapes.svg#quad"/></svg>
+              <span>Split Control Plane · §2.3</span>
+            </div>
+            <h2>Clear separation between gateway and silicon.</h2>
+            <p class="lede">
+              Click any tier in the diagram below to inspect how gateways enforce principals, ACLs, and
+              KV-affinity routing while inference engines own chunk preemption and L1/L1.5/L2 memory.
+            </p>
+          </div>
+          <span class="tag">Interactive Diagram · Click Nodes</span>
+        </div>
+
+        <div class="diagram-box reveal" role="group" aria-label="Interactive OASP split control plane architecture">
+          <svg viewBox="0 0 1120 350" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A39C"/>
+              </marker>
+              <marker id="arr-verm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#CE412B"/>
+              </marker>
+              <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#CA5879"/>
+              </marker>
+              <marker id="arr-sun" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBD220"/>
+              </marker>
+            </defs>
+
+            <!-- Column 1: Clients -->
+            <g class="arch-node" data-arch-node="clients" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Agent Runtimes and Clients">
+              <rect x="14" y="18" width="256" height="314" rx="16" fill="var(--s2)" stroke="var(--s3-strong)" stroke-width="1.4"/>
+              <text x="32" y="44" fill="var(--teal-text)" font-family="var(--mono)" font-size="11" font-weight="650">01 · AGENT RUNTIMES &amp; CLIENTS</text>
+
+              <rect x="30" y="64" width="224" height="58" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="44" y="88" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">Coding &amp; Fleet Agents</text>
+              <text x="44" y="107" fill="var(--dim)" font-family="var(--mono)" font-size="11">octos · Harbor · multi-branch</text>
+
+              <rect x="30" y="136" width="224" height="58" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="44" y="160" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">Live Voice / Interactive UI</text>
+              <text x="44" y="179" fill="var(--dim)" font-family="var(--mono)" font-size="11">LLM + ASR + TTS · prio 220</text>
+
+              <rect x="30" y="208" width="224" height="58" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="44" y="232" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">OpenAI / Legacy SDKs</text>
+              <text x="44" y="251" fill="var(--dim)" font-family="var(--mono)" font-size="11">/v1/responses · /v1/ominix/ws</text>
+
+              <text x="32" y="294" fill="var(--faint)" font-family="var(--mono)" font-size="10.5">UDS (0600/0660 NDJSON · 117 µs)</text>
+              <text x="32" y="311" fill="var(--faint)" font-family="var(--mono)" font-size="10.5">WS/WSS (/v1/oasp/ws + binary)</text>
+            </g>
+
+            <!-- Animated Wires Col 1 <-> Col 2 -->
+            <line x1="270" y1="120" x2="346" y2="120" stroke="#16A39C" stroke-width="2.2" class="flow-wire" marker-end="url(#arr-teal)" marker-start="url(#arr-teal)"/>
+            <text x="278" y="108" fill="var(--teal-text)" font-family="var(--mono)" font-size="10.5" font-weight="650">oasp/1.0</text>
+
+            <line x1="270" y1="237" x2="346" y2="237" stroke="#CA5879" stroke-width="1.8" class="flow-wire" marker-end="url(#arr-rose)"/>
+            <text x="278" y="226" fill="var(--rose-text)" font-family="var(--mono)" font-size="10">adapters</text>
+
+            <!-- Column 2: Gateway / Meta-Scheduler -->
+            <g class="arch-node selected" data-arch-node="gateway" tabindex="0" role="button" aria-pressed="true" aria-label="Inspect Gateway and Meta-Scheduler">
+              <rect x="352" y="18" width="318" height="314" rx="16" fill="var(--s2)" stroke="var(--s3-strong)" stroke-width="1.4"/>
+              <text x="370" y="44" fill="var(--sunflower-text)" font-family="var(--mono)" font-size="11" font-weight="700">02 · GATEWAY / META-SCHEDULER (OminiX-API)</text>
+
+              <rect x="370" y="64" width="282" height="52" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="384" y="86" fill="var(--bright)" font-family="var(--sans)" font-size="13" font-weight="650">Principals, ACLs &amp; Ceilings (§4)</text>
+              <text x="384" y="104" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">SO_PEERCRED · Bearer · clamp / -32003</text>
+
+              <rect x="370" y="128" width="282" height="56" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="384" y="150" fill="var(--bright)" font-family="var(--sans)" font-size="13" font-weight="650">Session &amp; Group Coordinator (§6, §9)</text>
+              <text x="384" y="168" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">idempotency · bounded replay · seal/race</text>
+
+              <rect x="370" y="196" width="282" height="56" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="384" y="218" fill="var(--bright)" font-family="var(--sans)" font-size="13" font-weight="650">KV-Affinity Router &amp; Adapters (§12)</text>
+              <text x="384" y="236" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">kv/residency · store×cache_retention</text>
+
+              <rect x="370" y="264" width="282" height="48" rx="10" fill="var(--teal-soft)" stroke="#16A39C" stroke-opacity="0.5"/>
+              <text x="384" y="285" fill="var(--bright)" font-family="var(--mono)" font-size="11" font-weight="650">Epoch: ep_1796256800 · L0 / L1 / L2</text>
+              <text x="384" y="302" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">Replay 2,048 ev / 300 s · Idem 900 s</text>
+            </g>
+
+            <!-- Animated Wires Col 2 <-> Col 3 -->
+            <line x1="670" y1="95" x2="758" y2="95" stroke="#CE412B" stroke-width="2" class="flow-wire" marker-end="url(#arr-verm)"/>
+            <line x1="670" y1="175" x2="758" y2="175" stroke="#16A39C" stroke-width="2" class="flow-wire-rev" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+            <line x1="670" y1="255" x2="758" y2="255" stroke="#CA5879" stroke-width="1.8" class="flow-wire-rev" marker-start="url(#arr-rose)"/>
+            <text x="678" y="84" fill="var(--vermilion-text)" font-family="var(--mono)" font-size="10.5" font-weight="600">dispatch</text>
+            <text x="674" y="164" fill="var(--teal-text)" font-family="var(--mono)" font-size="10.5" font-weight="600">engine/state</text>
+            <text x="674" y="244" fill="var(--rose-text)" font-family="var(--mono)" font-size="10.5" font-weight="600">kv/residency</text>
+
+            <!-- Column 3: Inference Engines -->
+            <g class="arch-node" data-arch-node="engine" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Hardware Inference Engines">
+              <rect x="764" y="18" width="342" height="314" rx="16" fill="var(--s2)" stroke="var(--s3-strong)" stroke-width="1.4"/>
+              <text x="782" y="44" fill="var(--teal-text)" font-family="var(--mono)" font-size="11" font-weight="700">03 · HARDWARE INFERENCE ENGINES</text>
+
+              <rect x="780" y="64" width="310" height="76" rx="10" fill="var(--s1)" stroke="#16A39C" stroke-opacity="0.55"/>
+              <text x="794" y="86" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">dsv41-serve (4× Mac Studio RDMA)</text>
+              <text x="794" y="105" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">Priority/EDF · wrr_floor · pause_in_slot</text>
+              <text x="794" y="123" fill="var(--teal-text)" font-family="var(--mono)" font-size="10.5">L1 GPU ↔ L1.5 RAM ↔ L2 NVMe striped slabs</text>
+
+              <rect x="780" y="152" width="310" height="72" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="794" y="174" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">OminiX-MLX (Unified Multimodal)</text>
+              <text x="794" y="193" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">LLM · VLM · ASR · TTS · Embeddings</text>
+              <text x="794" y="211" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">shm:// zero-copy · unified GPU arbiter</text>
+
+              <rect x="780" y="236" width="310" height="76" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="794" y="258" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">SGLang / vLLM / llama.cpp Backends</text>
+              <text x="794" y="277" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">Native OASP UDS or thin bridge worker</text>
+              <text x="794" y="295" fill="var(--faint)" font-family="var(--mono)" font-size="10.5">Portable across L0 → L1 → L2 profiles</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="arch-inspector reveal" aria-live="polite">
+          <div class="arch-ins-left">
+            <div class="arch-ins-title">
+              <span data-arch-title>Gateway / Meta-Scheduler (OminiX-API)</span>
+            </div>
+            <p class="arch-ins-body" data-arch-body></p>
+          </div>
+          <div class="arch-ins-meta">
+            <span class="pill accent" data-arch-sec>§2.3, §4, §12</span>
+            <span class="pill warn" data-arch-badge>ACL Ceilings · KV-Affinity Routing</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: MEASURED BENCHMARKS & ANIMATED HORIZONTAL COMPARISON BARS
+         ==================================================================== -->
+    <section class="sec alt" id="benchmarks">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 200 200" style="color:var(--vermilion)" aria-hidden="true"><use href="assets/shapes.svg#dot"/></svg>
+              <span>Appendix A · Measured Hardware Report</span>
+            </div>
+            <h2>Measured on 4 × Mac Studio M5 Ultra.</h2>
+            <p class="lede">
+              End-to-end Phase 1 verification on 4 × Mac Studio M5 Ultra (256 GB unified memory each,
+              Thunderbolt 5 RDMA, DeepSeek-V4.1-Flash) running <code>OminiX-API</code> and <code>dsv41-serve</code>.
+            </p>
+          </div>
+          <span class="tag">4,213 Live Requests · 0 Cluster Failures</span>
+        </div>
+
+        <!-- Grouped Visual Benchmark Bars (Mathematically Proportional) -->
+        <div class="bench-card reveal">
+          <div class="bench-group">
+            <p class="bench-group-head"><i style="background:var(--vermilion)"></i>Voice TTFT under 40K Background Prefill Load · ms (lower is better)</p>
+            <div class="bench-bars">
+              <div class="bench-row">
+                <div class="bench-lbl">Chat Completions<small>FIFO HTTP queue</small></div>
+                <div class="bench-track"><div class="bench-fill verm" data-animate-bar style="width:96%">4,200 ms</div></div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">Responses API<small>No chunk preemption</small></div>
+                <div class="bench-track"><div class="bench-fill muted" data-animate-bar style="width:93.7%">4,100 ms</div></div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">OASP 1.0<small>4K pause_in_slot</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill teal short-bar" data-animate-bar style="width:4.4%;min-width:14px"></div>
+                  <span class="bench-out-val">185 ms · 22.7× faster TTFT</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-group">
+            <p class="bench-group-head"><i style="background:var(--teal)"></i>3-Branch Shared-Repo Prefill Compute · tokens (lower is better)</p>
+            <div class="bench-bars">
+              <div class="bench-row">
+                <div class="bench-lbl">Chat / Responses<small>3× independent prefixes</small></div>
+                <div class="bench-track"><div class="bench-fill rose" data-animate-bar style="width:96%">42,900 tok</div></div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">OASP 1.0 ctx.fork<small>1× warm + 3× deltas</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill teal" data-animate-bar style="width:33.4%;min-width:116px">14,900 tok</div>
+                  <span class="bench-out-val">2.88× less prefill</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-group">
+            <p class="bench-group-head"><i style="background:var(--sunflower)"></i>Control Plane &amp; Recovery Latency · ms (measured p50, proportional scale)</p>
+            <div class="bench-bars">
+              <div class="bench-row">
+                <div class="bench-lbl">UDS ctx.inspect<small>Same-host NDJSON</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill teal short-bar" data-animate-bar style="width:1.4%;min-width:10px"></div>
+                  <span class="bench-out-val">0.117 ms (117 µs · target &lt; 250 µs)</span>
+                </div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">L2 NVMe KV Restore<small>3,918 tokens post-restart</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill sun" data-animate-bar style="width:94.9%">28.0 ms</div>
+                </div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">Deadline Shedding<small>-32020 admission reject</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill rose" data-animate-bar style="width:96%">28.3 ms</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table>
+            <thead>
+              <tr>
+                <th>Functional Verification Check</th>
+                <th>Profile</th>
+                <th>Measured Result</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>pause_in_slot</code> chunk preemption (interactive vs 10-chunk background)</td>
+                <td class="mono">oasp.sched.v1</td>
+                <td>Interactive finished in <strong>1,659 ms</strong>; background resumed without recompute (5,858 ms)</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td><code>race</code> group sibling cancellation and late submit guard</td>
+                <td class="mono">oasp.group.v1</td>
+                <td>Winner completed; <strong>2 siblings cancelled in-engine</strong>; 4th rejected (<code>-32014</code>)</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Cross-transport UDS → LAN WS <code>task.attach</code> replay</td>
+                <td class="mono">oasp.core.v1</td>
+                <td>Replayed <strong>4 UDS events</strong> over <code>/v1/oasp/ws</code> with zero gaps or duplicates</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td><code>ctx.drop(cascade: true)</code> subtree cleanup</td>
+                <td class="mono">oasp.core.v1</td>
+                <td>Released <strong>3 context handles</strong> atomically</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+              <tr>
+                <td>Automated conformance &amp; live production soak</td>
+                <td class="mono">L0 + L1</td>
+                <td><strong>28/28</strong> gateway + <strong>32/32</strong> engine tests · <strong>94.5%–98.4%</strong> KV hit across 4,213 requests</td>
+                <td><span class="pill good">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: PROTOCOL COMPARISON (ARCHED HIGHLIGHT COLUMN)
+         ==================================================================== -->
+    <section class="sec" id="comparison">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="assets/shapes.svg#dot"/></svg>
+              <span>Protocol Comparison · §2 &amp; §12</span>
+            </div>
+            <h2>More than an HTTP completion wrapper.</h2>
+            <p class="lede">
+              Gateways translate OpenAI HTTP APIs onto OASP primitives (§12.1), so legacy SDKs keep running
+              while native multi-agent runtimes gain explicit KV trees, preemption, and groups.
+            </p>
+          </div>
+          <span class="tag">Layered Coexistence</span>
+        </div>
+
+        <div class="table-wrap reveal">
           <table>
             <thead>
               <tr>
@@ -217,57 +727,57 @@
             <tbody>
               <tr>
                 <td><strong>Primary Role</strong></td>
-                <td>Stateless single-turn cloud RPC</td>
-                <td>Linear stateful single-agent loop</td>
-                <td class="col-oasp"><strong>Local and cluster inference control plane</strong></td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>Stateless cloud chat RPC</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>Linear single-agent loop</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span><strong>Local &amp; cluster inference control plane</strong></td>
               </tr>
               <tr>
                 <td><strong>Transport &amp; Framing</strong></td>
-                <td>HTTP POST + SSE (1 stream/req)</td>
-                <td>HTTP POST + SSE (optional WS)</td>
-                <td class="col-oasp">Multiplexed JSON-RPC 2.0 over <strong>UDS</strong> &amp; <strong>WS + Binary</strong></td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>HTTP POST + SSE (1/req)</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>HTTP POST + SSE / WS</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>Multiplexed JSON-RPC 2.0 over <strong>UDS &amp; WS + Binary</strong></td>
               </tr>
               <tr>
                 <td><strong>Context Topology</strong></td>
-                <td>Resend full message array each turn</td>
-                <td>Linear chain (<code>previous_response_id</code>)</td>
-                <td class="col-oasp"><strong>Branching KV trees</strong> (<code>ctx.fork</code>, <code>ctx.drop(cascade)</code>)</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>Resend full message array</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>Linear chain only</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span><strong>Branching KV trees</strong> (<code>ctx.fork</code>, <code>cascade</code>)</td>
               </tr>
               <tr>
                 <td><strong>KV Cache Control</strong></td>
-                <td>Implicit best-effort prefix hashing</td>
-                <td>Opaque <code>prompt_cache_key</code> hint</td>
-                <td class="col-oasp">Boundary-trimmed <code>warm</code>, <code>ctx.pin</code>, <code>ctx.hint</code>, L1/L1.5/L2 tiers</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>Implicit prefix hashing</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>Opaque cache key hint</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>BPE-trimmed <code>warm</code>, <code>ctx.pin</code>, <code>ctx.hint</code>, L1/L1.5/L2</td>
               </tr>
               <tr>
                 <td><strong>Priority &amp; Fairness</strong></td>
-                <td>FIFO queue only</td>
-                <td>Coarse cloud <code>service_tier</code></td>
-                <td class="col-oasp"><strong>5 classes</strong>, <code>0..255</code> priority, <code>wrr_floor</code> anti-starvation</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>FIFO queue only</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>Coarse <code>service_tier</code></td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span><strong>5 classes</strong>, <code>0..255</code>, <code>wrr_floor</code> anti-starvation</td>
               </tr>
               <tr>
                 <td><strong>Deadlines &amp; Preemption</strong></td>
-                <td>Client HTTP timeout only</td>
-                <td>Client HTTP timeout only</td>
-                <td class="col-oasp">Split TTFT/completion deadlines (<code>-32020</code>), chunk preemption</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>Client HTTP timeout only</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>Client HTTP timeout only</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>Split TTFT/completion (<code>-32020</code>), chunk preemption</td>
               </tr>
               <tr>
                 <td><strong>Multi-Agent Groups</strong></td>
-                <td>Independent HTTP requests</td>
-                <td>Independent HTTP requests</td>
-                <td class="col-oasp"><code>all</code> / <code>quorum</code> / <code>race</code>, <code>group.seal</code>, in-engine sibling cancel</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>Independent HTTP calls</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>Independent HTTP calls</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span><code>all</code> / <code>quorum</code> / <code>race</code>, <code>group.seal</code>, sibling cancel</td>
               </tr>
               <tr>
                 <td><strong>Replay &amp; Idempotency</strong></td>
-                <td>No stream resume or idempotency</td>
-                <td>Background poll / sequence resume</td>
-                <td class="col-oasp">Atomic <code>task.attach</code> replay, <code>idempotency_key</code>, <code>engine_epoch_id</code></td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>None</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>Background poll / resume</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>Atomic <code>task.attach</code> replay, <code>idempotency_key</code>, epochs</td>
               </tr>
               <tr>
                 <td><strong>Telemetry, ACLs &amp; Media</strong></td>
-                <td>Post-hoc <code>usage</code>, API key, Base64</td>
-                <td>Post-hoc <code>usage</code>, API key, file API</td>
-                <td class="col-oasp">Live <code>engine/state</code>, kernel <code>SO_PEERCRED</code> ACLs, <code>shm://</code> media</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>Post-hoc usage, Base64</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>Post-hoc usage, File API</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>Live <code>engine/state</code>, kernel <code>SO_PEERCRED</code>, <code>shm://</code></td>
               </tr>
             </tbody>
           </table>
@@ -275,263 +785,110 @@
       </div>
     </section>
 
-    <!-- Split Control Plane Architecture -->
-    <section class="section" id="architecture">
+    <!-- ====================================================================
+         SECTION 5: WIRE EXPLORER + ADOPT IN 60 SECONDS QUICKSTART
+         ==================================================================== -->
+    <section class="sec alt" id="wire-explorer">
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>Split Control Plane Architecture</h2>
-            <p>
-              Gateways handle authentication, ACL ceilings, replica KV-affinity routing, and OpenAI
-              adapters. Inference engines execute priority queues, chunk preemption, and KV tiering.
+            <div class="eyebrow">
+              <svg viewBox="0 0 400 400" style="color:var(--sunflower)" aria-hidden="true"><use href="assets/shapes.svg#wave"/></svg>
+              <span>Wire Contract &amp; Developer Quickstart</span>
+            </div>
+            <h2>Inspect every frame. Run in 60 seconds.</h2>
+            <p class="lede">
+              Every JSON-RPC 2.0 frame below matches the reference <code>OminiX-API</code> and
+              <code>dsv41-serve</code> implementation, followed by runnable client recipes.
             </p>
           </div>
-          <span class="tag">§2.3 · Split Control Plane</span>
+          <a class="btn-outline btn-sm" href="schema.html">Browse all 19 methods →</a>
         </div>
 
-        <div class="diagram-box" role="img" aria-label="OASP split control plane architecture connecting agent runtimes over UDS or WebSocket to OminiX-API meta-scheduler and hardware inference engines">
-          <svg viewBox="0 0 1120 350" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff8067"/>
-              </marker>
-              <marker id="arr-ref" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#a9b6ef"/>
-              </marker>
-              <marker id="arr-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9ad7b4"/>
-              </marker>
-            </defs>
+        <div class="tabs reveal" role="tablist" aria-label="Wire examples" data-wire-tabs></div>
 
-            <!-- Column 1: Clients -->
-            <rect x="14" y="18" width="250" height="314" rx="12" fill="var(--bg-elev)" stroke="var(--line)" stroke-width="1.2"/>
-            <text x="32" y="44" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="600">AGENT RUNTIMES &amp; CLIENTS</text>
-
-            <rect x="30" y="64" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="44" y="88" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">Coding &amp; Fleet Agents</text>
-            <text x="44" y="107" fill="var(--muted)" font-family="var(--mono)" font-size="11">octos · Harbor · multi-branch</text>
-
-            <rect x="30" y="136" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="44" y="160" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">Live Voice / Interactive UI</text>
-            <text x="44" y="179" fill="var(--muted)" font-family="var(--mono)" font-size="11">LLM + ASR + TTS · prio 220</text>
-
-            <rect x="30" y="208" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="44" y="232" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">OpenAI / Legacy SDKs</text>
-            <text x="44" y="251" fill="var(--muted)" font-family="var(--mono)" font-size="11">/v1/responses · /v1/ominix/ws</text>
-
-            <text x="32" y="294" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">UDS (0600/0660 NDJSON)</text>
-            <text x="32" y="311" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">WS/WSS (/v1/oasp/ws + binary)</text>
-
-            <!-- Arrows Col 1 -> Col 2 -->
-            <line x1="264" y1="120" x2="344" y2="120" stroke="#ff8067" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
-            <text x="272" y="110" fill="#ff9e88" font-family="var(--mono)" font-size="10.5" font-weight="600">oasp/1.0</text>
-
-            <line x1="264" y1="237" x2="344" y2="237" stroke="#a9b6ef" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-ref)"/>
-            <text x="273" y="227" fill="#a9b6ef" font-family="var(--mono)" font-size="10">adapters</text>
-
-            <!-- Column 2: Gateway / Meta-Scheduler -->
-            <rect x="350" y="18" width="320" height="314" rx="12" fill="var(--bg-elev)" stroke="#ff8067" stroke-opacity="0.55" stroke-width="1.4"/>
-            <text x="368" y="44" fill="#ff9e88" font-family="var(--mono)" font-size="11" font-weight="700">GATEWAY / META-SCHEDULER (OminiX-API)</text>
-
-            <rect x="368" y="64" width="284" height="52" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="382" y="86" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">Principals, ACLs &amp; Ceilings (§4)</text>
-            <text x="382" y="104" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">SO_PEERCRED · Bearer · clamp / -32003</text>
-
-            <rect x="368" y="128" width="284" height="56" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="382" y="150" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">Session &amp; Group Coordinator (§6, §9)</text>
-            <text x="382" y="168" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">idempotency · bounded replay · seal/race/quorum</text>
-
-            <rect x="368" y="196" width="284" height="56" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="382" y="218" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">KV-Affinity Router &amp; Adapters (§12)</text>
-            <text x="382" y="236" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">kv/residency · store×cache_retention matrix</text>
-
-            <rect x="368" y="264" width="284" height="48" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-opacity="0.45"/>
-            <text x="382" y="285" fill="var(--ink)" font-family="var(--mono)" font-size="11" font-weight="650">Epoch: ep_1796256800 · Profiles: L0/L1/L2</text>
-            <text x="382" y="302" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">Replay 2,048 ev / 300s · Idem 900s</text>
-
-            <!-- Arrows Col 2 -> Col 3 -->
-            <line x1="670" y1="95" x2="758" y2="95" stroke="#ff8067" stroke-width="1.8" marker-end="url(#arr)"/>
-            <line x1="670" y1="175" x2="758" y2="175" stroke="#9ad7b4" stroke-width="1.8" marker-start="url(#arr-good)" marker-end="url(#arr-good)"/>
-            <line x1="670" y1="255" x2="758" y2="255" stroke="#a9b6ef" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ref)"/>
-            <text x="676" y="85" fill="#ff9e88" font-family="var(--mono)" font-size="10">dispatch</text>
-            <text x="676" y="165" fill="#9ad7b4" font-family="var(--mono)" font-size="10">engine/state</text>
-            <text x="676" y="245" fill="#a9b6ef" font-family="var(--mono)" font-size="10">kv/residency</text>
-
-            <!-- Column 3: Inference Engines -->
-            <rect x="764" y="18" width="342" height="314" rx="12" fill="var(--bg-elev)" stroke="var(--line)" stroke-width="1.2"/>
-            <text x="782" y="44" fill="#9ad7b4" font-family="var(--mono)" font-size="11" font-weight="700">HARDWARE INFERENCE ENGINES</text>
-
-            <rect x="780" y="64" width="310" height="76" rx="8" fill="var(--panel)" stroke="#9ad7b4" stroke-opacity="0.55"/>
-            <text x="794" y="86" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">dsv41-serve (4× Mac Studio RDMA)</text>
-            <text x="794" y="105" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">Priority/EDF · wrr_floor · pause_in_slot</text>
-            <text x="794" y="123" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">L1 GPU ↔ L1.5 RAM ↔ L2 NVMe striped slabs</text>
-
-            <rect x="780" y="152" width="310" height="72" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="794" y="174" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">OminiX-MLX (Unified Multimodal)</text>
-            <text x="794" y="193" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">LLM · VLM · ASR · TTS · Embeddings</text>
-            <text x="794" y="211" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">shm:// zero-copy · unified GPU arbiter</text>
-
-            <rect x="780" y="236" width="310" height="76" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="794" y="258" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">SGLang / vLLM / llama.cpp Backends</text>
-            <text x="794" y="277" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">Native OASP UDS or thin bridge worker</text>
-            <text x="794" y="295" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">Portable across L0 → L1 → L2 profiles</text>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- The Four Core Primitives -->
-    <section class="section" id="primitives">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2>Four Core Protocol Primitives</h2>
-            <p>
-              Four orthogonal JSON-RPC 2.0 namespaces cover memory handles, task scheduling,
-              correlated fan-out groups, and live engine telemetry.
-            </p>
-          </div>
-          <span class="tag">§7 – §10 · Normative Surface</span>
-        </div>
-
-        <div class="grid-4">
-          <article class="card prim-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="pill good">Primitive 1</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§7</span>
-            </div>
-            <h3>Context Trees (<code>ctx.*</code>)</h3>
-            <p>
-              Immutable, ACL-scoped KV-cache handles with BPE-safe boundary-trimmed eager warm-up,
-              exact engine <code>token_count</code>, pin leases, tiering hints, and cascading cleanup.
-            </p>
-            <div class="prim-methods">
-              <code>ctx.fork</code>
-              <code>ctx.inspect</code>
-              <code>ctx.pin</code>
-              <code>ctx.hint</code>
-              <code>ctx.drop</code>
-            </div>
-          </article>
-
-          <article class="card prim-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="pill accent">Primitive 2</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§8</span>
-            </div>
-            <h3>Schedulable Tasks (<code>task.*</code>)</h3>
-            <p>
-              Five workload classes, <code>0..255</code> priority with ceiling clamping, split TTFT
-              and completion deadlines, chunk preemption, idempotency keys, and bounded event replay.
-            </p>
-            <div class="prim-methods">
-              <code>task.submit</code>
-              <code>task.reprioritize</code>
-              <code>task.cancel</code>
-              <code>task.attach</code>
-            </div>
-          </article>
-
-          <article class="card prim-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="pill ref">Primitive 3</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§9</span>
-            </div>
-            <h3>Correlated Groups (<code>group.*</code>)</h3>
-            <p>
-              Explicit membership boundaries (<code>expected_members</code> or <code>group.seal</code>)
-              for <code>all</code>, <code>quorum(k)</code>, and <code>race</code> with in-engine
-              sibling cancellation and straggler priority boosts.
-            </p>
-            <div class="prim-methods">
-              <code>group.create</code>
-              <code>group.seal</code>
-              <code>group.status</code>
-              <code>group.cancel</code>
-            </div>
-          </article>
-
-          <article class="card prim-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="pill warn">Primitive 4</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§10</span>
-            </div>
-            <h3>Closed-Loop Telemetry</h3>
-            <p>
-              Server-pushed <code>engine/state</code> (per-class TTFT estimates, active slots,
-              preemption and starvation counters, overload flag) plus <code>kv/residency</code> tier
-              change notifications.
-            </p>
-            <div class="prim-methods">
-              <code>engine/state</code>
-              <code>engine/state.get</code>
-              <code>kv/residency</code>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive Wire Explorer -->
-    <section class="section" id="wire-explorer">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2>Interactive JSON-RPC 2.0 Wire Explorer</h2>
-            <p>
-              Inspect request and response payloads from the <code>oasp/1.0-draft</code> wire contract.
-              Every example below matches the reference <code>OminiX-API</code> and <code>dsv41-serve</code> implementation.
-            </p>
-          </div>
-          <span class="tag">§3, §5 – §10 · Wire Frames</span>
-        </div>
-
-        <div class="tabs" role="tablist" aria-label="Wire examples" data-wire-tabs></div>
-
-        <div class="card" style="margin-top:14px">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px">
+        <div class="card reveal" style="margin-top:16px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:16px">
             <div>
-              <h3 data-wire-title style="margin-bottom:4px">Connection Handshake &amp; Capability Negotiation</h3>
+              <h3 data-wire-title style="margin:0 0 6px">Connection Handshake &amp; Capability Negotiation</h3>
               <p data-wire-summary></p>
             </div>
-            <a class="btn-ghost" href="schema.html">Browse all 19 methods →</a>
           </div>
           <div class="grid-2">
             <div class="code-wrap">
               <div class="code-bar">
-                <span>Client → Server (JSON-RPC 2.0 Request)</span>
+                <span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Client → Server (JSON-RPC 2.0 Request)</span></span>
                 <button type="button" class="copy-btn">Copy</button>
               </div>
               <pre class="code" data-wire-req></pre>
             </div>
             <div class="code-wrap">
               <div class="code-bar">
-                <span>Server → Client (JSON-RPC 2.0 Result)</span>
+                <span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Server → Client (JSON-RPC 2.0 Result)</span></span>
                 <button type="button" class="copy-btn">Copy</button>
               </div>
               <pre class="code" data-wire-res></pre>
             </div>
           </div>
         </div>
+
+        <!-- 60-Second Multi-Tab Developer Quickstart -->
+        <div id="quickstart" class="reveal" style="margin-top:34px">
+          <div class="stepper" aria-label="Three-step adoption flow">
+            <div class="step-item"><span class="step-num" style="background:var(--teal)">1</span><span>Negotiate <code>oasp/hello</code></span></div>
+            <span class="step-ln" aria-hidden="true"></span>
+            <div class="step-item"><span class="step-num" style="background:var(--sunflower)">2</span><span>Warm prefix with <code>ctx.fork</code></span></div>
+            <span class="step-ln" aria-hidden="true"></span>
+            <div class="step-item"><span class="step-num" style="background:var(--rose)">3</span><span>Schedule via <code>task.submit</code></span></div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Quickstart languages" style="margin-bottom:12px">
+            <button type="button" role="tab" data-qs-tab="python" aria-selected="true" class="active">Python Async UDS</button>
+            <button type="button" role="tab" data-qs-tab="ws" aria-selected="false">WebSocket / LAN</button>
+            <button type="button" role="tab" data-qs-tab="openai" aria-selected="false">/v1/responses Adapter</button>
+            <button type="button" role="tab" data-qs-tab="conformance" aria-selected="false">M1 Conformance CLI</button>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span data-qs-label>python3 · async UDS client (stdlib only)</span></span>
+              <button type="button" class="copy-btn">Copy</button>
+            </div>
+            <pre class="code" data-qs-code></pre>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Interactive Scheduler & Ceiling Simulator -->
-    <section class="section" id="sched-sim">
+    <!-- ====================================================================
+         SECTION 6: INTERACTIVE SCHEDULER & PRIVILEGE CEILING MATH LAB
+         ==================================================================== -->
+    <section class="sec" id="sched-sim">
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>Interactive Scheduler &amp; Privilege Ceiling Simulator</h2>
-            <p>
-              Test how §4.3 principal clamping, §8.3 split-deadline shedding, and §11.1–11.2
-              <code>eff_prio</code> scoring with Weighted Round-Robin (<code>wrr_floor</code>)
-              starvation protection interact on a single task.
+            <div class="eyebrow">
+              <svg viewBox="0 0 400 400" style="color:var(--vermilion)" aria-hidden="true"><use href="assets/shapes.svg#double-arch"/></svg>
+              <span>Normative Scheduler Math · §4.3, §8.3, §11</span>
+            </div>
+            <h2>Test priority clamping, deadlines, and <code>wrr_floor</code>.</h2>
+            <p class="lede">
+              Pick a one-click workload preset or adjust any parameter to observe exact §4.3 ACL clamping,
+              §8.3 split-deadline shedding (<code>-32020</code>), and §11.1–11.2 effective priority scoring.
             </p>
           </div>
-          <span class="tag">§4.3, §8.3, §11 · Normative Math</span>
+          <span class="tag">Live §11 Evaluator</span>
         </div>
 
-        <div class="card">
+        <div class="card reveal">
+          <div class="preset-pills" role="group" aria-label="One-click scheduler presets">
+            <button type="button" class="preset-btn" data-sim-preset="voice" aria-pressed="false">Interactive Voice (220)</button>
+            <button type="button" class="preset-btn" data-sim-preset="clamped" aria-pressed="false">Clamped Subagent (240 → 180)</button>
+            <button type="button" class="preset-btn" data-sim-preset="shed" aria-pressed="false">Deadline Shed (-32020)</button>
+            <button type="button" class="preset-btn" data-sim-preset="wrr" aria-pressed="false">wrr_floor Starvation Rescue</button>
+            <button type="button" class="preset-btn" data-sim-preset="straggler" aria-pressed="false">Sealed Group Straggler (+25)</button>
+          </div>
+
           <div class="sim-grid">
             <div>
               <div class="sim-controls">
@@ -570,12 +927,12 @@
                   <input id="sim-est" type="number" min="0" max="60000" step="50" value="650">
                 </div>
                 <div class="field" style="grid-column:span 2">
-                  <label for="sim-wait">Queue Wait Duration: <span data-sim-wait-val style="color:var(--ink)">3s</span> (wrr_floor triggers at ≥ 10 s)</label>
+                  <label for="sim-wait">Queue Wait Duration: <span data-sim-wait-val style="color:var(--bright)">3 s</span> (wrr_floor triggers at ≥ 10 s)</label>
                   <input id="sim-wait" type="range" min="0" max="15" step="1" value="3">
                 </div>
-                <div class="field" style="grid-column:span 2;flex-direction:row;align-items:center;gap:9px">
-                  <input id="sim-straggler" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent)">
-                  <label for="sim-straggler" style="text-transform:none;font-size:12.5px;color:var(--ink);cursor:pointer">
+                <div class="field" style="grid-column:span 2;flex-direction:row;align-items:center;gap:10px">
+                  <input id="sim-straggler" type="checkbox" style="width:16px;height:16px;accent-color:var(--teal)">
+                  <label for="sim-straggler" style="font-family:var(--sans);font-size:13.5px;color:var(--bright);cursor:pointer;letter-spacing:0">
                     Group <code>straggler_boost</code> active (sealed &amp; ≥ 75% complete → +25 boost)
                   </label>
                 </div>
@@ -611,10 +968,10 @@
 
               <div class="code-wrap">
                 <div class="code-bar">
-                  <span>Simulated Server Evaluation</span>
+                  <span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Simulated Server Evaluation</span></span>
                   <button type="button" class="copy-btn">Copy</button>
                 </div>
-                <pre class="code" data-sim-json style="padding:11px 13px;font-size:11.8px"></pre>
+                <pre class="code" data-sim-json style="padding:12px 14px;font-size:12px"></pre>
               </div>
             </div>
           </div>
@@ -622,165 +979,116 @@
       </div>
     </section>
 
-    <!-- Measured Benchmarks -->
-    <section class="section" id="benchmarks">
+    <!-- ====================================================================
+         SECTION 7: PROGRESSIVE CONFORMANCE PROFILES
+         ==================================================================== -->
+    <section class="sec alt" id="profiles">
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>Reference Implementation Report</h2>
-            <p>
-              End-to-end Phase 1 measurements on 4 × Mac Studio M5 Ultra (256 GB unified memory each,
-              Thunderbolt 5 RDMA, DeepSeek-V4.1-Flash) running <code>OminiX-API</code> and <code>dsv41-serve</code>.
+            <div class="eyebrow">
+              <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="assets/shapes.svg#dot"/></svg>
+              <span>Capability Negotiation · §1.2</span>
+            </div>
+            <h2>Adopt incrementally from L0 to L2.</h2>
+            <p class="lede">
+              Engines negotiate profiles during <code>oasp/hello</code>. The stable <code>oasp/1.0</code>
+              identifier stays reserved until at least two independent engines pass Milestone 1 conformance.
             </p>
           </div>
-          <span class="tag">Appendix A · Measured Results</span>
-        </div>
-
-        <div class="grid-4" style="margin-bottom:16px">
-          <div class="kpi">
-            <div class="kpi-label">UDS Control RTT (p50)</div>
-            <div class="kpi-val">117 µs</div>
-            <div class="kpi-sub"><code>ctx.inspect</code> over local NDJSON UDS (target &lt; 250 µs)</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">L2 NVMe KV Restore</div>
-            <div class="kpi-val">28 ms</div>
-            <div class="kpi-sub">3,918 tokens restored across a full engine restart</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Deadline Shedding</div>
-            <div class="kpi-val accent">28.3 ms</div>
-            <div class="kpi-sub"><code>-32020</code> fast-fail before consuming any GPU slot</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Production KV Hit Rate</div>
-            <div class="kpi-val">98.4%</div>
-            <div class="kpi-sub">94.5%–98.4% across 4,213 live agent requests · 0 failures</div>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Functional Verification Check</th>
-                <th>Profile</th>
-                <th>Measured Result</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>pause_in_slot</code> chunk preemption (interactive vs 10-chunk background)</td>
-                <td class="mono">oasp.sched.v1</td>
-                <td>Interactive finished in <strong>1,659 ms</strong>; background resumed without recompute (5,858 ms)</td>
-                <td><span class="pill good">PASS</span></td>
-              </tr>
-              <tr>
-                <td><code>race</code> group sibling cancellation and late submit guard</td>
-                <td class="mono">oasp.group.v1</td>
-                <td>Winner completed; <strong>2 siblings cancelled in-engine</strong>; 4th rejected (<code>-32014</code>)</td>
-                <td><span class="pill good">PASS</span></td>
-              </tr>
-              <tr>
-                <td>Cross-transport UDS → LAN WS <code>task.attach</code> replay</td>
-                <td class="mono">oasp.core.v1</td>
-                <td>Replayed <strong>4 UDS events</strong> over <code>/v1/oasp/ws</code> with zero gaps or duplicates</td>
-                <td><span class="pill good">PASS</span></td>
-              </tr>
-              <tr>
-                <td><code>ctx.drop(cascade: true)</code> subtree cleanup</td>
-                <td class="mono">oasp.core.v1</td>
-                <td>Released <strong>3 context handles</strong> atomically</td>
-                <td><span class="pill good">PASS</span></td>
-              </tr>
-              <tr>
-                <td>Automated test and conformance suites</td>
-                <td class="mono">L0 + L1</td>
-                <td><strong>28/28</strong> gateway conformance tests + <strong>32/32</strong> engine tests</td>
-                <td><span class="pill good">PASS</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Conformance Profiles -->
-    <section class="section" id="profiles">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2>Progressive Conformance Profiles</h2>
-            <p>
-              Implementations adopt OASP incrementally and negotiate profiles in <code>oasp/hello</code>.
-              The stable <code>oasp/1.0</code> identifier stays reserved until at least two independent engines pass Milestone 1.
-            </p>
-          </div>
-          <span class="tag">§1.2 · Capability Matrix</span>
+          <a class="btn-outline btn-sm" href="downloads/conformance-phase1.json" download>Download M1 Suite ↓</a>
         </div>
 
         <div class="grid-3">
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill good">L0 · Milestone 1</span>
-              <code style="font-size:11px">oasp.core.v1</code>
-            </div>
+          <article class="card reveal" data-c="teal">
+            <span class="chip chip-teal"><i class="d"></i>L0 · Milestone 1</span>
             <h3>Core Session &amp; Context</h3>
             <p>
               <code>oasp/hello</code> epoch and limit negotiation, <code>ctx.fork/inspect/drop</code>,
               exact <code>token_count</code>, idempotent <code>task.submit/cancel/attach</code>, bounded
               replay (<code>-32013</code>), and principal ACL enforcement (<code>-32003</code>).
             </p>
+            <div class="prim-methods"><code>oasp.core.v1</code></div>
           </article>
 
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill ref">L1 · Scheduling &amp; Groups</span>
-              <code style="font-size:11px">oasp.sched + group</code>
-            </div>
+          <article class="card reveal" data-c="verm">
+            <span class="chip chip-verm"><i class="d"></i>L1 · Scheduling &amp; Groups</span>
             <h3>Scheduler, Groups &amp; Telemetry</h3>
             <p>
               Workload classes, <code>0..255</code> priority with ceiling clamping, split TTFT and completion
               deadlines, <code>pause_in_slot</code> preemption, <code>wrr_floor</code> starvation
               protection, <code>group.create/seal/cancel</code>, and <code>engine/state</code> push.
             </p>
+            <div class="prim-methods"><code>oasp.sched.v1</code><code>oasp.group.v1</code></div>
           </article>
 
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill warn">L2 · Cluster &amp; Multimodal</span>
-              <code style="font-size:11px">oasp.cluster + mm</code>
-            </div>
+          <article class="card reveal" data-c="rose">
+            <span class="chip chip-rose"><i class="d"></i>L2 · Cluster &amp; Multimodal</span>
             <h3>Multi-Replica &amp; Cross-Modality</h3>
             <p>
               Cluster-wide <code>kv/residency</code> placement, <code>checkpoint_l15</code> slot
               reclamation (<code>task.pause</code> / <code>task.resume</code>), unified LLM/VLM/ASR/TTS
               arbitration, and <code>shm://</code> / WS binary media references.
             </p>
+            <div class="prim-methods"><code>oasp.cluster.v1</code><code>oasp.mm.v1</code></div>
           </article>
         </div>
       </div>
     </section>
-  </main>
 
-  <footer class="foot">
-    <div class="wrap foot-row">
-      <div>
-        <strong style="color:var(--ink)">OASP</strong> — Open Agentic Session Protocol ·
-        <span class="mono">OASP-SPEC-1.0-DRAFT</span> (2026-12-03)
+    <!-- ====================================================================
+         NIGHT BAND 3: CLOSING CTA + CROPPED BAUHAUS HORIZON FOOTER
+         ==================================================================== -->
+    <section class="night-band nb-closing">
+      <div class="dotgrid" aria-hidden="true"></div>
+      <div class="deco d-dot1" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="assets/shapes.svg#dot"/></svg></div>
+      <div class="deco d-dot2" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="assets/shapes.svg#dot"/></svg></div>
+
+      <div class="wrap">
+        <div class="reveal">
+          <div class="eyebrow" style="justify-content:center">
+            <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="assets/shapes.svg#dot"/></svg>
+            <span>Open Specification · Part of the OminiX Stack</span>
+          </div>
+          <h2>Run your local cluster like an operating system.</h2>
+          <div class="ctas">
+            <a class="btn-primary" href="tutorial.html#video">▶ Watch OASP 101 Course</a>
+            <a class="btn-outline" href="spec.html">Read Formal Specification</a>
+            <a class="btn-outline" href="schema.html">Explore Wire Reference</a>
+          </div>
+        </div>
+
+        <footer class="foot">
+          <div class="foot-row">
+            <div>
+              <strong style="color:#FFFFFF">OASP</strong> — Open Agentic Session Protocol ·
+              <span class="mono">OASP-SPEC-1.0-DRAFT</span> (2026-12-03) · OminiX AI Infrastructure
+            </div>
+            <div class="foot-links">
+              <a href="tutorial.html">Course</a>
+              <a href="spec.html">Formal Spec</a>
+              <a href="schema.html">Wire Reference</a>
+              <a href="zh/index.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文版</a>
+              <a href="downloads/oasp-1.0-draft.md" download>Spec Markdown ↓</a>
+              <a href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
+              <a href="downloads/conformance-phase1.json" download>M1 Conformance ↓</a>
+            </div>
+          </div>
+        </footer>
       </div>
-      <div class="foot-links">
-        <a href="tutorial.html">Course</a>
-        <a href="spec.html">Formal Spec</a>
-        <a href="schema.html">Wire Reference</a>
-        <a href="zh/index.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文版</a>
-        <a href="downloads/oasp-1.0-draft.md" download>Spec Markdown ↓</a>
-        <a href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
-        <a href="downloads/conformance-phase1.json" download>M1 Conformance JSON ↓</a>
+
+      <div class="horizon" data-play-on-view aria-hidden="true">
+        <svg viewBox="0 0 2000 400" xmlns="http://www.w3.org/2000/svg">
+          <circle class="g g-o" cx="200" cy="200" r="200"/>
+          <path class="g g-m" d="M400 400V100a100 100 0 0 1 200 0a100 100 0 0 1 200 0v300z"/>
+          <g class="g g-i1"><circle cx="900" cy="100" r="100"/><rect x="800" y="200" width="200" height="200"/></g>
+          <path class="g g-n" d="M1000 400V100a100 100 0 0 1 200 0v300zM1200 0h200v300a100 100 0 0 1-200 0z"/>
+          <g class="g g-i2"><circle cx="1500" cy="100" r="100"/><rect x="1400" y="200" width="200" height="200"/></g>
+          <g class="g-x"><circle cx="1700" cy="100" r="100"/><circle cx="1900" cy="100" r="100"/><circle cx="1700" cy="300" r="100"/><circle cx="1900" cy="300" r="100"/></g>
+        </svg>
       </div>
-    </div>
-  </footer>
+    </section>
+  </main>
 
   <script src="spec-data.js"></script>
   <script src="i18n.js"></script>

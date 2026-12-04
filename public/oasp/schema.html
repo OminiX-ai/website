@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wire Reference &amp; Schema — OASP (oasp/1.0-draft)</title>
   <meta name="description" content="Interactive JSON-RPC 2.0 wire reference, JSON Schema Draft 2020-12 download, error code registry, and Milestone 1 conformance suite for OASP 1.0-draft.">
+  <meta name="theme-color" content="#041918">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/schema.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/schema.html">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/schema.html">
@@ -13,13 +15,24 @@
     (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
   </script>
 </head>
-<body>
+<body class="has-night-hero">
+  <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
     <div class="wrap top-row">
       <a class="brand" href="index.html">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 112 28" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="13" fill="#16A39C"/>
+            <path d="M31 27V11a6.5 6.5 0 0 1 13 0a6.5 6.5 0 0 1 13 0v16z" fill="#CE412B"/>
+            <path d="M61 27V11a6.5 6.5 0 0 1 13 0v16zM74 1h13v16a6.5 6.5 0 0 1-13 0z" fill="#FBD220"/>
+            <g fill="#CA5879">
+              <circle cx="96.5" cy="7.5" r="5.5"/><circle cx="106.5" cy="7.5" r="5.5"/>
+              <circle cx="96.5" cy="20.5" r="5.5"/><circle cx="106.5" cy="20.5" r="5.5"/>
+            </g>
+          </svg>
+        </span>
         <span>OASP</span>
         <span class="brand-sub">1.0-draft</span>
       </a>
@@ -36,11 +49,14 @@
           <a href="schema.html" hreflang="en" lang="en" aria-current="true" data-lang-link>EN</a>
           <a href="zh/schema.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文</a>
         </div>
-        <button type="button" class="btn-ghost" data-theme-toggle>Light</button>
-        <a class="btn-primary" href="spec.html">Read Formal Spec</a>
+        <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch theme">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+        <a class="btn-primary btn-sm nav-cta" href="spec.html">Read Spec →</a>
       </div>
     </div>
-    <div class="wrap mobile-nav" aria-label="Mobile navigation">
+    <div class="mobile-nav" aria-label="Mobile navigation">
       <a href="index.html">Overview</a>
       <a href="tutorial.html">Course</a>
       <a href="spec.html">Formal Spec</a>
@@ -50,52 +66,45 @@
     </div>
   </header>
 
-  <main id="main" class="wrap" style="padding-block:38px 72px">
-    <div style="margin-bottom:28px">
-      <div class="stamp">
-        <span class="dot" aria-hidden="true"></span>
-        <strong>WIRE REFERENCE &amp; MACHINE ARTIFACTS</strong>
-        <span class="sep">/</span>
-        <span>oasp/1.0-draft</span>
+  <section class="night-band nb-subpage">
+    <div class="dotgrid" aria-hidden="true"></div>
+    <div class="deco ghost d-circle" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="assets/shapes.svg#dot"/></svg></div>
+    <div class="deco ghost d-quad" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="assets/shapes.svg#quad"/></svg></div>
+    <div class="wrap">
+      <div class="hero-pill">
+        <b>WIRE REFERENCE</b>
+        <span>oasp/1.0-draft · JSON Schema Draft 2020-12 · Press / or ⌘K to filter</span>
       </div>
-      <h1 style="font-size:clamp(32px,4vw,48px);margin-block:14px 12px">Wire Reference &amp; Schemas</h1>
-      <p class="hero-lead" style="max-width:720px">
-        Searchable reference for all 19 JSON-RPC 2.0 methods (plus the <code>ctx.create</code> alias),
-        4 server push notifications, 12 application error codes, and 10 Milestone 1 conformance test cases
-        in <code>oasp/1.0-draft</code>. Press <code>/</code> anywhere to filter.
+      <h1>Wire Reference &amp; Machine Artifacts</h1>
+      <p class="hero-lead" style="max-width:740px">
+        Searchable contract for all <strong>19 JSON-RPC 2.0 methods</strong> (plus the <code>ctx.create</code> alias),
+        4 server push notifications, 12 application error codes, and 10 Milestone 1 conformance test cases.
       </p>
     </div>
+  </section>
 
+  <main id="main" class="wrap" style="padding-block:42px 80px">
     <!-- Machine-Readable Download Cards -->
     <div class="grid-3" style="margin-bottom:34px">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="pill accent">BCP 14 Markdown</span>
-          <span class="mono" style="font-size:11px;color:var(--quiet)">13 Sections + 2 Appendices</span>
-        </div>
+      <div class="card" data-c="teal">
+        <span class="chip chip-teal"><i class="d"></i>BCP 14 Markdown · 13 Sections</span>
         <h3>Formal Specification</h3>
-        <p style="margin-bottom:14px">Complete normative Markdown specification ready for git versioning and standards review.</p>
-        <a class="btn-outline" href="downloads/oasp-1.0-draft.md" download>Download oasp-1.0-draft.md ↓</a>
+        <p>Complete normative Markdown specification ready for git versioning and standards review.</p>
+        <div class="card-foot"><a class="btn-outline btn-sm" href="downloads/oasp-1.0-draft.md" download>Download oasp-1.0-draft.md ↓</a></div>
       </div>
 
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="pill ref">JSON Schema 2020-12</span>
-          <span class="mono" style="font-size:11px;color:var(--quiet)">$defs</span>
-        </div>
+      <div class="card" data-c="rose">
+        <span class="chip chip-rose"><i class="d"></i>JSON Schema 2020-12 · $defs</span>
         <h3>Machine-Readable Schema</h3>
-        <p style="margin-bottom:14px">Draft 2020-12 definitions for requests, results, errors, schedules, ACLs, and engine state.</p>
-        <a class="btn-outline" href="downloads/oasp-1.0-draft.schema.json" download>Download oasp-1.0-draft.schema.json ↓</a>
+        <p>Draft 2020-12 definitions for requests, results, errors, schedules, ACLs, and engine state.</p>
+        <div class="card-foot"><a class="btn-outline btn-sm" href="downloads/oasp-1.0-draft.schema.json" download>Download oasp-1.0-draft.schema.json ↓</a></div>
       </div>
 
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="pill good">Milestone 1 Suite</span>
-          <span class="mono" style="font-size:11px;color:var(--quiet)">10 Cases</span>
-        </div>
+      <div class="card" data-c="sun">
+        <span class="chip chip-sun"><i class="d"></i>Milestone 1 Suite · 10 Cases</span>
         <h3>Conformance Suite</h3>
-        <p style="margin-bottom:14px">Machine-checked protocol test cases covering handshake, idempotency, ACL clamping, replay, and groups.</p>
-        <a class="btn-outline" href="downloads/conformance-phase1.json" download>Download conformance-phase1.json ↓</a>
+        <p>Machine-checked protocol test cases covering handshake, idempotency, ACL clamping, replay, and groups.</p>
+        <div class="card-foot"><a class="btn-outline btn-sm" href="downloads/conformance-phase1.json" download>Download conformance-phase1.json ↓</a></div>
       </div>
     </div>
 
@@ -106,24 +115,24 @@
           id="ref-search"
           class="search-input"
           type="search"
-          placeholder="Filter methods, params, error codes (e.g. -32014, ctx.fork, wrr_floor, replay) — press /"
+          placeholder="Filter methods, params, error codes (e.g. -32014, ctx.fork, wrr_floor, replay) — press / or ⌘K"
           aria-label="Filter OASP wire reference"
         >
         <div id="ref-pills" class="tabs" role="tablist" aria-label="Filter by category">
-          <button type="button" class="active" data-cat="All">All</button>
-          <button type="button" data-cat="Session">Session</button>
-          <button type="button" data-cat="Context">Context</button>
-          <button type="button" data-cat="Task">Task</button>
-          <button type="button" data-cat="Group">Group</button>
-          <button type="button" data-cat="Telemetry">Telemetry</button>
-          <button type="button" data-cat="Notifications">Notifications</button>
+          <button type="button" role="tab" class="active" data-cat="All" aria-selected="true">All</button>
+          <button type="button" role="tab" data-cat="Session" aria-selected="false">Session</button>
+          <button type="button" role="tab" data-cat="Context" aria-selected="false">Context</button>
+          <button type="button" role="tab" data-cat="Task" aria-selected="false">Task</button>
+          <button type="button" role="tab" data-cat="Group" aria-selected="false">Group</button>
+          <button type="button" role="tab" data-cat="Telemetry" aria-selected="false">Telemetry</button>
+          <button type="button" role="tab" data-cat="Notifications" aria-selected="false">Notifications</button>
         </div>
       </div>
-      <div id="ref-count" class="mono" style="font-size:12px;color:var(--muted);margin-bottom:18px"></div>
+      <div id="ref-count" class="mono" style="font-size:12.5px;color:var(--dim);margin-bottom:22px"></div>
 
       <!-- RPC Methods -->
-      <section style="margin-bottom:42px" id="methods">
-        <div class="section-head" style="margin-bottom:16px">
+      <section style="margin-bottom:48px" id="methods">
+        <div class="section-head" style="margin-bottom:18px">
           <div>
             <h2>JSON-RPC 2.0 Methods</h2>
             <p>Every request carries <code>"jsonrpc": "2.0"</code>, caller-assigned <code>"id"</code>, <code>"method"</code>, and <code>"params"</code>.</p>
@@ -134,8 +143,8 @@
       </section>
 
       <!-- Server Push Notifications -->
-      <section style="margin-bottom:42px" id="notifications">
-        <div class="section-head" style="margin-bottom:16px">
+      <section style="margin-bottom:48px" id="notifications">
+        <div class="section-head" style="margin-bottom:18px">
           <div>
             <h2>Server Push Notifications</h2>
             <p>Full-duplex notifications omit <code>"id"</code> and interleave with pipelined RPC responses.</p>
@@ -146,8 +155,8 @@
       </section>
 
       <!-- Standard Error Registry -->
-      <section style="margin-bottom:42px;scroll-margin-top:80px" id="errors">
-        <div class="section-head" style="margin-bottom:16px">
+      <section style="margin-bottom:48px;scroll-margin-top:86px" id="errors">
+        <div class="section-head" style="margin-bottom:18px">
           <div>
             <h2>Application Error Registry (§13)</h2>
             <p>Reserved JSON-RPC 2.0 application error codes (<code>-32003</code> through <code>-32040</code>) with structured <code>error.data</code>.</p>
@@ -170,13 +179,13 @@
       </section>
 
       <!-- Milestone 1 Conformance Suite -->
-      <section style="scroll-margin-top:80px" id="conformance">
-        <div class="section-head" style="margin-bottom:16px">
+      <section style="scroll-margin-top:86px" id="conformance">
+        <div class="section-head" style="margin-bottom:18px">
           <div>
             <h2>Milestone 1 Conformance Suite</h2>
             <p>
               Implementations claiming <code>oasp/1.0</code> <span class="kw">MUST</span> pass all <code>oasp.core.v1</code>
-              cases in <a href="downloads/conformance-phase1.json" download style="color:var(--accent-bright)">conformance-phase1.json</a>,
+              cases in <a href="downloads/conformance-phase1.json" download style="color:var(--teal-text)">conformance-phase1.json</a>,
               plus every case tagged with any L1 profile they advertise (<code>oasp.sched.v1</code>, <code>oasp.group.v1</code>).
             </p>
           </div>
@@ -199,9 +208,9 @@
   </main>
 
   <footer class="foot">
-    <div class="wrap foot-row">
+    <div class="wrap foot-row" style="padding-bottom:24px">
       <div>
-        <strong style="color:var(--ink)">OASP</strong> — Open Agentic Session Protocol ·
+        <strong style="color:#FFFFFF">OASP</strong> — Open Agentic Session Protocol ·
         <span class="mono">OASP-SPEC-1.0-DRAFT</span> (2026-12-03)
       </div>
       <div class="foot-links">
@@ -211,7 +220,7 @@
         <a href="zh/schema.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文参考</a>
         <a href="downloads/oasp-1.0-draft.md" download>Spec Markdown ↓</a>
         <a href="downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
-        <a href="downloads/conformance-phase1.json" download>M1 Conformance JSON ↓</a>
+        <a href="downloads/conformance-phase1.json" download>M1 Conformance ↓</a>
       </div>
     </div>
   </footer>

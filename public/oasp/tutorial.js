@@ -3,6 +3,7 @@
   "use strict";
 
   const isZh = (document.documentElement.getAttribute("lang") || "en").toLowerCase().startsWith("zh");
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const T = isZh
     ? {
         play: "播放动画",
@@ -66,6 +67,7 @@
     }
 
     function start() {
+      if (reducedMotion) { apply(idx + 1); return; }
       stop();
       playBtn.textContent = T.pause;
       timer = setInterval(() => {
@@ -138,11 +140,11 @@
   mountAnimator("anim-generations", genSteps, (svg, s) => {
     const activeGen = [0, 1, 2, 3, 4][s];
     const strokes = [
-      ["#2d323a", "#2d323a", "#2d323a"],
-      ["#f58b8b", "#2d323a", "#2d323a"],
-      ["#2d323a", "#f0c97a", "#2d323a"],
-      ["#2d323a", "#2d323a", "#9ad7b4"],
-      ["#a9b6ef", "#a9b6ef", "#9ad7b4"]
+      ["#224442", "#224442", "#224442"],
+      ["#F07560", "#224442", "#224442"],
+      ["#224442", "#FBD220", "#224442"],
+      ["#224442", "#224442", "#2EC4BC"],
+      ["#E58AA4", "#E58AA4", "#2EC4BC"]
     ][s];
     const opacities = [
       ["0.75", "0.75", "0.75"],
@@ -218,7 +220,7 @@
     const rootW = [0, 230, 230, 230, 230][s];
     const deltaW = [0, 0, 22, 22, 22][s];
     setAttr(svg, "#kv-oasp-root", "width", rootW);
-    setAttr(svg, "#kv-oasp-root", "fill", s === 4 ? "#a9b6ef" : "#9ad7b4");
+    setAttr(svg, "#kv-oasp-root", "fill", s === 4 ? "#E58AA4" : "#2EC4BC");
     [0, 1, 2].forEach((i) => {
       setAttr(svg, `#kv-oasp-d-${i}`, "width", deltaW);
       setAttr(svg, `#kv-branch-${i}`, "opacity", s >= 2 ? "1" : "0.22");
@@ -282,7 +284,7 @@
         : ["idle slot", "arriving (prio 220)", "generating (TTFT 185 ms)", "generating (streaming)", "COMPLETED (1,659 ms)"][s]
     );
     setAttr(svg, "#sc-shed-box", "opacity", s === 3 ? "1" : "0.18");
-    setAttr(svg, "#sc-shed-box", "stroke", s === 3 ? "#f58b8b" : "#3a404a");
+    setAttr(svg, "#sc-shed-box", "stroke", s === 3 ? "#F07560" : "#3a404a");
     setAttr(svg, "#sc-wrr-box", "opacity", s === 4 ? "1" : "0.2");
     setAttr(svg, "#sc-wrr-bar", "width", s === 4 ? 260 : 75);
     setText(
@@ -321,10 +323,10 @@
         ? ["开放中 (0/3)", "已封闭 (3/3 运行)", "已满足（胜出：B）", "已满足（取消 2 路）", "已关闭（-32014 防护）"][s]
         : ["OPEN (0/3)", "SEALED (3/3 active)", "SATISFIED (winner: B)", "SATISFIED (2 cancelled)", "CLOSED (-32014 guard)"][s]
     );
-    setAttr(svg, "#gp-hub", "stroke", s >= 2 ? "#9ad7b4" : "#a9b6ef");
+    setAttr(svg, "#gp-hub", "stroke", s >= 2 ? "#2EC4BC" : "#E58AA4");
 
-    const acFill = s === 0 ? "#191c21" : s <= 2 ? "rgba(255,128,103,0.14)" : "rgba(245,139,139,0.14)";
-    const acStroke = s === 0 ? "#3a404a" : s <= 2 ? "#ff8067" : "#f58b8b";
+    const acFill = s === 0 ? "#0A2927" : s <= 2 ? "rgba(255,128,103,0.14)" : "rgba(245,139,139,0.14)";
+    const acStroke = s === 0 ? "#3a404a" : s <= 2 ? "#CE412B" : "#F07560";
     const acStatus = isZh
       ? ["等待提交", "解码中...", "解码中...", "已取消（槽位释放）", "已取消（槽位释放）"][s]
       : ["waiting", "decoding...", "decoding...", "CANCELLED (slot freed)", "CANCELLED (slot freed)"][s];
@@ -334,8 +336,8 @@
       setText(svg, `#gp-w${k}-st`, acStatus);
     });
 
-    setAttr(svg, "#gp-wb", "fill", s === 0 ? "#191c21" : s === 1 ? "rgba(255,128,103,0.14)" : "rgba(154,215,180,0.18)");
-    setAttr(svg, "#gp-wb", "stroke", s === 0 ? "#3a404a" : s === 1 ? "#ff8067" : "#9ad7b4");
+    setAttr(svg, "#gp-wb", "fill", s === 0 ? "#0A2927" : s === 1 ? "rgba(255,128,103,0.14)" : "rgba(154,215,180,0.18)");
+    setAttr(svg, "#gp-wb", "stroke", s === 0 ? "#3a404a" : s === 1 ? "#CE412B" : "#2EC4BC");
     setText(
       svg,
       "#gp-wb-st",
@@ -377,29 +379,29 @@
         ? ["L1 显存（热态）", "L1.5 主机内存（tool_wait）", "L1 显存（已预取）", "L1 显存（生成中）", "L1 显存（活跃）"][s]
         : ["L1 VRAM (hot)", "L1.5 Host RAM (tool_wait)", "L1 VRAM (prefetched)", "L1 VRAM (generating)", "L1 VRAM (active)"][s]
     );
-    setAttr(svg, "#rp-kv-rect", "stroke", s === 1 ? "#a9b6ef" : "#9ad7b4");
+    setAttr(svg, "#rp-kv-rect", "stroke", s === 1 ? "#E58AA4" : "#2EC4BC");
 
     const emitted = [4, 4, 4, 7, 8][s];
     for (let k = 1; k <= 8; k++) {
       const box = svg.querySelector(`#rp-seq-${k}`);
       if (!box) continue;
       if (k <= 4) {
-        box.setAttribute("fill", "rgba(154,215,180,0.22)");
-        box.setAttribute("stroke", "#9ad7b4");
+        box.setAttribute("fill", "rgba(22,163,156,0.22)");
+        box.setAttribute("stroke", "#2EC4BC");
       } else if (k <= emitted) {
         if (s === 4 && (k === 5 || k === 6)) {
           box.setAttribute("fill", "rgba(240,201,122,0.25)");
-          box.setAttribute("stroke", "#f0c97a");
+          box.setAttribute("stroke", "#FBD220");
         } else if (s === 4 && k >= 7) {
           box.setAttribute("fill", "rgba(154,215,180,0.25)");
-          box.setAttribute("stroke", "#9ad7b4");
+          box.setAttribute("stroke", "#2EC4BC");
         } else {
           box.setAttribute("fill", "rgba(255,128,103,0.22)");
-          box.setAttribute("stroke", "#ff8067");
+          box.setAttribute("stroke", "#CE412B");
         }
       } else {
-        box.setAttribute("fill", "#191c21");
-        box.setAttribute("stroke", "#2d323a");
+        box.setAttribute("fill", "#0A2927");
+        box.setAttribute("stroke", "#224442");
       }
     }
 
@@ -422,7 +424,7 @@
             "WS Reattached · replayed [5,6] + live [7,8]"
           ][s]
     );
-    setAttr(svg, "#rp-conn-box", "stroke", s === 3 ? "#f58b8b" : s === 4 ? "#9ad7b4" : "#a9b6ef");
+    setAttr(svg, "#rp-conn-box", "stroke", s === 3 ? "#F07560" : s === 4 ? "#2EC4BC" : "#E58AA4");
   });
 
   // =========================================================================

@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OASP — 开放智能体会话协议（oasp/1.0-draft）</title>
-  <meta name="description" content="开放智能体会话协议（OASP）：面向本地与局域网/RDMA 推理引擎的 JSON-RPC 2.0 会话、键值（KV）缓存上下文树、优先级与截止时间调度、关联任务组及闭环遥测协议。">
+  <meta name="description" content="开放智能体会话协议（OASP）：面向本地与局域网/RDMA 推理引擎的 JSON-RPC 2.0 会话、KV 缓存上下文树、优先级与截止时间调度、关联任务组与闭环遥测协议。">
+  <meta name="theme-color" content="#041918">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/">
@@ -13,199 +15,695 @@
     (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
   </script>
 </head>
-<body>
+<body class="has-night-hero">
+  <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">跳到正文</a>
 
   <header class="top">
     <div class="wrap top-row">
       <a class="brand" href="index.html">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 112 28" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="13" fill="#16A39C"/>
+            <path d="M31 27V11a6.5 6.5 0 0 1 13 0a6.5 6.5 0 0 1 13 0v16z" fill="#CE412B"/>
+            <path d="M61 27V11a6.5 6.5 0 0 1 13 0v16zM74 1h13v16a6.5 6.5 0 0 1-13 0z" fill="#FBD220"/>
+            <g fill="#CA5879">
+              <circle cx="96.5" cy="7.5" r="5.5"/><circle cx="106.5" cy="7.5" r="5.5"/>
+              <circle cx="96.5" cy="20.5" r="5.5"/><circle cx="106.5" cy="20.5" r="5.5"/>
+            </g>
+          </svg>
+        </span>
         <span>OASP</span>
         <span class="brand-sub">1.0-draft</span>
       </a>
+
       <nav aria-label="主导航">
         <a href="index.html" aria-current="page">概览</a>
+        <a href="#gpu-arena">实时沙盒</a>
         <a href="tutorial.html">互动教程</a>
-        <a href="#why-what-how">设计动机</a>
-        <a href="#comparison">协议对比</a>
+        <a href="#benchmarks">实测基准</a>
         <a href="spec.html">正式规范</a>
         <a href="schema.html">协议参考</a>
       </nav>
+
       <div class="top-actions">
         <div class="lang-switch" role="group" aria-label="语言切换">
           <a href="../index.html" hreflang="en" lang="en" data-lang-link>EN</a>
           <a href="index.html" hreflang="zh-CN" lang="zh-CN" aria-current="true" data-lang-link>中文</a>
         </div>
-        <button type="button" class="btn-ghost" data-theme-toggle>浅色</button>
-        <a class="btn-primary" href="spec.html">阅读正式规范</a>
+        <button type="button" class="theme-btn" data-theme-toggle aria-label="切换主题">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+        <a class="btn-primary btn-sm nav-cta" href="spec.html">阅读规范 →</a>
       </div>
     </div>
-    <div class="wrap mobile-nav" aria-label="移动端导航">
+
+    <div class="mobile-nav" aria-label="移动端导航">
       <a href="index.html" aria-current="page">概览</a>
-      <a href="tutorial.html">互动教程</a>
-      <a href="#why-what-how">设计动机</a>
-      <a href="#comparison">对比</a>
+      <a href="#gpu-arena">实时沙盒</a>
+      <a href="tutorial.html">教程</a>
+      <a href="#benchmarks">实测</a>
       <a href="spec.html">规范</a>
       <a href="schema.html">参考</a>
     </div>
   </header>
 
   <main id="main">
-    <!-- Hero -->
-    <div class="wrap">
-      <section class="hero">
-        <div>
-          <div class="stamp">
-            <span class="dot" aria-hidden="true"></span>
-            <strong>OASP-SPEC-1.0-DRAFT</strong>
-            <span class="sep">/</span>
-            <span>JSON-RPC 2.0</span>
-            <span class="sep">/</span>
-            <span>UDS + WebSocket</span>
+    <!-- ====================================================================
+         夜幕色带 1：旗舰首屏 + 可交互四层智能体协议栈控制台
+         ==================================================================== -->
+    <section class="night-band nb-hero" id="hero">
+      <div class="dotgrid" aria-hidden="true"></div>
+      <div class="deco ghost d-circle" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="../assets/shapes.svg#dot"/></svg></div>
+      <div class="deco ghost d-arch" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="../assets/shapes.svg#double-arch"/></svg></div>
+      <div class="deco ghost d-wave" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="../assets/shapes.svg#wave"/></svg></div>
+      <div class="deco ghost d-quad" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="../assets/shapes.svg#quad"/></svg></div>
+      <div class="deco d-dot" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="../assets/shapes.svg#dot"/></svg></div>
+
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-pill">
+              <b>OASP 1.0-DRAFT</b>
+              <span>JSON-RPC 2.0 · UDS + WebSocket · GB/T&nbsp;1.1 / BCP&nbsp;14</span>
+            </div>
+
+            <h1><span class="nw">本地智能体集群的</span><br><em><span class="nw">开放会话控制协议。</span></em></h1>
+
+            <p class="hero-lead">
+              <strong>开放智能体会话协议（OASP）</strong>面向本地及<span class="nw">局域网/RDMA</span> 推理引擎，基于
+              JSON-RPC 2.0 通过 Unix 域套接字（UDS）与 WebSocket 直接暴露可分支 KV 缓存上下文树、
+              优先级与截止时间调度、显式多智能体任务组以及实时闭环引擎遥测。
+            </p>
+
+            <div class="hero-cta">
+              <a class="btn-primary" href="#gpu-arena">启动实时 GPU 沙盒 ↓</a>
+              <a class="btn-outline" href="tutorial.html#video">▶ 观看 101 互动课程</a>
+              <a class="btn-outline" href="schema.html">协议参考</a>
+            </div>
+
+            <div class="connect-chip">
+              <code><span class="p">$</span>curl -fsSLO https://www.ominix.ai/oasp/downloads/oasp-1.0-draft.schema.json</code>
+              <button type="button" data-copy-text="curl -fsSLO https://www.ominix.ai/oasp/downloads/oasp-1.0-draft.schema.json">复制</button>
+            </div>
           </div>
-          <h1>开放的 <em>智能体 ↔ 推理引擎</em> 会话协议。</h1>
-          <p class="hero-lead">
-            <strong>开放智能体会话协议（OASP）</strong>是面向本地与局域网/RDMA 推理引擎的 JSON-RPC 2.0
-            会话、键值（KV）缓存与调度控制协议。它通过 Unix 域套接字（UDS）与 WebSocket
-            为智能体运行时提供分支 KV 上下文树、优先级与截止时间调度、显式边界任务组、主体访问控制及闭环引擎遥测。
-          </p>
-          <div class="hero-cta">
-            <a class="btn-primary" href="tutorial.html#video">▶ 观看动画视频课</a>
-            <a class="btn-outline" href="spec.html">阅读正式规范</a>
-            <a class="btn-outline" href="schema.html">协议参考</a>
-            <a class="btn-ghost" href="../downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
-          </div>
-          <div class="hero-meta">
-            <span>协议版本 <strong>oasp/1.0-draft</strong></span>
-            <span>起草标准 <strong>GB/T 1.1—2020 · BCP 14</strong></span>
-            <span>模式定义 <strong>Draft 2020-12</strong></span>
-            <span>一致性套件 <strong>10 项 M1 用例</strong></span>
-          </div>
+
+          <!-- 可交互四层智能体生态控制台 -->
+          <aside class="stack-console" data-stack-console aria-label="可交互四层智能体生态协议栈">
+            <div class="console-head">
+              <span class="console-title">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span>四边界协议栈 · 点击切换报文</span>
+              </span>
+              <span class="chip chip-teal" data-layer-badge><i class="d"></i>边界 4</span>
+            </div>
+
+            <div class="layer-list" role="group" aria-label="协议栈层级">
+              <button type="button" class="layer-btn" data-layer="ui" aria-pressed="false">
+                <span class="layer-edge">智能体 ↔ 界面</span>
+                <span class="layer-proto">OUP / AG-UI</span>
+                <span class="layer-desc">流式界面、审批与会话回放</span>
+              </button>
+              <button type="button" class="layer-btn" data-layer="mcp" aria-pressed="false">
+                <span class="layer-edge">智能体 ↔ 工具</span>
+                <span class="layer-proto">MCP</span>
+                <span class="layer-desc">工具发现、沙箱执行与资源</span>
+              </button>
+              <button type="button" class="layer-btn" data-layer="a2a" aria-pressed="false">
+                <span class="layer-edge">智能体 ↔ 智能体</span>
+                <span class="layer-proto">A2A</span>
+                <span class="layer-desc">对等委派、产物交换与交接</span>
+              </button>
+              <button type="button" class="layer-btn active" data-layer="oasp" aria-pressed="true">
+                <span class="layer-edge">智能体 ↔ 引擎</span>
+                <span class="layer-proto">OASP 1.0</span>
+                <span class="layer-desc">KV 树、优先级调度与任务组</span>
+              </button>
+            </div>
+
+            <div class="packet-preview">
+              <div class="packet-bar">
+                <span data-packet-bar>边界 4 · OASP 1.0 · UDS 117 µs</span>
+                <strong data-packet-tag>推理控制平面</strong>
+              </div>
+              <pre data-packet-code></pre>
+            </div>
+          </aside>
         </div>
 
-        <aside class="stack-card" aria-label="四边界智能体开放协议栈">
-          <div class="card-kicker">
-            <span>四边界智能体开放生态</span>
-            <span class="pill accent">第 4 层 · 推理边界</span>
+        <!-- 四项几何指标条 -->
+        <div class="hero-metrics">
+          <div class="h-stat">
+            <div class="h-stat-top">
+              <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="../assets/shapes.svg#dot"/></svg>
+              <span class="v">117 µs</span>
+            </div>
+            <span class="l">同机 UDS ctx.inspect p50 往返时延</span>
           </div>
-          <div class="boundary-list">
-            <div class="boundary-row">
-              <span class="boundary-edge">智能体 ↔ 界面</span>
-              <span class="boundary-proto">OUP / AG-UI</span>
-              <span class="boundary-desc">流式交互界面、人工审批确认、会话记录回放</span>
+          <div class="h-stat">
+            <div class="h-stat-top">
+              <svg viewBox="0 0 400 400" style="color:var(--vermilion)" aria-hidden="true"><use href="../assets/shapes.svg#double-arch"/></svg>
+              <span class="v">185 ms</span>
             </div>
-            <div class="boundary-row">
-              <span class="boundary-edge">智能体 ↔ 工具</span>
-              <span class="boundary-proto">MCP</span>
-              <span class="boundary-desc">工具发现、沙箱执行与外部资源访问</span>
-            </div>
-            <div class="boundary-row">
-              <span class="boundary-edge">智能体 ↔ 智能体</span>
-              <span class="boundary-proto">A2A</span>
-              <span class="boundary-desc">跨智能体委派、产物交换与对等移交</span>
-            </div>
-            <div class="boundary-row active">
-              <span class="boundary-edge">智能体 ↔ 引擎</span>
-              <span class="boundary-proto">OASP 1.0</span>
-              <span class="boundary-desc">KV 上下文树、优先级/EDF 调度、任务组与遥测</span>
-            </div>
+            <span class="l">40K 后台负载下的实时语音 TTFT</span>
           </div>
-          <dl class="rig-specs">
-            <div>
-              <dt>117 µs</dt>
-              <dd>同机 UDS <code>ctx.inspect</code> p50 往返时延</dd>
+          <div class="h-stat">
+            <div class="h-stat-top">
+              <svg viewBox="0 0 400 400" style="color:var(--sunflower)" aria-hidden="true"><use href="../assets/shapes.svg#wave"/></svg>
+              <span class="v">28 ms</span>
             </div>
-            <div>
-              <dt>28 ms</dt>
-              <dd>跨进程重启恢复 3,918 Token L2 NVMe KV</dd>
+            <span class="l">重启后 3,918 词元 L2 NVMe KV 恢复</span>
+          </div>
+          <div class="h-stat">
+            <div class="h-stat-top">
+              <svg viewBox="0 0 400 400" style="color:var(--rose)" aria-hidden="true"><use href="../assets/shapes.svg#quad"/></svg>
+              <span class="v">98.4%</span>
             </div>
-            <div>
-              <dt>19 个 RPC</dt>
-              <dd>4 大原语 · 4 类推送流 · 12 个错误码（含 <code>ctx.create</code> 别名）</dd>
-            </div>
-          </dl>
-        </aside>
-      </section>
-    </div>
+            <span class="l">4,213 次实网智能体请求 KV 命中率</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Design Motivation & Lifecycle -->
-    <section class="section" id="why-what-how">
+    <!-- ====================================================================
+         区块 1：四大正交协议原语（非对称包豪斯 Bento 网格）
+         ==================================================================== -->
+    <section class="sec" id="primitives">
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>为什么需要 OASP</h2>
-            <p>
-              云端补全接口将每次推理请求视为孤立文本调用。当智能体运行在本地或局域网/RDMA
-              推理集群上时，运行时需要直接操控共享 KV 缓存、队列优先级与多分支协同任务。
+            <div class="eyebrow">
+              <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="../assets/shapes.svg#dot"/></svg>
+              <span>四大正交命名空间 · 第 7 至 10 节</span>
+            </div>
+            <h2><span class="nw">四大核心原语，</span><span class="nw">统一线路协议契约。</span></h2>
+            <p class="lede">
+              云端补全接口将每次请求视为孤立文本调用。OASP 为本地与局域网/RDMA 智能体运行时提供受
+              ACL 约束的显式 KV 内存树、硬件调度队列、关联任务组与实时遥测能力。
             </p>
           </div>
-          <span class="tag">设计模型 · §1 – §12</span>
+          <a class="btn-outline btn-sm" href="schema.html">浏览全部 19 个 RPC 方法 →</a>
         </div>
 
-        <div class="grid-3">
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill accent">问题背景</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">无状态云端接口局限</span>
+        <div class="bento">
+          <!-- 原语 1：ctx.* -->
+          <article class="card b-ctx reveal" data-c="teal">
+            <svg class="corner-glyph" viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="../assets/shapes.svg#dot"/></svg>
+            <span class="chip chip-teal"><i class="d"></i>核心原语 1 · 第 7 节</span>
+            <h3>分支 KV 上下文树（<code>ctx.*</code>）</h3>
+            <p>
+              带 ACL 作用域的不可变 KV 缓存句柄，支持 BPE 安全边界裁剪的主动预热、引擎精确
+              <code>token_count</code>、驻留锁定租约、分级迁移提示与原子级联释放。
+            </p>
+            <div class="mini-well" data-kv-mini>
+              <div class="kv-tree-mini">
+                <button type="button" class="kv-root-node active" data-kv-node="root" aria-pressed="true">
+                  <span><strong>ctx_91（根句柄）</strong> · 14,300 词元</span>
+                  <span class="pill good">L1 显存 · 已锁定</span>
+                </button>
+                <div class="kv-branches">
+                  <button type="button" class="kv-branch" data-kv-node="a" aria-pressed="false"><strong>分支 A</strong>仅增量 +210 词元</button>
+                  <button type="button" class="kv-branch" data-kv-node="b" aria-pressed="false"><strong>分支 B</strong>仅增量 +185 词元</button>
+                  <button type="button" class="kv-branch" data-kv-node="c" aria-pressed="false"><strong>分支 C</strong>仅增量 +240 词元</button>
+                </div>
+                <div class="kv-mini-readout" data-kv-readout><strong>ctx_91（根句柄）</strong> · 14,300 词元驻留 L1 · 引用计数 3 · BPE 裁剪热前缀零拷贝共享</div>
+              </div>
             </div>
-            <h3>HTTP 补全接口的四项能力缺口</h3>
-            <ul class="wwh-list">
-              <li><strong>缺少分支 KV 句柄：</strong> 并行子智能体只能重复预填充 100K 共享前缀，或依赖隐式前缀哈希尽力命中。</li>
-              <li><strong>队头阻塞：</strong> 后台上下文压缩或离线评测会在 FIFO 队列中阻塞交互式对话与实时语音。</li>
-              <li><strong>扇出算力浪费：</strong> Best-of-N 或竞态（race）中落败的分支持续占用 GPU 槽位，直至 HTTP 连接断开。</li>
-              <li><strong>缺少运行时可见性：</strong> 客户端在提交前无法获知队列首词元时延（TTFT）预估或 KV 驻留层级。</li>
-            </ul>
+            <div class="prim-methods">
+              <code>ctx.fork</code><code>ctx.inspect</code><code>ctx.pin</code><code>ctx.hint</code><code>ctx.drop</code>
+            </div>
           </article>
 
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill good">分层架构</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§2.3 · 分离式控制平面</span>
+          <!-- 原语 2：task.* -->
+          <article class="card b-task reveal" data-c="verm">
+            <svg class="corner-glyph" viewBox="0 0 400 400" style="color:var(--vermilion)" aria-hidden="true"><use href="../assets/shapes.svg#double-arch"/></svg>
+            <span class="chip chip-verm"><i class="d"></i>核心原语 2 · 第 8 节</span>
+            <h3>可调度任务（<code>task.*</code>）</h3>
+            <p>
+              五级工作负载类别、<code>0..255</code> 优先级与权限上限钳制、拆分 TTFT/完成截止时间、分块边界抢占及无缺口有界重放。
+            </p>
+            <div class="mini-well prio-ladder" data-prio-mini role="group" aria-label="可点击五级工作负载优先级阶梯">
+              <button type="button" class="prio-rung active" data-prio-cls="interactive" aria-pressed="true"><span class="nm">interactive</span><span class="tr"><i style="width:88%;background:var(--vermilion)"></i></span><span class="num">220</span></button>
+              <button type="button" class="prio-rung" data-prio-cls="control" aria-pressed="false"><span class="nm">control</span><span class="tr"><i style="width:76%;background:var(--sunflower)"></i></span><span class="num">190</span></button>
+              <button type="button" class="prio-rung" data-prio-cls="agent" aria-pressed="false"><span class="nm">agent</span><span class="tr"><i style="width:58%;background:var(--teal)"></i></span><span class="num">140</span></button>
+              <button type="button" class="prio-rung" data-prio-cls="batch" aria-pressed="false"><span class="nm">batch</span><span class="tr"><i style="width:36%;background:var(--rose)"></i></span><span class="num">80</span></button>
+              <button type="button" class="prio-rung" data-prio-cls="background" aria-pressed="false"><span class="nm">background</span><span class="tr"><i style="width:16%;background:var(--faint)"></i></span><span class="num">20</span></button>
+              <div class="prio-detail" data-prio-detail><strong>interactive (220)</strong> · 不可抢占 · 上限 255 · 实时语音与人机交互，可于 4K 分块边界抢占后台预填充。</div>
             </div>
-            <h3>网关与推理引擎职责解耦</h3>
-            <ul class="wwh-list">
-              <li><strong>推理引擎</strong>（<code>dsv41-serve</code>、<code>OminiX-MLX</code>、<code>vLLM</code>、<code>SGLang</code>）负责硬件级排队、分块抢占、三级 KV 分层（L1/L1.5/L2）与张量并行通信。</li>
-              <li><strong>网关</strong>（<code>OminiX-API</code>）负责调用主体鉴权、句柄访问控制列表（ACL）、权限上限、跨副本 KV 亲和路由及 OpenAI HTTP 兼容适配层（§12）。</li>
-              <li><strong>直连或经由网关：</strong> 客户端通过同机 UDS（<code>0600</code> NDJSON）或局域网 WebSocket（<code>/v1/oasp/ws</code>）使用同一套 JSON-RPC 2.0 报文契约。</li>
-            </ul>
+            <div class="prim-methods">
+              <code>task.submit</code><code>task.reprioritize</code><code>task.cancel</code><code>task.attach</code><code>task.pause</code><code>task.resume</code>
+            </div>
           </article>
 
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill ref">执行周期</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">典型智能体会话</span>
+          <!-- 原语 3：group.* -->
+          <article class="card b-group reveal" data-c="sun">
+            <svg class="corner-glyph" viewBox="0 0 400 400" style="color:var(--sunflower)" aria-hidden="true"><use href="../assets/shapes.svg#wave"/></svg>
+            <span class="chip chip-sun"><i class="d"></i>核心原语 3 · 第 9 节</span>
+            <h3>关联多智能体任务组（<code>group.*</code>）</h3>
+            <p>
+              通过 <code>expected_members</code> 或 <code>group.seal</code> 声明显式成员边界。引擎可在竞态胜出后于下一个解码步取消其余兄弟任务，并在已封闭任务组完成率达 75% 时自动为慢尾成员提权。
+            </p>
+            <div class="mini-well" data-group-mini>
+              <div class="group-modes" role="group" aria-label="切换任务组协同策略">
+                <button type="button" class="gm-btn active" data-gm="race" aria-pressed="true">race 竞态</button>
+                <button type="button" class="gm-btn" data-gm="quorum" aria-pressed="false">quorum(k) 法定人数</button>
+                <button type="button" class="gm-btn" data-gm="all" aria-pressed="false">all + 慢尾提权</button>
+              </div>
+              <div class="gm-desc" data-gm-desc>
+                race（竞态）：首个成员成功即决议任务组；引擎在下一个解码步内自动取消所有落败兄弟任务，晚交提交返回 -32014 group_closed。
+              </div>
             </div>
-            <h3>四步会话交互流程</h3>
-            <ul class="wwh-list">
-              <li><strong>1. 握手协商：</strong> <code>oasp/hello</code> 确定 <code>principal_id</code>、<code>engine_epoch_id</code>、能力集及重放限额。</li>
-              <li><strong>2. 预热前缀树：</strong> <code>ctx.fork(warm: "eager")</code> 将共享系统与代码库前缀预热至 L1（重启后可从 L2 NVMe 恢复）。</li>
-              <li><strong>3. 调度与协同：</strong> <code>task.submit</code> 与 <code>group.create</code> 落实截止时间、权限上限、分块抢占与兄弟取消。</li>
-              <li><strong>4. 提示与重连：</strong> <code>ctx.hint("tool_wait")</code> 引导 L1↔L1.5 迁移；<code>task.attach(after_seq)</code> 跨 UDS↔WS 无遗漏重放恢复。</li>
-            </ul>
+            <div class="prim-methods">
+              <code>group.create</code><code>group.seal</code><code>group.status</code><code>group.cancel</code>
+            </div>
+          </article>
+
+          <!-- 原语 4：闭环遥测 -->
+          <article class="card b-tele reveal" data-c="rose">
+            <svg class="corner-glyph" viewBox="0 0 400 400" style="color:var(--rose)" aria-hidden="true"><use href="../assets/shapes.svg#quad"/></svg>
+            <div class="tele-split">
+              <div>
+                <span class="chip chip-rose"><i class="d"></i>核心原语 4 · 第 10 节</span>
+                <h3>闭环引擎状态与 KV 驻留遥测</h3>
+                <p>
+                  不再依靠 HTTP 超时盲猜队列深度：网关与智能体订阅服务端推送的 <code>engine/state</code>
+                  与 <code>kv/residency</code>，实现 KV 亲和路由、过载准入快速拒绝与主动分级迁移。
+                </p>
+                <div class="prim-methods">
+                  <code>engine/state</code><code>engine/state.get</code><code>kv/residency</code>
+                </div>
+              </div>
+              <div class="mini-well" data-tele-live>
+                <div class="tele-grid">
+                  <div class="tele-cell"><span>活跃 GPU 槽位</span><strong style="color:var(--teal-text)">3 / 4</strong></div>
+                  <div class="tele-cell"><span>交互类预估 TTFT</span><strong data-tele-ttft>185 ms</strong></div>
+                  <div class="tele-cell"><span>L1 / L1.5 / L2</span><strong data-tele-tiers>68 / 14 / 22%</strong></div>
+                  <div class="tele-cell"><span>近 1 分钟抢占</span><strong style="color:var(--sunflower-text)">1 次</strong></div>
+                  <div class="tele-cell"><span>wrr_floor 保底</span><strong style="color:var(--teal-text)">已就绪</strong></div>
+                  <div class="tele-cell"><span>overload 过载</span><strong style="color:var(--rose-text)">false</strong></div>
+                </div>
+              </div>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Protocol Comparison -->
-    <section class="section" id="comparison">
+    <!-- ====================================================================
+         夜幕色带 2：实时 GPU 集群互动沙盒
+         ==================================================================== -->
+    <section class="night-band nb-alt nb-arena" id="gpu-arena">
+      <div class="dotgrid" aria-hidden="true"></div>
+      <div class="deco ghost d-quad" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="../assets/shapes.svg#quad"/></svg></div>
+      <div class="deco ghost d-circle" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="../assets/shapes.svg#dot"/></svg></div>
+
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>协议对比：<code>/v1/chat/completions</code>、<code>/v1/responses</code> 与 OASP</h2>
-            <p>
-              网关可将 OpenAI HTTP 接口映射至 OASP 原语（§12.1），现有 SDK 无需改动即可运行，
-              原生智能体直连 OASP 即可获得完整调度与 KV 缓存控制能力。
+            <div class="eyebrow">
+              <svg viewBox="0 0 400 400" style="color:var(--sunflower)" aria-hidden="true"><use href="../assets/shapes.svg#wave"/></svg>
+              <span>实时控制平面互动沙盒</span>
+            </div>
+            <h2><span class="nw">直击 OASP 在</span><span class="nw">真实 GPU 集群上的调度表现。</span></h2>
+            <p class="lede">
+              在 <strong>OASP 1.0</strong> 与 <strong>HTTP / FIFO</strong> 之间即时切换，对比四种典型多智能体并发场景。右侧实时同步输出符合规范的 JSON-RPC 2.0 报文流。
             </p>
           </div>
-          <span class="tag">§2, §12 · 协议对比</span>
+          <span class="tag">4 大典型场景 · 报文实时同步</span>
         </div>
 
-        <div class="table-wrap">
+        <div class="arena-shell reveal">
+          <div class="arena-toolbar">
+            <div class="mode-toggle" role="group" aria-label="协议模式切换">
+              <button type="button" class="active" data-mode="oasp" aria-pressed="true">OASP 1.0 控制平面</button>
+              <button type="button" data-mode="fifo" aria-pressed="false">HTTP / FIFO 无状态队列</button>
+            </div>
+
+            <div class="arena-playback">
+              <button type="button" class="arena-btn primary" data-arena-play>▶ 自动演示</button>
+              <button type="button" class="arena-btn" data-arena-step>下一步 (2/3)</button>
+              <button type="button" class="arena-btn" data-arena-reset>重置</button>
+            </div>
+          </div>
+
+          <div class="scenario-tabs" role="tablist" aria-label="集群测试场景">
+            <button type="button" class="scen-btn active" role="tab" data-scen="voice" aria-selected="true">
+              <span class="scen-num">01 · 分块抢占</span>
+              <span class="scen-title">实时语音打断 40K 后台压缩</span>
+              <span class="scen-sub">4K 分块边界 pause_in_slot · 185 ms</span>
+            </button>
+            <button type="button" class="scen-btn" role="tab" data-scen="race" aria-selected="false">
+              <span class="scen-num">02 · 竞态任务组</span>
+              <span class="scen-title">三路编程多智能体集群</span>
+              <span class="scen-sub">1× ctx.fork 共享 · 兄弟取消与 -32014</span>
+            </button>
+            <button type="button" class="scen-btn" role="tab" data-scen="replay" aria-selected="false">
+              <span class="scen-num">03 · 分级与重放</span>
+              <span class="scen-title">10 秒工具等待与断线重连</span>
+              <span class="scen-sub">L1↔L1.5 迁移 · UDS→WS 原子重放</span>
+            </button>
+            <button type="button" class="scen-btn" role="tab" data-scen="deadline" aria-selected="false">
+              <span class="scen-num">04 · 准入与公平</span>
+              <span class="scen-title">过载快拒与防饥饿保底</span>
+              <span class="scen-sub">28.3 ms -32020 快拒 · wrr_floor 提权</span>
+            </button>
+          </div>
+
+          <div class="arena-hud">
+            <div class="hud-box"><div class="hud-lbl">主请求响应状态</div><div class="hud-val good" data-hud-ttft>185 ms</div></div>
+            <div class="hud-box"><div class="hud-lbl">节省算力 / KV 保留</div><div class="hud-val good" data-hud-saved>12K KV 保留</div></div>
+            <div class="hud-box"><div class="hud-lbl">活跃 GPU 槽位</div><div class="hud-val" data-hud-slots>2 / 4</div></div>
+            <div class="hud-box"><div class="hud-lbl">KV 驻留层级</div><div class="hud-val warn" data-hud-tier>L1 驻留</div></div>
+            <div class="hud-box"><div class="hud-lbl">重放游标 / 状态</div><div class="hud-val rose" data-hud-seq>seq 3</div></div>
+          </div>
+
+          <div class="arena-grid">
+            <div class="gpu-panel">
+              <div class="panel-kicker">
+                <span>硬件执行槽位与三级 KV 缓存层次</span>
+                <span>4 × M5 Ultra RDMA</span>
+              </div>
+
+              <div class="slot-list" data-arena-slots></div>
+
+              <div class="kv-strip" aria-label="三级 KV 缓存占用">
+                <div class="kv-tier hot" data-kv-l1>
+                  <div class="kv-tier-head"><span>L1 GPU 显存</span><strong data-kv-l1-val>52%</strong></div>
+                  <div class="kv-tier-bar"><i data-kv-l1-bar style="width:52%;background:var(--teal)"></i></div>
+                </div>
+                <div class="kv-tier" data-kv-l15>
+                  <div class="kv-tier-head"><span>L1.5 主机内存</span><strong data-kv-l15-val>8%</strong></div>
+                  <div class="kv-tier-bar"><i data-kv-l15-bar style="width:8%;background:var(--sunflower)"></i></div>
+                </div>
+                <div class="kv-tier" data-kv-l2>
+                  <div class="kv-tier-head"><span>L2 NVMe 条带</span><strong data-kv-l2-val>22%</strong></div>
+                  <div class="kv-tier-bar"><i data-kv-l2-bar style="width:22%;background:var(--rose)"></i></div>
+                </div>
+              </div>
+
+              <div class="arena-caption" data-arena-caption></div>
+            </div>
+
+            <div class="wire-panel">
+              <div class="panel-kicker">
+                <span data-arena-wire-title>实时 JSON-RPC 2.0 报文流</span>
+                <span data-arena-wire-proto>oasp/1.0-draft</span>
+              </div>
+              <div class="wire-feed" data-arena-wire aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         区块 2：可交互分层控制平面架构图
+         ==================================================================== -->
+    <section class="sec" id="architecture">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 400 400" style="color:var(--rose)" aria-hidden="true"><use href="../assets/shapes.svg#quad"/></svg>
+              <span>分层控制平面架构 · 第 2.3 节</span>
+            </div>
+            <h2><span class="nw">网关治理与硬件执行，</span><span class="nw">职责清晰解耦。</span></h2>
+            <p class="lede">
+              点击下方架构图中的任意层级，查看网关如何集中负责调用主体鉴权、ACL 上限与 KV 亲和路由，
+              以及推理引擎如何独立掌控分块抢占与 L1/L1.5/L2 分级存储。
+            </p>
+          </div>
+          <span class="tag">可点击架构图 · 查看各层职责</span>
+        </div>
+
+        <div class="diagram-box reveal" role="group" aria-label="可交互 OASP 分层控制平面架构图">
+          <svg viewBox="0 0 1120 350" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A39C"/>
+              </marker>
+              <marker id="arr-verm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#CE412B"/>
+              </marker>
+              <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#CA5879"/>
+              </marker>
+            </defs>
+
+            <!-- 第 1 列：客户端 -->
+            <g class="arch-node" data-arch-node="clients" tabindex="0" role="button" aria-pressed="false" aria-label="查看智能体运行时与客户端详情">
+              <rect x="14" y="18" width="256" height="314" rx="16" fill="var(--s2)" stroke="var(--s3-strong)" stroke-width="1.4"/>
+              <text x="32" y="44" fill="var(--teal-text)" font-family="var(--sans)" font-size="11.5" font-weight="650">01 · 智能体运行时与客户端</text>
+
+              <rect x="30" y="64" width="224" height="58" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="44" y="88" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">编程与多智能体集群</text>
+              <text x="44" y="107" fill="var(--dim)" font-family="var(--mono)" font-size="11">octos · Harbor · 多分支并行</text>
+
+              <rect x="30" y="136" width="224" height="58" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="44" y="160" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">实时语音与交互界面</text>
+              <text x="44" y="179" fill="var(--dim)" font-family="var(--mono)" font-size="11">LLM + ASR + TTS · prio 220</text>
+
+              <rect x="30" y="208" width="224" height="58" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="44" y="232" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">OpenAI 与旧版 SDK</text>
+              <text x="44" y="251" fill="var(--dim)" font-family="var(--mono)" font-size="11">/v1/responses · /v1/ominix/ws</text>
+
+              <text x="32" y="294" fill="var(--faint)" font-family="var(--mono)" font-size="10.5">UDS（0600/0660 NDJSON · 117 µs）</text>
+              <text x="32" y="311" fill="var(--faint)" font-family="var(--mono)" font-size="10.5">WS/WSS（/v1/oasp/ws + 二进制帧）</text>
+            </g>
+
+            <!-- 动态报文流 1 <-> 2 -->
+            <line x1="270" y1="120" x2="346" y2="120" stroke="#16A39C" stroke-width="2.2" class="flow-wire" marker-end="url(#arr-teal)" marker-start="url(#arr-teal)"/>
+            <text x="278" y="108" fill="var(--teal-text)" font-family="var(--mono)" font-size="10.5" font-weight="650">oasp/1.0</text>
+
+            <line x1="270" y1="237" x2="346" y2="237" stroke="#CA5879" stroke-width="1.8" class="flow-wire" marker-end="url(#arr-rose)"/>
+            <text x="278" y="226" fill="var(--rose-text)" font-family="var(--sans)" font-size="10.5">兼容适配</text>
+
+            <!-- 第 2 列：网关 / 元调度器 -->
+            <g class="arch-node selected" data-arch-node="gateway" tabindex="0" role="button" aria-pressed="true" aria-label="查看网关与元调度器详情">
+              <rect x="352" y="18" width="318" height="314" rx="16" fill="var(--s2)" stroke="var(--s3-strong)" stroke-width="1.4"/>
+              <text x="370" y="44" fill="var(--sunflower-text)" font-family="var(--sans)" font-size="11.5" font-weight="700">02 · 网关 / 元调度器（OminiX-API）</text>
+
+              <rect x="370" y="64" width="282" height="52" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="384" y="86" fill="var(--bright)" font-family="var(--sans)" font-size="13" font-weight="650">调用主体、ACL 与权限上限（§4）</text>
+              <text x="384" y="104" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">SO_PEERCRED · Bearer · 钳制 / -32003</text>
+
+              <rect x="370" y="128" width="282" height="56" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="384" y="150" fill="var(--bright)" font-family="var(--sans)" font-size="13" font-weight="650">会话与任务组协调器（§6、§9）</text>
+              <text x="384" y="168" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">幂等表 · 有界重放 · seal/race/quorum</text>
+
+              <rect x="370" y="196" width="282" height="56" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="384" y="218" fill="var(--bright)" font-family="var(--sans)" font-size="13" font-weight="650">KV 亲和路由与兼容适配层（§12）</text>
+              <text x="384" y="236" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">kv/residency · store×cache_retention</text>
+
+              <rect x="370" y="264" width="282" height="48" rx="10" fill="var(--teal-soft)" stroke="#16A39C" stroke-opacity="0.5"/>
+              <text x="384" y="285" fill="var(--bright)" font-family="var(--mono)" font-size="11" font-weight="650">纪元 ep_1796256800 · L0 / L1 / L2</text>
+              <text x="384" y="302" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">重放 2,048 事件 / 300 s · 幂等 900 s</text>
+            </g>
+
+            <!-- 动态报文流 2 <-> 3 -->
+            <line x1="670" y1="95" x2="758" y2="95" stroke="#CE412B" stroke-width="2" class="flow-wire" marker-end="url(#arr-verm)"/>
+            <line x1="670" y1="175" x2="758" y2="175" stroke="#16A39C" stroke-width="2" class="flow-wire-rev" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+            <line x1="670" y1="255" x2="758" y2="255" stroke="#CA5879" stroke-width="1.8" class="flow-wire-rev" marker-start="url(#arr-rose)"/>
+            <text x="678" y="84" fill="var(--vermilion-text)" font-family="var(--mono)" font-size="10.5" font-weight="600">dispatch</text>
+            <text x="674" y="164" fill="var(--teal-text)" font-family="var(--mono)" font-size="10.5" font-weight="600">engine/state</text>
+            <text x="674" y="244" fill="var(--rose-text)" font-family="var(--mono)" font-size="10.5" font-weight="600">kv/residency</text>
+
+            <!-- 第 3 列：硬件推理引擎 -->
+            <g class="arch-node" data-arch-node="engine" tabindex="0" role="button" aria-pressed="false" aria-label="查看硬件推理引擎详情">
+              <rect x="764" y="18" width="342" height="314" rx="16" fill="var(--s2)" stroke="var(--s3-strong)" stroke-width="1.4"/>
+              <text x="782" y="44" fill="var(--teal-text)" font-family="var(--sans)" font-size="11.5" font-weight="700">03 · 硬件推理引擎层</text>
+
+              <rect x="780" y="64" width="310" height="76" rx="10" fill="var(--s1)" stroke="#16A39C" stroke-opacity="0.55"/>
+              <text x="794" y="86" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">dsv41-serve（4× Mac Studio RDMA）</text>
+              <text x="794" y="105" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">Priority/EDF · wrr_floor · pause_in_slot</text>
+              <text x="794" y="123" fill="var(--teal-text)" font-family="var(--mono)" font-size="10.5">L1 显存 ↔ L1.5 内存 ↔ L2 NVMe 条带</text>
+
+              <rect x="780" y="152" width="310" height="72" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="794" y="174" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">OminiX-MLX（统一多模态引擎）</text>
+              <text x="794" y="193" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">LLM · VLM · ASR · TTS · 向量嵌入</text>
+              <text x="794" y="211" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">shm:// 零拷贝共享内存 · 统一 GPU 仲裁</text>
+
+              <rect x="780" y="236" width="310" height="76" rx="10" fill="var(--s1)" stroke="var(--s3)"/>
+              <text x="794" y="258" fill="var(--bright)" font-family="var(--sans)" font-size="13.5" font-weight="650">SGLang / vLLM / llama.cpp 后端</text>
+              <text x="794" y="277" fill="var(--dim)" font-family="var(--mono)" font-size="10.5">原生 OASP UDS 或轻量级桥接进程</text>
+              <text x="794" y="295" fill="var(--faint)" font-family="var(--mono)" font-size="10.5">渐进支持 L0 → L1 → L2 协议能力集</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="arch-inspector reveal" aria-live="polite">
+          <div class="arch-ins-left">
+            <div class="arch-ins-title">
+              <span data-arch-title>网关 / 元调度器（OminiX-API）</span>
+            </div>
+            <p class="arch-ins-body" data-arch-body></p>
+          </div>
+          <div class="arch-ins-meta">
+            <span class="pill accent" data-arch-sec>§2.3, §4, §12</span>
+            <span class="pill warn" data-arch-badge>ACL 上限 · KV 亲和路由</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         区块 3：硬件实测基准与可视化柱状对比
+         ==================================================================== -->
+    <section class="sec alt" id="benchmarks">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 200 200" style="color:var(--vermilion)" aria-hidden="true"><use href="../assets/shapes.svg#dot"/></svg>
+              <span>附录 A · 参考实现硬件实测报告</span>
+            </div>
+            <h2><span class="nw">4 台 Mac Studio M5 Ultra</span> <span class="nw">端到端实测结果。</span></h2>
+            <p class="lede">
+              基于 4 × Mac Studio M5 Ultra（单机 256 GB 统一内存、Thunderbolt 5 RDMA、DeepSeek-V4.1-Flash）
+              运行 <code>OminiX-API</code> 与 <code>dsv41-serve</code> 的第一阶段实测数据。
+            </p>
+          </div>
+          <span class="tag">4,213 次实网请求 · 0 集群故障</span>
+        </div>
+
+        <div class="bench-card reveal">
+          <div class="bench-group">
+            <p class="bench-group-head"><i style="background:var(--vermilion)"></i>40K 后台预填充并发下的实时语音首词元时延（TTFT · 毫秒 · 越低越好）</p>
+            <div class="bench-bars">
+              <div class="bench-row">
+                <div class="bench-lbl">Chat Completions<small>无优先级 FIFO 队列</small></div>
+                <div class="bench-track"><div class="bench-fill verm" data-animate-bar style="width:96%">4,200 ms</div></div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">Responses API<small>缺少分块边界抢占</small></div>
+                <div class="bench-track"><div class="bench-fill muted" data-animate-bar style="width:93.7%">4,100 ms</div></div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">OASP 1.0<small>4K 分块 pause_in_slot</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill teal short-bar" data-animate-bar style="width:4.4%;min-width:14px"></div>
+                  <span class="bench-out-val">185 ms · 首词元提速 22.7×</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-group">
+            <p class="bench-group-head"><i style="background:var(--teal)"></i>三路共享代码库扇出预填充词元量（tokens · 越低越好）</p>
+            <div class="bench-bars">
+              <div class="bench-row">
+                <div class="bench-lbl">Chat / Responses<small>三路独立重复预填充</small></div>
+                <div class="bench-track"><div class="bench-fill rose" data-animate-bar style="width:96%">42,900 tok</div></div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">OASP 1.0 ctx.fork<small>一次预热 + 三路增量</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill teal" data-animate-bar style="width:33.4%;min-width:116px">14,900 tok</div>
+                  <span class="bench-out-val">预填充减少 2.88×</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-group">
+            <p class="bench-group-head"><i style="background:var(--sunflower)"></i>控制平面开销与故障恢复时延（毫秒 · p50 按真实比例绘制）</p>
+            <div class="bench-bars">
+              <div class="bench-row">
+                <div class="bench-lbl">UDS ctx.inspect<small>同机 NDJSON 往返</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill teal short-bar" data-animate-bar style="width:1.4%;min-width:10px"></div>
+                  <span class="bench-out-val">0.117 ms（117 µs · 目标 &lt; 250 µs）</span>
+                </div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">L2 NVMe KV 恢复<small>重启后恢复 3,918 词元</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill sun" data-animate-bar style="width:94.9%">28.0 ms · 毫秒级加载</div>
+                </div>
+              </div>
+              <div class="bench-row">
+                <div class="bench-lbl">截止时间准入快拒<small>-32020 快速拒绝</small></div>
+                <div class="bench-track">
+                  <div class="bench-fill rose" data-animate-bar style="width:96%">28.3 ms · 零槽位消耗</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap reveal">
           <table>
             <thead>
               <tr>
-                <th>能力维度</th>
+                <th>功能验证项目</th>
+                <th>协议能力集</th>
+                <th>硬件实测结果</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>pause_in_slot</code> 分块抢占（交互请求 vs 10 分块后台预填充）</td>
+                <td class="mono">oasp.sched.v1</td>
+                <td>交互请求 <strong>1,659 ms</strong> 完成；后台任务断点恢复零重算（总耗时 5,858 ms）</td>
+                <td><span class="pill good">通过</span></td>
+              </tr>
+              <tr>
+                <td><code>race</code> 任务组引擎内取消兄弟任务与晚交拒绝</td>
+                <td class="mono">oasp.group.v1</td>
+                <td>胜出者完成后引擎内取消 <strong>2 个兄弟任务</strong>；第 4 路晚交返回 <code>-32014</code></td>
+                <td><span class="pill good">通过</span></td>
+              </tr>
+              <tr>
+                <td>跨传输通道 UDS → 局域网 WS <code>task.attach</code> 原子重放</td>
+                <td class="mono">oasp.core.v1</td>
+                <td>经 <code>/v1/oasp/ws</code> 零缺口、零重复重放 <strong>4 条 UDS 事件</strong></td>
+                <td><span class="pill good">通过</span></td>
+              </tr>
+              <tr>
+                <td><code>ctx.drop(cascade: true)</code> 子树级联释放</td>
+                <td class="mono">oasp.core.v1</td>
+                <td>原子释放 <strong>3 个上下文句柄</strong></td>
+                <td><span class="pill good">通过</span></td>
+              </tr>
+              <tr>
+                <td>自动化一致性测试与线上多智能体压力验证</td>
+                <td class="mono">L0 + L1</td>
+                <td><strong>28/28</strong> 网关测试 + <strong>32/32</strong> 引擎测试 · 4,213 次实网请求 KV 命中率 <strong>94.5%–98.4%</strong></td>
+                <td><span class="pill good">通过</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         区块 4：三代协议横向对比（青色拱形高亮列）
+         ==================================================================== -->
+    <section class="sec" id="comparison">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="../assets/shapes.svg#dot"/></svg>
+              <span>协议横向对比 · 第 2 节与第 12 节</span>
+            </div>
+            <h2><span class="nw">不止于 HTTP 文本补全接口，</span><span class="nw">而是完整控制平面。</span></h2>
+            <p class="lede">
+              网关可将 OpenAI HTTP 接口映射至 OASP 原语（§12.1），既有 SDK 无需改动即可继续运行，
+              原生多智能体运行时则可直连获得精细 KV 缓存与硬件调度控制权。
+            </p>
+          </div>
+          <span class="tag">分层兼容共存</span>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table>
+            <thead>
+              <tr>
+                <th>核心能力维度</th>
                 <th><code>/v1/chat/completions</code></th>
                 <th><code>/v1/responses</code></th>
                 <th class="col-oasp"><code>OASP（oasp/1.0-draft）</code></th>
@@ -214,57 +712,57 @@
             <tbody>
               <tr>
                 <td><strong>核心定位</strong></td>
-                <td>无状态单轮云端接口</td>
-                <td>有状态线性单智能体循环</td>
-                <td class="col-oasp"><strong>本地与集群推理引擎控制平面</strong></td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>无状态单轮云端补全</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>线性有状态单智能体循环</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span><strong>本地与集群级推理控制平面</strong></td>
               </tr>
               <tr>
                 <td><strong>传输与分帧</strong></td>
-                <td>HTTP POST + SSE（每请求单流）</td>
-                <td>HTTP POST + SSE（可选 WS）</td>
-                <td class="col-oasp">多路复用 JSON-RPC 2.0，支持 <strong>UDS</strong> 与 <strong>WS 二进制帧</strong></td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>HTTP POST + SSE（单流）</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>HTTP POST + SSE / WS</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>多路复用 JSON-RPC 2.0（<strong>UDS 与 WS + 二进制帧</strong>）</td>
               </tr>
               <tr>
                 <td><strong>上下文拓扑</strong></td>
-                <td>每轮重发完整消息列表</td>
-                <td>基于 <code>previous_response_id</code> 的线性链</td>
-                <td class="col-oasp"><strong>显式分支 KV 树</strong>（<code>ctx.fork</code>、<code>ctx.drop(cascade)</code>）</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>每轮重发完整消息数组</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>单线程线性链</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span><strong>分支 KV 上下文树</strong>（<code>ctx.fork</code>、<code>cascade</code>）</td>
               </tr>
               <tr>
                 <td><strong>KV 缓存控制</strong></td>
-                <td>隐式前缀哈希尽力命中</td>
-                <td>不透明 <code>prompt_cache_key</code> 提示</td>
-                <td class="col-oasp">边界裁剪预热、<code>ctx.pin</code> 锁定、<code>ctx.hint</code>、L1/L1.5/L2 分层</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>隐式尽力前缀哈希</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>不透明缓存键提示</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>BPE 裁剪预热、<code>ctx.pin</code>、<code>ctx.hint</code>、L1/L1.5/L2</td>
               </tr>
               <tr>
                 <td><strong>优先级与公平性</strong></td>
-                <td>仅先到先服务（FIFO）</td>
-                <td>粗粒度云端 <code>service_tier</code></td>
-                <td class="col-oasp"><strong>5 级工作负载类别</strong>、<code>0..255</code> 优先级、<code>wrr_floor</code> 防饥饿保底</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>仅先入先出 FIFO 队列</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>粗粒度 <code>service_tier</code></td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span><strong>5 级类别</strong>、<code>0..255</code>、<code>wrr_floor</code> 防饥饿保底</td>
               </tr>
               <tr>
                 <td><strong>截止时间与抢占</strong></td>
-                <td>仅客户端 HTTP 超时</td>
-                <td>仅客户端 HTTP 超时</td>
-                <td class="col-oasp">拆分 TTFT/完成截止时间（<code>-32020</code>）、分块预填充抢占</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>仅客户端 HTTP 超时</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>仅客户端 HTTP 超时</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>拆分 TTFT/完成截止时间（<code>-32020</code>）与分块抢占</td>
               </tr>
               <tr>
                 <td><strong>多智能体任务组</strong></td>
-                <td>彼此孤立的 HTTP 请求</td>
-                <td>彼此孤立的 HTTP 请求</td>
-                <td class="col-oasp"><code>all</code> / <code>quorum</code> / <code>race</code>、<code>group.seal</code>、引擎内兄弟取消</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>相互独立的 HTTP 请求</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>相互独立的 HTTP 请求</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span><code>all</code> / <code>quorum</code> / <code>race</code>、<code>group.seal</code>、兄弟取消</td>
               </tr>
               <tr>
-                <td><strong>重放与幂等性</strong></td>
-                <td>不支持断线重放或幂等</td>
-                <td>后台轮询 / 序号续读</td>
-                <td class="col-oasp">原子 <code>task.attach</code> 重放、<code>idempotency_key</code>、<code>engine_epoch_id</code></td>
+                <td><strong>断线重放与幂等</strong></td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>无流恢复与幂等机制</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>后台轮询与序号续传</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>原子 <code>task.attach</code> 重放、<code>idempotency_key</code> 与纪元</td>
               </tr>
               <tr>
                 <td><strong>遥测、ACL 与媒体</strong></td>
-                <td>事后 <code>usage</code>、API Key、Base64</td>
-                <td>事后 <code>usage</code>、API Key、文件上传</td>
-                <td class="col-oasp">实时 <code>engine/state</code>、内核 <code>SO_PEERCRED</code> ACL、<code>shm://</code> 媒体</td>
+                <td><span class="cap-dot cap-no" aria-hidden="true"></span>事后统计、Base64</td>
+                <td><span class="cap-dot cap-part" aria-hidden="true"></span>事后统计、文件接口</td>
+                <td class="col-oasp"><span class="cap-dot cap-yes" aria-hidden="true"></span>实时 <code>engine/state</code>、内核 <code>SO_PEERCRED</code>、<code>shm://</code></td>
               </tr>
             </tbody>
           </table>
@@ -272,270 +770,120 @@
       </div>
     </section>
 
-    <!-- Split Control Plane Architecture -->
-    <section class="section" id="architecture">
+    <!-- ====================================================================
+         区块 5：报文浏览器 + 60 秒快速接入终端
+         ==================================================================== -->
+    <section class="sec alt" id="wire-explorer">
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>分离式控制平面架构</h2>
-            <p>
-              网关负责调用主体认证、ACL 权限上限、跨副本 KV 亲和路由与 OpenAI 兼容适配层；
-              推理引擎专注优先级/EDF 排队、分块抢占与 KV 分级驻留。
+            <div class="eyebrow">
+              <svg viewBox="0 0 400 400" style="color:var(--sunflower)" aria-hidden="true"><use href="../assets/shapes.svg#wave"/></svg>
+              <span>协议报文浏览器与快速接入指南</span>
+            </div>
+            <h2><span class="nw">逐帧查验线路格式，</span><span class="nw">60 秒跑通会话。</span></h2>
+            <p class="lede">
+              下方全部 JSON-RPC 2.0 示例均与 <code>OminiX-API</code> 及 <code>dsv41-serve</code> 参考实现一致，
+              并附带可直接运行的客户端接入代码。
             </p>
           </div>
-          <span class="tag">§2.3 · 分离式控制平面</span>
+          <a class="btn-outline btn-sm" href="schema.html">查看全部 19 个方法 →</a>
         </div>
 
-        <div class="diagram-box" role="img" aria-label="OASP 分离式控制平面架构图：智能体运行时通过 UDS 或 WebSocket 连接到 OminiX-API 元调度网关与底层推理引擎">
-          <svg viewBox="0 0 1120 350" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff8067"/>
-              </marker>
-              <marker id="arr-ref" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#a9b6ef"/>
-              </marker>
-              <marker id="arr-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9ad7b4"/>
-              </marker>
-            </defs>
+        <div class="tabs reveal" role="tablist" aria-label="协议报文示例" data-wire-tabs></div>
 
-            <!-- Column 1: Clients -->
-            <rect x="14" y="18" width="250" height="314" rx="12" fill="var(--bg-elev)" stroke="var(--line)" stroke-width="1.2"/>
-            <text x="32" y="44" fill="var(--muted)" font-family="var(--sans)" font-size="11.5" font-weight="600">智能体运行时与客户端</text>
-
-            <rect x="30" y="64" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="44" y="88" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">编程与多智能体集群</text>
-            <text x="44" y="107" fill="var(--muted)" font-family="var(--mono)" font-size="11">octos · Harbor · 多分支探索</text>
-
-            <rect x="30" y="136" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="44" y="160" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">实时语音 / 交互界面</text>
-            <text x="44" y="179" fill="var(--muted)" font-family="var(--mono)" font-size="11">LLM + ASR + TTS · prio 220</text>
-
-            <rect x="30" y="208" width="218" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="44" y="232" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">OpenAI / 遗留 SDK</text>
-            <text x="44" y="251" fill="var(--muted)" font-family="var(--mono)" font-size="11">/v1/responses · /v1/ominix/ws</text>
-
-            <text x="32" y="294" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">UDS（0600/0660 NDJSON）</text>
-            <text x="32" y="311" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">WS/WSS（/v1/oasp/ws + 二进制）</text>
-
-            <!-- Arrows Col 1 -> Col 2 -->
-            <line x1="264" y1="120" x2="344" y2="120" stroke="#ff8067" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
-            <text x="272" y="110" fill="#ff9e88" font-family="var(--mono)" font-size="10.5" font-weight="600">oasp/1.0</text>
-
-            <line x1="264" y1="237" x2="344" y2="237" stroke="#a9b6ef" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-ref)"/>
-            <text x="278" y="227" fill="#a9b6ef" font-family="var(--sans)" font-size="10.5">兼容适配</text>
-
-            <!-- Column 2: Gateway / Meta-Scheduler -->
-            <rect x="350" y="18" width="320" height="314" rx="12" fill="var(--bg-elev)" stroke="#ff8067" stroke-opacity="0.55" stroke-width="1.4"/>
-            <text x="368" y="44" fill="#ff9e88" font-family="var(--sans)" font-size="11.5" font-weight="700">网关 / 元调度器（OminiX-API）</text>
-
-            <rect x="368" y="64" width="284" height="52" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="382" y="86" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">调用主体、ACL 与权限上限（§4）</text>
-            <text x="382" y="104" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">SO_PEERCRED · Bearer · clamp / -32003</text>
-
-            <rect x="368" y="128" width="284" height="56" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="382" y="150" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">会话与任务组协调器（§6, §9）</text>
-            <text x="382" y="168" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">幂等去重 · 有界重放 · seal/race/quorum</text>
-
-            <rect x="368" y="196" width="284" height="56" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="382" y="218" fill="var(--ink)" font-family="var(--sans)" font-size="13" font-weight="650">KV 亲和路由与兼容适配层（§12）</text>
-            <text x="382" y="236" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">kv/residency · store×cache_retention 矩阵</text>
-
-            <rect x="368" y="264" width="284" height="48" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-opacity="0.45"/>
-            <text x="382" y="285" fill="var(--ink)" font-family="var(--mono)" font-size="11" font-weight="650">Epoch: ep_1796256800 · L0 / L1 / L2</text>
-            <text x="382" y="302" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">重放 2,048 条 / 300s · 幂等 900s</text>
-
-            <!-- Arrows Col 2 -> Col 3 -->
-            <line x1="670" y1="95" x2="758" y2="95" stroke="#ff8067" stroke-width="1.8" marker-end="url(#arr)"/>
-            <line x1="670" y1="175" x2="758" y2="175" stroke="#9ad7b4" stroke-width="1.8" marker-start="url(#arr-good)" marker-end="url(#arr-good)"/>
-            <line x1="670" y1="255" x2="758" y2="255" stroke="#a9b6ef" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ref)"/>
-            <text x="684" y="85" fill="#ff9e88" font-family="var(--sans)" font-size="10.5">任务派发</text>
-            <text x="676" y="165" fill="#9ad7b4" font-family="var(--mono)" font-size="10">engine/state</text>
-            <text x="676" y="245" fill="#a9b6ef" font-family="var(--mono)" font-size="10">kv/residency</text>
-
-            <!-- Column 3: Inference Engines -->
-            <rect x="764" y="18" width="342" height="314" rx="12" fill="var(--bg-elev)" stroke="var(--line)" stroke-width="1.2"/>
-            <text x="782" y="44" fill="#9ad7b4" font-family="var(--sans)" font-size="11.5" font-weight="700">硬件推理引擎层</text>
-
-            <rect x="780" y="64" width="310" height="76" rx="8" fill="var(--panel)" stroke="#9ad7b4" stroke-opacity="0.55"/>
-            <text x="794" y="86" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">dsv41-serve（4× Mac Studio RDMA）</text>
-            <text x="794" y="105" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">Priority/EDF · wrr_floor · pause_in_slot</text>
-            <text x="794" y="123" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">L1 GPU ↔ L1.5 RAM ↔ L2 NVMe 条带缓存</text>
-
-            <rect x="780" y="152" width="310" height="72" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="794" y="174" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">OminiX-MLX（统一多模态引擎）</text>
-            <text x="794" y="193" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">LLM · VLM · ASR · TTS · Embeddings</text>
-            <text x="794" y="211" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">shm:// 零拷贝媒体 · 统一 GPU 仲裁</text>
-
-            <rect x="780" y="236" width="310" height="76" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/>
-            <text x="794" y="258" fill="var(--ink)" font-family="var(--sans)" font-size="13.5" font-weight="650">SGLang / vLLM / llama.cpp 后端</text>
-            <text x="794" y="277" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">原生 OASP UDS 或轻量桥接工作进程</text>
-            <text x="794" y="295" fill="var(--quiet)" font-family="var(--mono)" font-size="10.5">按 L0 → L1 → L2 协议能力集逐步接入</text>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- The Four Core Primitives -->
-    <section class="section" id="primitives">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2>四大核心协议原语</h2>
-            <p>
-              四个正交的 JSON-RPC 2.0 命名空间分别覆盖显存句柄、任务调度、关联任务组与闭环引擎遥测。
-            </p>
-          </div>
-          <span class="tag">§7 – §10 · 规范接口面</span>
-        </div>
-
-        <div class="grid-4">
-          <article class="card prim-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="pill good">原语 1</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§7</span>
-            </div>
-            <h3>上下文树（<code>ctx.*</code>）</h3>
-            <p>
-              不可变、带 ACL 作用域的 KV 前缀句柄，支持 BPE 边界裁剪预热、精确 <code>token_count</code>、
-              驻留锁定租约、分层提示与级联释放。
-            </p>
-            <div class="prim-methods">
-              <code>ctx.fork</code>
-              <code>ctx.inspect</code>
-              <code>ctx.pin</code>
-              <code>ctx.hint</code>
-              <code>ctx.drop</code>
-            </div>
-          </article>
-
-          <article class="card prim-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="pill accent">原语 2</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§8</span>
-            </div>
-            <h3>可调度任务（<code>task.*</code>）</h3>
-            <p>
-              五级工作负载类别、<code>0..255</code> 优先级与上限钳制、拆分的首词元与完成截止时间、
-              分块抢占、提交幂等与有界事件重放。
-            </p>
-            <div class="prim-methods">
-              <code>task.submit</code>
-              <code>task.reprioritize</code>
-              <code>task.cancel</code>
-              <code>task.attach</code>
-            </div>
-          </article>
-
-          <article class="card prim-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="pill ref">原语 3</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§9</span>
-            </div>
-            <h3>关联任务组（<code>group.*</code>）</h3>
-            <p>
-              面向 <code>all</code>、<code>quorum(k)</code> 与 <code>race</code> 的显式成员边界
-              （<code>expected_members</code> 或 <code>group.seal</code>），支持引擎内兄弟取消与慢尾任务提权。
-            </p>
-            <div class="prim-methods">
-              <code>group.create</code>
-              <code>group.seal</code>
-              <code>group.status</code>
-              <code>group.cancel</code>
-            </div>
-          </article>
-
-          <article class="card prim-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="pill warn">原语 4</span>
-              <span class="mono" style="font-size:11px;color:var(--quiet)">§10</span>
-            </div>
-            <h3>闭环引擎遥测</h3>
-            <p>
-              服务端周期推送 <code>engine/state</code>（分档 TTFT 预估、槽位占用、抢占与防饥饿提权计数、过载标志）
-              及 <code>kv/residency</code> 分层变更通知。
-            </p>
-            <div class="prim-methods">
-              <code>engine/state</code>
-              <code>engine/state.get</code>
-              <code>kv/residency</code>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive Wire Explorer -->
-    <section class="section" id="wire-explorer">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2>交互式 JSON-RPC 2.0 报文浏览器</h2>
-            <p>
-              在线检视 <code>oasp/1.0-draft</code> 协议请求与响应示例。以下报文均与参考实现
-              <code>OminiX-API</code> 及 <code>dsv41-serve</code> 的实际报文契约一致。
-            </p>
-          </div>
-          <span class="tag">§3, §5 – §10 · 协议报文</span>
-        </div>
-
-        <div class="tabs" role="tablist" aria-label="报文示例" data-wire-tabs></div>
-
-        <div class="card" style="margin-top:14px">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px">
+        <div class="card reveal" style="margin-top:16px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:16px">
             <div>
-              <h3 data-wire-title style="margin-bottom:4px">连接握手与能力协商</h3>
+              <h3 data-wire-title style="margin:0 0 6px">连接握手与能力协商</h3>
               <p data-wire-summary></p>
             </div>
-            <a class="btn-ghost" href="schema.html">浏览全部 19 个方法 →</a>
           </div>
           <div class="grid-2">
             <div class="code-wrap">
               <div class="code-bar">
-                <span>客户端 → 服务端（JSON-RPC 2.0 请求）</span>
+                <span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>客户端 → 服务端（JSON-RPC 2.0 请求）</span></span>
                 <button type="button" class="copy-btn">复制</button>
               </div>
               <pre class="code" data-wire-req></pre>
             </div>
             <div class="code-wrap">
               <div class="code-bar">
-                <span>服务端 → 客户端（JSON-RPC 2.0 响应）</span>
+                <span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>服务端 → 客户端（JSON-RPC 2.0 响应）</span></span>
                 <button type="button" class="copy-btn">复制</button>
               </div>
               <pre class="code" data-wire-res></pre>
             </div>
           </div>
         </div>
+
+        <div id="quickstart" class="reveal" style="margin-top:34px">
+          <div class="stepper" aria-label="三步接入流程">
+            <div class="step-item"><span class="step-num" style="background:var(--teal)">1</span><span>发送 <code>oasp/hello</code> 握手协商</span></div>
+            <span class="step-ln" aria-hidden="true"></span>
+            <div class="step-item"><span class="step-num" style="background:var(--sunflower)">2</span><span>调用 <code>ctx.fork</code> 预热共享前缀</span></div>
+            <span class="step-ln" aria-hidden="true"></span>
+            <div class="step-item"><span class="step-num" style="background:var(--rose)">3</span><span>通过 <code>task.submit</code> 调度执行</span></div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="快速接入代码语言" style="margin-bottom:12px">
+            <button type="button" role="tab" data-qs-tab="python" aria-selected="true" class="active">Python 异步 UDS</button>
+            <button type="button" role="tab" data-qs-tab="ws" aria-selected="false">WebSocket / 局域网</button>
+            <button type="button" role="tab" data-qs-tab="openai" aria-selected="false">/v1/responses 适配层</button>
+            <button type="button" role="tab" data-qs-tab="conformance" aria-selected="false">M1 一致性验证 CLI</button>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span data-qs-label>python3 · async UDS client (stdlib only)</span></span>
+              <button type="button" class="copy-btn">复制</button>
+            </div>
+            <pre class="code" data-qs-code></pre>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Interactive Scheduler & Ceiling Simulator -->
-    <section class="section" id="sched-sim">
+    <!-- ====================================================================
+         区块 6：交互式调度器与权限上限演算器
+         ==================================================================== -->
+    <section class="sec" id="sched-sim">
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>交互式调度器与权限上限模拟器</h2>
-            <p>
-              演练 §4.3 调用主体优先级上限钳制、§8.3 拆分截止时间快速拒绝，以及 §11.1–11.2
-              <code>eff_prio</code> 计算与加权轮询防饥饿保底机制（<code>wrr_floor</code>）的联合行为。
+            <div class="eyebrow">
+              <svg viewBox="0 0 400 400" style="color:var(--vermilion)" aria-hidden="true"><use href="../assets/shapes.svg#double-arch"/></svg>
+              <span>规范调度算法演算 · 第 4.3、8.3、11 节</span>
+            </div>
+            <h2><span class="nw">验证权限上限钳制、</span><span class="nw">截止时间快拒与防饥饿保底。</span></h2>
+            <p class="lede">
+              点击一键预设场景或自由调整参数，实时验证第 4.3 节 ACL 钳制、第 8.3 节
+              <code>-32020</code> 拆分截止时间快拒以及第 11.1–11.2 节有效优先级计算公式。
             </p>
           </div>
-          <span class="tag">§4.3, §8.3, §11 · 规范算法</span>
+          <span class="tag">实时 §11 公式演算</span>
         </div>
 
-        <div class="card">
+        <div class="card reveal">
+          <div class="preset-pills" role="group" aria-label="一键预设测试场景">
+            <button type="button" class="preset-btn" data-sim-preset="voice" aria-pressed="false">实时语音（220）</button>
+            <button type="button" class="preset-btn" data-sim-preset="clamped" aria-pressed="false">越权子智能体（240 → 180）</button>
+            <button type="button" class="preset-btn" data-sim-preset="shed" aria-pressed="false">截止时间快拒（-32020）</button>
+            <button type="button" class="preset-btn" data-sim-preset="wrr" aria-pressed="false">wrr_floor 防饥饿提权</button>
+            <button type="button" class="preset-btn" data-sim-preset="straggler" aria-pressed="false">封闭任务组慢尾提权（+25）</button>
+          </div>
+
           <div class="sim-grid">
             <div>
               <div class="sim-controls">
                 <div class="field">
                   <label for="sim-class">工作负载类别（class）</label>
                   <select id="sim-class">
-                    <option value="interactive">interactive（交互 · 220）</option>
-                    <option value="control">control（控制 · 190）</option>
-                    <option value="agent" selected>agent（智能体 · 140）</option>
-                    <option value="batch">batch（批处理 · 80）</option>
-                    <option value="background">background（后台 · 20）</option>
+                    <option value="interactive">interactive（默认 220）</option>
+                    <option value="control">control（默认 190）</option>
+                    <option value="agent" selected>agent（默认 140）</option>
+                    <option value="batch">batch（默认 80）</option>
+                    <option value="background">background（默认 20）</option>
                   </select>
                 </div>
                 <div class="field">
@@ -547,29 +895,29 @@
                   <input id="sim-ceiling" type="number" min="0" max="255" value="180">
                 </div>
                 <div class="field">
-                  <label for="sim-policy">超时策略（deadline_policy）</label>
+                  <label for="sim-policy">截止时间策略（deadline_policy）</label>
                   <select id="sim-policy">
-                    <option value="best_effort">best_effort（仅 EDF 提权）</option>
-                    <option value="drop_if_missed" selected>drop_if_missed（快速拒绝 -32020）</option>
-                    <option value="abort_if_missed">abort_if_missed（准入+解码中止）</option>
+                    <option value="best_effort">best_effort（仅 EDF 排序）</option>
+                    <option value="drop_if_missed" selected>drop_if_missed（返回 -32020）</option>
+                    <option value="abort_if_missed">abort_if_missed</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="sim-ttft">首词元截止时间 ttft_deadline_ms</label>
+                  <label for="sim-ttft">ttft_deadline_ms（0 表示不限）</label>
                   <input id="sim-ttft" type="number" min="0" max="60000" step="50" value="1000">
                 </div>
                 <div class="field">
-                  <label for="sim-est">引擎预估 TTFT estimated_ttft_ms</label>
+                  <label for="sim-est">引擎当前预估 estimated_ttft_ms</label>
                   <input id="sim-est" type="number" min="0" max="60000" step="50" value="650">
                 </div>
                 <div class="field" style="grid-column:span 2">
-                  <label for="sim-wait">队列等待时长：<span data-sim-wait-val style="color:var(--ink)">3 秒</span>（≥ 10 秒触发 wrr_floor 防饥饿保底）</label>
+                  <label for="sim-wait">队列等待时长：<span data-sim-wait-val style="color:var(--bright)">3 秒</span>（≥ 10 秒触发 wrr_floor 防饥饿保底）</label>
                   <input id="sim-wait" type="range" min="0" max="15" step="1" value="3">
                 </div>
-                <div class="field" style="grid-column:span 2;flex-direction:row;align-items:center;gap:9px">
-                  <input id="sim-straggler" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent)">
-                  <label for="sim-straggler" style="text-transform:none;font-size:12.5px;color:var(--ink);cursor:pointer">
-                    启用任务组 <code>straggler_boost</code>（已封闭且完成 ≥ 75% → +25 慢尾任务提权）
+                <div class="field" style="grid-column:span 2;flex-direction:row;align-items:center;gap:10px">
+                  <input id="sim-straggler" type="checkbox" style="width:16px;height:16px;accent-color:var(--teal)">
+                  <label for="sim-straggler" style="font-family:var(--sans);font-size:13.5px;color:var(--bright);cursor:pointer;letter-spacing:0">
+                    启用任务组 <code>straggler_boost</code>（已封闭且完成率 ≥ 75% → +25 慢尾提权）
                   </label>
                 </div>
               </div>
@@ -578,7 +926,7 @@
             <div class="sim-out">
               <div class="sim-verdict">
                 <div>
-                  <div class="kpi-label">调度评估结果 / 有效优先级</div>
+                  <div class="kpi-label">评估后有效优先级 / 准入状态</div>
                   <div class="sim-score" data-sim-eff>186</div>
                 </div>
                 <div data-sim-badge></div>
@@ -586,12 +934,12 @@
 
               <div class="sim-bars">
                 <div class="sim-bar-row">
-                  <span>钳制后基础优先级</span>
+                  <span>钳制后基础分</span>
                   <div class="sim-track"><div class="sim-fill ref" data-bar-base></div></div>
                   <span style="text-align:right" data-val-base>160</span>
                 </div>
                 <div class="sim-bar-row">
-                  <span>老化 + 紧急度 + 慢尾提权</span>
+                  <span>老化 + 余量 + 慢尾</span>
                   <div class="sim-track"><div class="sim-fill warn" data-bar-boost></div></div>
                   <span style="text-align:right" data-val-boost>+26</span>
                 </div>
@@ -604,10 +952,10 @@
 
               <div class="code-wrap">
                 <div class="code-bar">
-                  <span>服务端调度决策模拟输出</span>
+                  <span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>服务端调度评估输出</span></span>
                   <button type="button" class="copy-btn">复制</button>
                 </div>
-                <pre class="code" data-sim-json style="padding:11px 13px;font-size:11.8px"></pre>
+                <pre class="code" data-sim-json style="padding:12px 14px;font-size:12px"></pre>
               </div>
             </div>
           </div>
@@ -615,162 +963,115 @@
       </div>
     </section>
 
-    <!-- Measured Benchmarks -->
-    <section class="section" id="benchmarks">
+    <!-- ====================================================================
+         区块 7：渐进式一致性协议能力集
+         ==================================================================== -->
+    <section class="sec alt" id="profiles">
       <div class="wrap">
-        <div class="section-head">
+        <div class="sec-head reveal">
           <div>
-            <h2>参考实现实测报告</h2>
-            <p>
-              在 4 × Mac Studio M5 Ultra（每台 256 GB 统一内存，Thunderbolt 5 RDMA，DeepSeek-V4.1-Flash）
-              上运行 <code>OminiX-API</code> 与 <code>dsv41-serve</code> 所得的阶段 1 端到端实测数据。
+            <div class="eyebrow">
+              <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="../assets/shapes.svg#dot"/></svg>
+              <span>能力集分级协商 · 第 1.2 节</span>
+            </div>
+            <h2><span class="nw">从 L0 到 L2，</span><span class="nw">按需渐进采用。</span></h2>
+            <p class="lede">
+              各推理引擎在 <code>oasp/hello</code> 握手阶段协商所支持的协议能力集。稳定版本标识
+              <code>oasp/1.0</code> 在至少两套独立推理引擎通过里程碑 1 一致性测试之前保持保留。
             </p>
           </div>
-          <span class="tag">附录 A · 实测数据</span>
-        </div>
-
-        <div class="grid-4" style="margin-bottom:16px">
-          <div class="kpi">
-            <div class="kpi-label">同机 UDS 控制时延（p50）</div>
-            <div class="kpi-val">117 µs</div>
-            <div class="kpi-sub">本地 NDJSON UDS <code>ctx.inspect</code>（目标 &lt; 250 µs）</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">L2 NVMe KV 恢复</div>
-            <div class="kpi-val">28 ms</div>
-            <div class="kpi-sub">引擎完整重启后恢复 3,918 Token 前缀缓存</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">截止时间快速拒绝</div>
-            <div class="kpi-val accent">28.3 ms</div>
-            <div class="kpi-sub">占用 GPU 槽位前以 <code>-32020</code> 快速拒绝</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">生产 KV 命中率</div>
-            <div class="kpi-val">98.4%</div>
-            <div class="kpi-sub">4,213 次智能体请求 94.5%–98.4% 命中 · 0 次集群故障</div>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>功能验证项</th>
-                <th>协议能力集</th>
-                <th>实测结果</th>
-                <th>状态</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>pause_in_slot</code> 分块预填充抢占（交互与 10 分块后台任务并发）</td>
-                <td class="mono">oasp.sched.v1</td>
-                <td>交互任务 <strong>1,659 ms</strong> 完成；后台任务无重算恢复并于 5,858 ms 完成</td>
-                <td><span class="pill good">通过</span></td>
-              </tr>
-              <tr>
-                <td><code>race</code> 任务组兄弟取消与封闭后晚交保护</td>
-                <td class="mono">oasp.group.v1</td>
-                <td>胜出者完成后<strong>引擎内取消 2 个兄弟任务</strong>；第 4 个晚交提交返回 <code>-32014</code></td>
-                <td><span class="pill good">通过</span></td>
-              </tr>
-              <tr>
-                <td>跨传输通道 UDS → 局域网 WS <code>task.attach</code> 事件重放</td>
-                <td class="mono">oasp.core.v1</td>
-                <td>通过 <code>/v1/oasp/ws</code> 原子重放 <strong>4 条 UDS 事件</strong>，零遗漏、零重复</td>
-                <td><span class="pill good">通过</span></td>
-              </tr>
-              <tr>
-                <td><code>ctx.drop(cascade: true)</code> 上下文子树级联释放</td>
-                <td class="mono">oasp.core.v1</td>
-                <td>原子释放 <strong>3 个上下文句柄</strong></td>
-                <td><span class="pill good">通过</span></td>
-              </tr>
-              <tr>
-                <td>自动化单元测试与一致性测试套件</td>
-                <td class="mono">L0 + L1</td>
-                <td>网关 <strong>28/28</strong> 通过 + 引擎 <strong>32/32</strong> 通过</td>
-                <td><span class="pill good">通过</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Conformance Profiles -->
-    <section class="section" id="profiles">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2>渐进式协议能力集（Profile）</h2>
-            <p>
-              实现方可按需分阶段接入 OASP 并在 <code>oasp/hello</code> 中协商能力集。
-              在至少两套独立推理引擎通过里程碑 1 测试之前，稳定版本号 <code>oasp/1.0</code> 保持保留状态。
-            </p>
-          </div>
-          <span class="tag">§1.2 · 能力矩阵</span>
+          <a class="btn-outline btn-sm" href="../downloads/conformance-phase1.json" download>下载 M1 测试用例集 ↓</a>
         </div>
 
         <div class="grid-3">
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill good">L0 · 里程碑 1</span>
-              <code style="font-size:11px">oasp.core.v1</code>
-            </div>
+          <article class="card reveal" data-c="teal">
+            <span class="chip chip-teal"><i class="d"></i>L0 · 里程碑 1</span>
             <h3>核心会话与上下文</h3>
             <p>
               <code>oasp/hello</code> 纪元与限额协商、<code>ctx.fork/inspect/drop</code>、精确
-              <code>token_count</code>、幂等 <code>task.submit/cancel/attach</code>、有界重放（<code>-32013</code>）与调用主体 ACL 隔离（<code>-32003</code>）。
+              <code>token_count</code>、幂等 <code>task.submit/cancel/attach</code>、有界重放（<code>-32013</code>）以及调用主体 ACL 强制校验（<code>-32003</code>）。
             </p>
+            <div class="prim-methods"><code>oasp.core.v1</code></div>
           </article>
 
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill ref">L1 · 调度与任务组</span>
-              <code style="font-size:11px">oasp.sched + group</code>
-            </div>
-            <h3>调度器、任务组与遥测</h3>
+          <article class="card reveal" data-c="verm">
+            <span class="chip chip-verm"><i class="d"></i>L1 · 调度与任务组</span>
+            <h3>优先级调度、任务组与遥测</h3>
             <p>
-              五级工作负载类别、<code>0..255</code> 优先级与上限钳制、拆分截止时间、<code>pause_in_slot</code> 抢占、
-              <code>wrr_floor</code> 防饥饿保底、<code>group.create/seal/cancel</code> 与 <code>engine/state</code> 推送。
+              五级工作负载类别、<code>0..255</code> 优先级与上限钳制、拆分 TTFT/完成截止时间、
+              <code>pause_in_slot</code> 分块抢占、<code>wrr_floor</code> 防饥饿保底、
+              <code>group.create/seal/cancel</code> 及 <code>engine/state</code> 推送。
             </p>
+            <div class="prim-methods"><code>oasp.sched.v1</code><code>oasp.group.v1</code></div>
           </article>
 
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="pill warn">L2 · 集群与多模态</span>
-              <code style="font-size:11px">oasp.cluster + mm</code>
-            </div>
-            <h3>多副本与跨模态仲裁</h3>
+          <article class="card reveal" data-c="rose">
+            <span class="chip chip-rose"><i class="d"></i>L2 · 集群与多模态</span>
+            <h3>多副本路由与跨模态仲裁</h3>
             <p>
-              集群级 <code>kv/residency</code> 亲和路由、<code>checkpoint_l15</code> 全槽位回收（<code>task.pause</code> / <code>task.resume</code>）、
-              LLM/VLM/ASR/TTS 统一仲裁及 <code>shm://</code> / WS 二进制零拷贝媒体引用。
+              全集群 <code>kv/residency</code> 副本驻留感知、<code>checkpoint_l15</code> 槽位回收
+              （<code>task.pause</code> / <code>task.resume</code>）、统一 LLM/VLM/ASR/TTS 仲裁以及
+              <code>shm://</code> / WS 二进制媒体引用。
             </p>
+            <div class="prim-methods"><code>oasp.cluster.v1</code><code>oasp.mm.v1</code></div>
           </article>
         </div>
       </div>
     </section>
-  </main>
 
-  <footer class="foot">
-    <div class="wrap foot-row">
-      <div>
-        <strong style="color:var(--ink)">OASP</strong> — 开放智能体会话协议 ·
-        <span class="mono">OASP-SPEC-1.0-DRAFT</span>（2026-12-03）
+    <!-- ====================================================================
+         夜幕色带 3：收尾号召 + 包豪斯几何地平线页脚
+         ==================================================================== -->
+    <section class="night-band nb-closing">
+      <div class="dotgrid" aria-hidden="true"></div>
+      <div class="deco d-dot1" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="../assets/shapes.svg#dot"/></svg></div>
+      <div class="deco d-dot2" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="../assets/shapes.svg#dot"/></svg></div>
+
+      <div class="wrap">
+        <div class="reveal">
+          <div class="eyebrow" style="justify-content:center">
+            <svg viewBox="0 0 200 200" style="color:var(--teal)" aria-hidden="true"><use href="../assets/shapes.svg#dot"/></svg>
+            <span>开放技术规范 · OminiX 基础设施协议栈</span>
+          </div>
+          <h2><span class="nw">像操作系统一样，</span><span class="nw">调度你的本地智能体集群。</span></h2>
+          <div class="ctas">
+            <a class="btn-primary" href="tutorial.html#video">▶ 观看 OASP 101 互动课程</a>
+            <a class="btn-outline" href="spec.html">阅读正式技术规范</a>
+            <a class="btn-outline" href="schema.html">浏览协议参考</a>
+          </div>
+        </div>
+
+        <footer class="foot">
+          <div class="foot-row">
+            <div>
+              <strong style="color:#FFFFFF">OASP</strong> — 开放智能体会话协议 ·
+              <span class="mono">OASP-SPEC-1.0-DRAFT</span>（2026-12-03）· OminiX AI Infrastructure
+            </div>
+            <div class="foot-links">
+              <a href="tutorial.html">互动教程</a>
+              <a href="spec.html">正式规范</a>
+              <a href="schema.html">协议参考</a>
+              <a href="../index.html" hreflang="en" lang="en" data-lang-link>English</a>
+              <a href="../downloads/oasp-1.0-draft.zh.md" download>中文规范 Markdown ↓</a>
+              <a href="../downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
+              <a href="../downloads/conformance-phase1.json" download>M1 测试用例集 ↓</a>
+            </div>
+          </div>
+        </footer>
       </div>
-      <div class="foot-links">
-        <a href="tutorial.html">互动教程</a>
-        <a href="spec.html">正式规范</a>
-        <a href="schema.html">协议参考</a>
-        <a href="../index.html" hreflang="en" lang="en" data-lang-link>English</a>
-        <a href="../downloads/oasp-1.0-draft.zh.md" download>中文规范 Markdown ↓</a>
-        <a href="../downloads/oasp-1.0-draft.schema.json" download>JSON Schema ↓</a>
-        <a href="../downloads/conformance-phase1.json" download>M1 一致性测试用例集 ↓</a>
+
+      <div class="horizon" data-play-on-view aria-hidden="true">
+        <svg viewBox="0 0 2000 400" xmlns="http://www.w3.org/2000/svg">
+          <circle class="g g-o" cx="200" cy="200" r="200"/>
+          <path class="g g-m" d="M400 400V100a100 100 0 0 1 200 0a100 100 0 0 1 200 0v300z"/>
+          <g class="g g-i1"><circle cx="900" cy="100" r="100"/><rect x="800" y="200" width="200" height="200"/></g>
+          <path class="g g-n" d="M1000 400V100a100 100 0 0 1 200 0v300zM1200 0h200v300a100 100 0 0 1-200 0z"/>
+          <g class="g g-i2"><circle cx="1500" cy="100" r="100"/><rect x="1400" y="200" width="200" height="200"/></g>
+          <g class="g-x"><circle cx="1700" cy="100" r="100"/><circle cx="1900" cy="100" r="100"/><circle cx="1700" cy="300" r="100"/><circle cx="1900" cy="300" r="100"/></g>
+        </svg>
       </div>
-    </div>
-  </footer>
+    </section>
+  </main>
 
   <script src="../spec-data.js"></script>
   <script src="../i18n.js"></script>

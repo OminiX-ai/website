@@ -8,18 +8,31 @@
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/spec.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/spec.html">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/spec.html">
+  <meta name="theme-color" content="#041918">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="site.css">
   <script>
     (function(){try{var t=localStorage.getItem("oasp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
   </script>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
     <div class="wrap top-row">
       <a class="brand" href="index.html">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 112 28" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="13" fill="#16A39C"/>
+            <path d="M31 27V11a6.5 6.5 0 0 1 13 0a6.5 6.5 0 0 1 13 0v16z" fill="#CE412B"/>
+            <path d="M61 27V11a6.5 6.5 0 0 1 13 0v16zM74 1h13v16a6.5 6.5 0 0 1-13 0z" fill="#FBD220"/>
+            <g fill="#CA5879">
+              <circle cx="96.5" cy="7.5" r="5.5"/><circle cx="106.5" cy="7.5" r="5.5"/>
+              <circle cx="96.5" cy="20.5" r="5.5"/><circle cx="106.5" cy="20.5" r="5.5"/>
+            </g>
+          </svg>
+        </span>
         <span>OASP</span>
         <span class="brand-sub">1.0-draft</span>
       </a>
@@ -35,8 +48,11 @@
           <a href="spec.html" hreflang="en" lang="en" aria-current="true" data-lang-link>EN</a>
           <a href="zh/spec.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文</a>
         </div>
-        <button type="button" class="btn-ghost" data-theme-toggle>Light</button>
-        <a class="btn-outline" href="schema.html">Wire Reference</a>
+        <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch theme">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+        <a class="btn-primary btn-sm nav-cta" href="schema.html">Wire Reference →</a>
       </div>
     </div>
     <div class="wrap mobile-nav" aria-label="Mobile navigation">
@@ -229,7 +245,7 @@
             <li>Callers <span class="kw">MAY</span> attach an explicit ACL at creation time:</li>
           </ol>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Handle ACL Snippet</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Handle ACL Snippet</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>   {
      "acl": {
        "share_with": ["token:worker-pool-a", "unix:uid:502"]
@@ -268,7 +284,7 @@
           <p>The client <span class="kw">MUST</span> send <code>oasp/hello</code> as the first request on every new connection before invoking any stateful method.</p>
           <h3>5.1 Request (<code>oasp/hello</code>)</h3>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Request · oasp/hello</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Request · oasp/hello</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "id": 1,
@@ -294,7 +310,7 @@
           </div>
           <h3>5.2 Response (<code>oasp/hello</code>)</h3>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Response · JSON-RPC</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Response · JSON-RPC</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "id": 1,
@@ -411,7 +427,7 @@
             <li><strong>Result:</strong></li>
           </ul>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>JSON-RPC Example</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>JSON-RPC Example</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>  {
     "ctx_id": "ctx_91",
     "parent_ctx_id": "ctx_40",
@@ -451,7 +467,7 @@
           <h3>8.1 <code>task.submit</code></h3>
           <p><strong>Request:</strong></p>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Request · task.submit</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Request · task.submit</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "id": 42,
@@ -496,7 +512,7 @@
           </div>
           <p><strong>Admission Result:</strong></p>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Response · JSON-RPC</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Response · JSON-RPC</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "id": 42,
@@ -546,48 +562,48 @@
             <svg viewBox="0 0 980 275" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <marker id="sm-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#a8adb7"/>
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#98B5B2"/>
                 </marker>
                 <marker id="sm-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#9ad7b4"/>
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2EC4BC"/>
                 </marker>
                 <marker id="sm-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f0c97a"/>
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBD220"/>
                 </marker>
               </defs>
               <rect x="20" y="34" width="118" height="44" rx="8" fill="var(--bg-elev)" stroke="var(--line-strong)" stroke-width="1.4"/>
               <text x="79" y="61" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12.5" font-weight="600">queued</text>
               <rect x="180" y="34" width="118" height="44" rx="8" fill="var(--bg-elev)" stroke="var(--line-strong)" stroke-width="1.4"/>
               <text x="239" y="61" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12.5" font-weight="600">admitted</text>
-              <rect x="340" y="34" width="136" height="44" rx="8" fill="var(--ref-soft)" stroke="#a9b6ef" stroke-width="1.4"/>
-              <text x="408" y="61" text-anchor="middle" fill="#a9b6ef" font-family="var(--mono)" font-size="12" font-weight="600">kv_restoring</text>
-              <rect x="520" y="34" width="130" height="44" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-width="1.5"/>
-              <text x="585" y="61" text-anchor="middle" fill="#ff9e88" font-family="var(--mono)" font-size="12.5" font-weight="600">prefilling</text>
-              <rect x="694" y="34" width="132" height="44" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-width="1.5"/>
-              <text x="760" y="61" text-anchor="middle" fill="#ff9e88" font-family="var(--mono)" font-size="12.5" font-weight="600">generating</text>
-              <rect x="862" y="34" width="104" height="44" rx="8" fill="var(--good-soft)" stroke="#9ad7b4" stroke-width="1.8"/>
-              <text x="914" y="61" text-anchor="middle" fill="#9ad7b4" font-family="var(--mono)" font-size="12" font-weight="700">completed</text>
-              <rect x="520" y="136" width="130" height="42" rx="8" fill="var(--warn-soft)" stroke="#f0c97a" stroke-width="1.4"/>
-              <text x="585" y="162" text-anchor="middle" fill="#f0c97a" font-family="var(--mono)" font-size="12" font-weight="600">preempted</text>
-              <line x1="138" y1="56" x2="178" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
-              <line x1="298" y1="56" x2="338" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
-              <line x1="476" y1="56" x2="518" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
-              <line x1="650" y1="56" x2="692" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
-              <line x1="826" y1="56" x2="860" y2="56" stroke="#9ad7b4" stroke-width="1.7" marker-end="url(#sm-good)"/>
-              <path d="M 239 34 C 239 8, 585 8, 585 32" fill="none" stroke="#9ad7b4" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sm-good)"/>
-              <text x="412" y="18" text-anchor="middle" fill="#9ad7b4" font-family="var(--mono)" font-size="10">L1 cache hit (skip kv_restoring)</text>
-              <path d="M 562 78 L 562 134" fill="none" stroke="#f0c97a" stroke-width="1.5" marker-end="url(#sm-warn)"/>
-              <path d="M 608 136 L 608 80" fill="none" stroke="#9ad7b4" stroke-width="1.5" marker-end="url(#sm-good)"/>
-              <text x="518" y="112" text-anchor="end" fill="#f0c97a" font-family="var(--mono)" font-size="10">preempt</text>
-              <text x="616" y="112" fill="#9ad7b4" font-family="var(--mono)" font-size="10">resume</text>
-              <rect x="20" y="214" width="946" height="46" rx="10" fill="var(--danger-soft)" stroke="#f58b8b" stroke-opacity="0.55" stroke-dasharray="5 3"/>
-              <text x="42" y="241" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">ABSORBING TERMINAL STATES (any active state →)</text>
-              <rect x="430" y="223" width="130" height="28" rx="6" fill="var(--bg)" stroke="#f58b8b"/>
-              <text x="495" y="241" text-anchor="middle" fill="#f58b8b" font-family="var(--mono)" font-size="11.5">cancelled</text>
-              <rect x="580" y="223" width="170" height="28" rx="6" fill="var(--bg)" stroke="#f58b8b"/>
-              <text x="665" y="241" text-anchor="middle" fill="#f58b8b" font-family="var(--mono)" font-size="11.5">deadline_missed</text>
-              <rect x="770" y="223" width="130" height="28" rx="6" fill="var(--bg)" stroke="#f58b8b"/>
-              <text x="835" y="241" text-anchor="middle" fill="#f58b8b" font-family="var(--mono)" font-size="11.5">failed</text>
+              <rect x="340" y="34" width="136" height="44" rx="8" fill="var(--ref-soft)" stroke="#E58AA4" stroke-width="1.4"/>
+              <text x="408" y="61" text-anchor="middle" fill="#E58AA4" font-family="var(--mono)" font-size="12" font-weight="600">kv_restoring</text>
+              <rect x="520" y="34" width="130" height="44" rx="8" fill="var(--accent-soft)" stroke="#CE412B" stroke-width="1.5"/>
+              <text x="585" y="61" text-anchor="middle" fill="#F07560" font-family="var(--mono)" font-size="12.5" font-weight="600">prefilling</text>
+              <rect x="694" y="34" width="132" height="44" rx="8" fill="var(--accent-soft)" stroke="#CE412B" stroke-width="1.5"/>
+              <text x="760" y="61" text-anchor="middle" fill="#F07560" font-family="var(--mono)" font-size="12.5" font-weight="600">generating</text>
+              <rect x="862" y="34" width="104" height="44" rx="8" fill="var(--good-soft)" stroke="#2EC4BC" stroke-width="1.8"/>
+              <text x="914" y="61" text-anchor="middle" fill="#2EC4BC" font-family="var(--mono)" font-size="12" font-weight="700">completed</text>
+              <rect x="520" y="136" width="130" height="42" rx="8" fill="var(--warn-soft)" stroke="#FBD220" stroke-width="1.4"/>
+              <text x="585" y="162" text-anchor="middle" fill="#FBD220" font-family="var(--mono)" font-size="12" font-weight="600">preempted</text>
+              <line x1="138" y1="56" x2="178" y2="56" stroke="#98B5B2" stroke-width="1.5" marker-end="url(#sm-arr)"/>
+              <line x1="298" y1="56" x2="338" y2="56" stroke="#98B5B2" stroke-width="1.5" marker-end="url(#sm-arr)"/>
+              <line x1="476" y1="56" x2="518" y2="56" stroke="#98B5B2" stroke-width="1.5" marker-end="url(#sm-arr)"/>
+              <line x1="650" y1="56" x2="692" y2="56" stroke="#98B5B2" stroke-width="1.5" marker-end="url(#sm-arr)"/>
+              <line x1="826" y1="56" x2="860" y2="56" stroke="#2EC4BC" stroke-width="1.7" marker-end="url(#sm-good)"/>
+              <path d="M 239 34 C 239 8, 585 8, 585 32" fill="none" stroke="#2EC4BC" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sm-good)"/>
+              <text x="412" y="18" text-anchor="middle" fill="#2EC4BC" font-family="var(--mono)" font-size="10">L1 cache hit (skip kv_restoring)</text>
+              <path d="M 562 78 L 562 134" fill="none" stroke="#FBD220" stroke-width="1.5" marker-end="url(#sm-warn)"/>
+              <path d="M 608 136 L 608 80" fill="none" stroke="#2EC4BC" stroke-width="1.5" marker-end="url(#sm-good)"/>
+              <text x="518" y="112" text-anchor="end" fill="#FBD220" font-family="var(--mono)" font-size="10">preempt</text>
+              <text x="616" y="112" fill="#2EC4BC" font-family="var(--mono)" font-size="10">resume</text>
+              <rect x="20" y="214" width="946" height="46" rx="10" fill="var(--danger-soft)" stroke="#F07560" stroke-opacity="0.55" stroke-dasharray="5 3"/>
+              <text x="42" y="241" fill="#F07560" font-family="var(--mono)" font-size="11.5" font-weight="700">ABSORBING TERMINAL STATES (any active state →)</text>
+              <rect x="430" y="223" width="130" height="28" rx="6" fill="var(--bg)" stroke="#F07560"/>
+              <text x="495" y="241" text-anchor="middle" fill="#F07560" font-family="var(--mono)" font-size="11.5">cancelled</text>
+              <rect x="580" y="223" width="170" height="28" rx="6" fill="var(--bg)" stroke="#F07560"/>
+              <text x="665" y="241" text-anchor="middle" fill="#F07560" font-family="var(--mono)" font-size="11.5">deadline_missed</text>
+              <rect x="770" y="223" width="130" height="28" rx="6" fill="var(--bg)" stroke="#F07560"/>
+              <text x="835" y="241" text-anchor="middle" fill="#F07560" font-family="var(--mono)" font-size="11.5">failed</text>
             </svg>
           </div>
           <p>Valid task states are <code>queued</code>, <code>admitted</code>, <code>kv_restoring</code>, <code>prefilling</code>, <code>preempted</code>, <code>generating</code>, and terminal states <code>completed</code>, <code>cancelled</code>, <code>deadline_missed</code>, <code>failed</code>.</p>
@@ -614,7 +630,7 @@
           <h3>8.6 <code>task/event</code> Notification Envelope</h3>
           <p>Every task lifecycle notification <span class="kw">MUST</span> have the structure:</p>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Notification · task/event</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Notification · task/event</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "method": "task/event",
@@ -667,7 +683,7 @@
           <h3>10.1 <code>engine/state</code> Push and <code>engine/state.get</code></h3>
           <p>Servers push <code>engine/state</code> notifications at the negotiated <code>engine_state_interval_ms</code> (<code>0</code> disables periodic push). Clients <span class="kw">MAY</span> poll <code>engine/state.get</code> at any time.</p>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Request · engine/state</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Request · engine/state</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "method": "engine/state",
@@ -712,7 +728,7 @@
           <h3>10.2 <code>kv/residency</code> Notification</h3>
           <p>When <code>kv_residency_push</code> is <code>true</code>, the server <span class="kw">MUST</span> emit <code>kv/residency</code> whenever a context handle changes canonical KV tier (<code>"l1"</code>, <code>"l1.5"</code>, <code>"l2"</code>, or <code>"evicted"</code>). Task completion telemetry (<code>task.completed.kv_tier</code>) <span class="kw">MAY</span> additionally report engine-specific tier details such as <code>"l2_striped_ssd"</code> or <code>"cold"</code> (no prefix cache hit).</p>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Notification · kv/residency</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Notification · kv/residency</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "method": "kv/residency",
@@ -733,7 +749,7 @@
           <h3>11.1 Effective Priority Scoring</h3>
           <p>L1-conformant engines (<code>oasp.sched.v1</code>) order waiting tasks by effective priority:</p>
           <div class="code-wrap" style="margin-block:12px 16px">
-            <div class="code-bar"><span>Effective Priority Equation (oasp.sched.v1)</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-bar"><span class="code-bar-left"><span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Effective Priority Equation (oasp.sched.v1)</span></span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code">eff_prio(t) = min(cap(t), t.priority + delta_straggler(t) + delta_slack(t) + floor(wait_s(t) * 2))</pre>
           </div>
           <p>where:</p>
@@ -829,9 +845,9 @@
   </main>
 
   <footer class="foot">
-    <div class="wrap foot-row">
+    <div class="wrap foot-row" style="padding-bottom:24px">
       <div>
-        <strong style="color:var(--ink)">OASP</strong> — Open Agentic Session Protocol ·
+        <strong style="color:#FFFFFF">OASP</strong> — Open Agentic Session Protocol ·
         <span class="mono">OASP-SPEC-1.0-DRAFT</span> (2026-12-03)
       </div>
       <div class="foot-links">
