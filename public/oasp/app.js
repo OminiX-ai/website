@@ -208,14 +208,14 @@
 
       sim.querySelector("[data-sim-eff]").textContent = shed ? "-32020" : String(effPrio);
       sim.querySelector("[data-sim-badge]").innerHTML = shed
-        ? `<span class="pill danger">${escapeHtml(ui.simBadgeShed || "FAST-FAIL: deadline_unachievable")}</span>`
+        ? `<span class="pill danger">${escapeHtml(ui.simBadgeShed || "Rejected: deadline_unachievable")}</span>`
         : starvationTriggered
-        ? `<span class="pill warn">${escapeHtml(ui.simBadgeWrr || "WRR_FLOOR PROMOTED (cap -> 255)")}</span>`
+        ? `<span class="pill warn">${escapeHtml(ui.simBadgeWrr || "wrr_floor promoted (cap → 255)")}</span>`
         : clamped
-        ? `<span class="pill ref">${escapeHtml(ui.simBadgeClamped ? ui.simBadgeClamped(basePrio) : `ADMITTED (clamped to ${basePrio})`)}</span>`
-        : `<span class="pill good">${escapeHtml(ui.simBadgeAdmitted ? ui.simBadgeAdmitted(effPrio) : `ADMITTED (eff_prio ${effPrio})`)}</span>`;
+        ? `<span class="pill ref">${escapeHtml(ui.simBadgeClamped ? ui.simBadgeClamped(basePrio) : `Admitted (clamped to ${basePrio})`)}</span>`
+        : `<span class="pill good">${escapeHtml(ui.simBadgeAdmitted ? ui.simBadgeAdmitted(effPrio) : `Admitted (eff_prio ${effPrio})`)}</span>`;
 
-      sim.querySelector("[data-sim-wait-val]").textContent = ui.waitSeconds ? ui.waitSeconds(waitS) : `${waitS}s`;
+      sim.querySelector("[data-sim-wait-val]").textContent = ui.waitSeconds ? ui.waitSeconds(waitS) : `${waitS} s`;
       sim.querySelector("[data-bar-base]").style.width = `${(basePrio / 255) * 100}%`;
       sim.querySelector("[data-val-base]").textContent = basePrio;
       sim.querySelector("[data-bar-boost]").style.width = `${(Math.min(255, aging + stragBoost + slackBoost) / 255) * 100}%`;
@@ -228,7 +228,7 @@
             error: {
               code: -32020,
               message: "deadline_unachievable",
-              data: { phase: "admission", estimated_ttft_ms: estTtft, ttft_deadline_ms: ttftDeadline }
+              data: { phase: "admission", estimated_ms: estTtft, deadline_ms: ttftDeadline }
             }
           }
         : {
@@ -312,7 +312,7 @@
         if (activeCat !== "All" && m.category !== activeCat) return false;
         const localizedSummary = methodLoc[m.name] || "";
         return match(
-          `${m.name} ${m.category} ${catLabel(m.category)} ${m.profile} ${m.summary} ${localizedSummary} ${m.required.join(" ")} ${m.optional.join(" ")} ${m.errors.join(" ")}`
+          `${m.name} ${m.category} ${catLabel(m.category)} ${m.profile} ${m.summary} ${localizedSummary} ${m.required.join(" ")} ${m.optional.join(" ")} ${m.errors.join(" ")} ${JSON.stringify(m.example || "")}`
         );
       });
       methodsBox.innerHTML = mList.length
@@ -357,7 +357,9 @@
 
       const showNotifs = activeCat === "All" || activeCat === "Notifications" || activeCat === "Telemetry";
       const nList = showNotifs
-        ? window.OASP_DATA.notifications.filter((n) => match(`${n.name} ${n.profile} ${n.summary} ${notifLoc[n.name] || ""}`))
+        ? window.OASP_DATA.notifications.filter((n) =>
+            match(`${n.name} ${n.profile} ${n.summary} ${notifLoc[n.name] || ""} ${JSON.stringify(n.example || "")}`)
+          )
         : [];
       notifBox.closest("section").hidden = !nList.length && activeCat !== "All" && activeCat !== "Notifications";
       notifBox.innerHTML = nList

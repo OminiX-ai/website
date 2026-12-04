@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Formal Specification (OASP-SPEC-1.0-DRAFT) — OASP</title>
-  <meta name="description" content="Formal RFC 2119 / RFC 8174 specification for the Open Agentic Session Protocol (oasp/1.0-draft): transports, principals, ACL ceilings, idempotency, bounded replay, Context, Task, Group, Telemetry, Scheduler, Migration Adapters, and Error Registry.">
+  <meta name="description" content="Formal BCP 14 (RFC 2119 / RFC 8174) specification for the Open Agentic Session Protocol (oasp/1.0-draft): transports, principals, ACL ceilings, idempotency, bounded replay, Context, Task, Group, Telemetry, Scheduler, OpenAI Compatibility, and Error Registry.">
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/spec.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/spec.html">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/spec.html">
@@ -25,7 +25,7 @@
       </a>
       <nav aria-label="Primary">
         <a href="index.html">Overview</a>
-        <a href="tutorial.html">Course (16m)</a>
+        <a href="tutorial.html">Course</a>
         <a href="spec.html" aria-current="page">Formal Spec</a>
         <a href="schema.html">Wire Reference</a>
         <a href="downloads/oasp-1.0-draft.md" download>Markdown ↓</a>
@@ -41,6 +41,7 @@
     </div>
     <div class="wrap mobile-nav" aria-label="Mobile navigation">
       <a href="index.html">Overview</a>
+      <a href="tutorial.html">Course</a>
       <a href="spec.html" aria-current="page">Formal Spec</a>
       <a href="schema.html">Wire Reference</a>
       <a href="downloads/oasp-1.0-draft.md" download>Markdown ↓</a>
@@ -49,24 +50,24 @@
 
   <main id="main" class="wrap">
     <div class="doc-shell">
-      <!-- Sticky Left Table of Contents -->
       <aside class="toc" aria-label="Specification Table of Contents">
         <div class="toc-title">OASP-SPEC-1.0-DRAFT</div>
         <a href="#abstract" class="active">Abstract &amp; Metadata</a>
-        <a href="#s1">1. Conformance &amp; Profiles</a>
-        <a href="#s2">2. Architectural Model</a>
-        <a href="#s3">3. Transport Bindings</a>
-        <a href="#s4">4. Security, Principals &amp; ACLs</a>
-        <a href="#s5">5. Session Handshake (oasp/hello)</a>
-        <a href="#s6">6. Durability, Idempotency &amp; Replay</a>
-        <a href="#s7">7. Primitive 1 — Context (ctx.*)</a>
-        <a href="#s8">8. Primitive 2 — Task (task.*)</a>
-        <a href="#s9">9. Primitive 3 — Group (group.*)</a>
-        <a href="#s10">10. Primitive 4 — Telemetry</a>
-        <a href="#s11">11. Scheduler, Floor &amp; Preemption</a>
-        <a href="#s12">12. Migration &amp; /v1/responses</a>
-        <a href="#s13">13. Standard Error Registry</a>
-        <a href="#s14">14. Reference Verification</a>
+        <a href="#s1">1. Conformance Notation and Versioning</a>
+        <a href="#s2">2. Terminology and Architectural Model</a>
+        <a href="#s3">3. Transport Bindings and Wire Framing</a>
+        <a href="#s4">4. Security, Principals, Ownership, and Privilege Ceilings</a>
+        <a href="#s5">5. Session Handshake: oasp/hello</a>
+        <a href="#s6">6. Durability, Idempotency, and Bounded Replay</a>
+        <a href="#s7">7. Context Management: ctx.*</a>
+        <a href="#s8">8. Task Execution and Lifecycle: task.*</a>
+        <a href="#s9">9. Correlated Task Groups: group.*</a>
+        <a href="#s10">10. Closed-Loop Telemetry: engine/*, kv/*</a>
+        <a href="#s11">11. Scheduler, Starvation Floor, and Preemption</a>
+        <a href="#s12">12. OpenAI /v1/responses Compatibility</a>
+        <a href="#s13">13. Standard JSON-RPC Error Registry</a>
+        <a href="#appendix-a">Appendix A. Reference Implementation Report</a>
+        <a href="#appendix-b">Appendix B. Legacy WebSocket Adapter Migration</a>
         <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px">
           <a href="downloads/oasp-1.0-draft.md" download style="color:var(--accent-bright)">↓ Download .md Spec</a>
           <a href="downloads/oasp-1.0-draft.schema.json" download style="color:var(--ref)">↓ Download JSON Schema</a>
@@ -74,15 +75,13 @@
         </div>
       </aside>
 
-      <!-- Formal Specification Article -->
       <article class="doc-article">
-        <!-- Abstract & Header Metadata -->
         <section id="abstract">
           <div class="stamp" style="margin-bottom:14px">
             <span class="dot" aria-hidden="true"></span>
             <strong>OASP-SPEC-1.0-DRAFT</strong>
             <span class="sep">/</span>
-            <span>RFC 2119 · RFC 8174</span>
+            <span>BCP 14 · RFC 2119 · RFC 8174</span>
             <span class="sep">/</span>
             <span>2026-12-03</span>
           </div>
@@ -92,244 +91,185 @@
             <div class="grid-2" style="gap:10px;font-size:13px">
               <div><strong>Document ID:</strong> <code>OASP-SPEC-1.0-DRAFT</code></div>
               <div><strong>Protocol Version:</strong> <code>oasp/1.0-draft</code></div>
-              <div><strong>Status:</strong> Draft Standard <em>(held open until ≥ 2 independent engines pass M1)</em></div>
+              <div><strong>Status:</strong> Draft Standard <em>(held open until ≥ 2 independent engines pass M1 conformance)</em></div>
               <div><strong>Editors:</strong> OminiX AI Infrastructure Working Group</div>
               <div><strong>JSON Schema:</strong> <a href="downloads/oasp-1.0-draft.schema.json" download style="color:var(--ref)">oasp-1.0-draft.schema.json</a> (Draft 2020-12)</div>
-              <div><strong>Conformance:</strong> <a href="downloads/conformance-phase1.json" download style="color:var(--good)">conformance-phase1.json</a> (10 fixtures)</div>
+              <div><strong>Conformance Suite:</strong> <a href="downloads/conformance-phase1.json" download style="color:var(--good)">conformance-phase1.json</a> (10 cases)</div>
             </div>
           </div>
 
           <h3>Abstract</h3>
-          <p>
-            The <strong>Open Agentic Session Protocol (OASP)</strong> is an open, JSON-RPC 2.0 session,
-            memory, and scheduling protocol connecting <strong>agent runtimes</strong> (orchestrators,
-            coding agents, multi-agent fleets, voice pipelines) to <strong>on-premise inference engines
-            and gateways</strong>. While existing open protocols standardize Agent↔UI (<strong>OUP / AG-UI</strong>),
-            Agent↔Tools (<strong>MCP</strong>), and Agent↔Agent (<strong>A2A</strong>), the Agent↔Inference
-            boundary has remained constrained to cloud-oriented stateless RPC (<code>/v1/chat/completions</code>)
-            or opaque linear response chains (<code>/v1/responses</code>).
-          </p>
-          <p>
-            OASP elevates <strong>KV-cache context trees</strong>, <strong>priority/deadline/preemptive
-            scheduling</strong>, <strong>explicit-boundary correlated task groups</strong>,
-            <strong>principal-scoped access control</strong>, and <strong>closed-loop engine telemetry</strong>
-            to first-class protocol primitives optimized for same-host IPC and local LAN/RDMA clusters.
-          </p>
+          <p>The <strong>Open Agentic Session Protocol (OASP)</strong> is a JSON-RPC 2.0 session, memory, and scheduling protocol connecting <strong>agent runtimes</strong> (orchestrators, coding agents, multi-agent fleets, voice pipelines) to <strong>local and LAN/RDMA inference engines and gateways</strong>. Existing open protocols cover Agent-to-UI (<strong>OUP / AG-UI</strong>), Agent-to-Tools (<strong>MCP</strong>), and Agent-to-Agent (<strong>A2A</strong>), while the Agent-to-Inference boundary has remained limited to stateless completion RPCs (<code>/v1/chat/completions</code>) or opaque linear response chains (<code>/v1/responses</code>).</p>
+          <p>OASP defines four protocol primitives for same-host IPC and local-network inference clusters: hierarchical key-value (KV) cache context handles, priority and deadline-scheduled tasks, explicit-boundary correlated task groups, and server-pushed engine telemetry, all governed by principal-scoped access control.</p>
         </section>
 
-        <!-- Section 1 -->
         <section id="s1">
-          <h2><span class="sec-num">§1</span> Conformance Notation &amp; Versioning</h2>
-          <p>
-            The key words <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>,
-            <span class="kw">REQUIRED</span>, <span class="kw">SHALL</span>,
-            <span class="kw">SHALL NOT</span>, <span class="kw">SHOULD</span>,
-            <span class="kw">SHOULD NOT</span>, <span class="kw">RECOMMENDED</span>,
-            <span class="kw">NOT RECOMMENDED</span>, <span class="kw">MAY</span>, and
-            <span class="kw">OPTIONAL</span> in this document are to be interpreted as described in
-            BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in all capitals, as shown here.
-          </p>
-
+          <h2><span class="sec-num">§1</span> Conformance Notation and Versioning (Normative)</h2>
+          <p>The key words <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>, <span class="kw">REQUIRED</span>, <span class="kw">SHOULD</span>, <span class="kw">SHOULD NOT</span>, <span class="kw">RECOMMENDED</span>, <span class="kw">NOT RECOMMENDED</span>, <span class="kw">MAY</span>, and <span class="kw">OPTIONAL</span> in this document are to be interpreted as described in BCP 14 (<a href="https://www.rfc-editor.org/rfc/rfc2119" target="_blank" rel="noopener">RFC 2119</a>, <a href="https://www.rfc-editor.org/rfc/rfc8174" target="_blank" rel="noopener">RFC 8174</a>) when, and only when, they appear in all capitals, as shown here.</p>
+          <p>Sections marked <strong>(Normative)</strong> define conformance requirements. Sections and appendices marked <strong>(Informative)</strong> provide background, examples, or implementation reports and do not impose conformance obligations.</p>
           <h3>1.1 Protocol Versioning Policy</h3>
           <ol>
-            <li>Every handshake <span class="kw">MUST</span> declare a <code>protocol</code> version string (<code>"oasp/1.0-draft"</code> for this draft).</li>
-            <li>Minor additive extensions within a major protocol line <span class="kw">MUST</span> be gated behind capability profile identifiers negotiated in <code>oasp/hello</code> (§5).</li>
-            <li>The <code>"oasp/1.0"</code> identifier <span class="kw">SHALL NOT</span> be claimed until at least two independent inference engine implementations pass the Milestone 1 (<code>oasp.core.v1</code>) conformance suite.</li>
-            <li>Experimental extensions <span class="kw">MUST</span> carry a <code>-exp</code> suffix in their profile identifier (e.g., <code>oasp.ctx.compose.v1-exp</code>) and <span class="kw">MUST NOT</span> be required for core conformance.</li>
+            <li>The client and server <span class="kw">MUST</span> declare a <code>protocol</code> version string (<code>"oasp/1.0-draft"</code> for this draft) in every <code>oasp/hello</code> handshake.</li>
+            <li>Implementations <span class="kw">MUST</span> gate additive extensions within a major protocol line behind capability profile identifiers negotiated in <code>oasp/hello</code> (§5).</li>
+            <li>Implementations <span class="kw">MUST NOT</span> advertise the <code>"oasp/1.0"</code> protocol string until at least two independent inference engine implementations pass all <code>oasp.core.v1</code> test cases in the Milestone 1 conformance suite (<code>conformance-phase1.json</code>). Any implementation advertising an L1 profile (<code>oasp.sched.v1</code> or <code>oasp.group.v1</code>) <span class="kw">MUST</span> also pass all test cases tagged with that profile.</li>
+            <li>Experimental extensions <span class="kw">MUST</span> carry a <code>-exp</code> suffix in their profile identifier (for example, <code>oasp.ctx.compose.v1-exp</code>) and <span class="kw">MUST NOT</span> be required for core conformance.</li>
           </ol>
-
           <h3>1.2 Progressive Conformance Profiles</h3>
-          <p>
-            Implementations declare supported profiles during <code>oasp/hello</code>. Servers
-            <span class="kw">MUST</span> advertise the subset of client-requested profiles they accept in
-            <code>accepted_profiles</code>.
-          </p>
-          <div class="table-wrap">
+          <p>Clients declare requested profiles in <code>oasp/hello</code>. Servers <span class="kw">MUST</span> return the supported subset in <code>accepted_profiles</code>.</p>
+          <div class="table-wrap" style="margin-block:12px 18px">
             <table>
-              <thead>
-                <tr>
-                  <th>Profile ID</th>
-                  <th>Tier</th>
-                  <th>Normative Scope</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Profile ID</th><th>Tier</th><th>Normative Scope</th></tr></thead>
               <tbody>
-                <tr>
-                  <td><code>oasp.core.v1</code></td>
-                  <td><span class="pill good">L0 · Milestone 1</span></td>
-                  <td><code>oasp/hello</code> (<code>engine_epoch_id</code>, replay &amp; idempotency limits), <code>ctx.fork</code>, <code>ctx.inspect</code>, <code>ctx.drop</code>, <code>task.submit</code> (<code>idempotency_key</code>), <code>task.cancel</code>, <code>task.attach</code> (bounded replay + <code>-32013</code>), exact <code>token_count</code>, streaming <code>task/event</code>, principal ACL enforcement (<code>-32003</code>).</td>
-                </tr>
-                <tr>
-                  <td><code>oasp.sched.v1</code></td>
-                  <td><span class="pill ref">L1 · Co-Sched</span></td>
-                  <td><code>schedule.class</code>, <code>priority</code> (<code>0..=255</code>), split <code>ttft_deadline_ms</code> &amp; <code>completion_deadline_ms</code>, <code>deadline_policy</code>, <code>task.reprioritize</code>, <code>ctx.pin</code>, <code>ctx.unpin</code>, <code>ctx.hint</code>, <code>preemption_mode</code> (<code>pause_in_slot</code> or <code>checkpoint_l15</code>), starvation-free floor (<code>wrr_floor</code>), <code>engine/state</code> &amp; <code>engine/state.get</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>oasp.group.v1</code></td>
-                  <td><span class="pill ref">L1 · Co-Sched</span></td>
-                  <td><code>group.create</code> (<code>expected_members</code> or open-until-sealed), <code>group.seal</code>, <code>group.status</code>, <code>group.cancel</code>, policies <code>"all"</code>, <code>{"quorum": k}</code>, <code>"race"</code>, late-submission rejection (<code>-32014</code>), impossible-quorum <code>group.failed</code>, <code>straggler_boost</code>, single-flight prefix coalescing.</td>
-                </tr>
-                <tr>
-                  <td><code>oasp.cluster.v1</code></td>
-                  <td><span class="pill warn">L2 · Cluster</span></td>
-                  <td>Multi-replica <code>kv/residency</code> push, replica-affinity placement, <code>task.pause</code> / <code>task.resume</code> with lockstep TP <code>Op::CheckpointReading</code> / <code>Op::RestoreReading</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>oasp.multimodal.v1</code></td>
-                  <td><span class="pill warn">L2 · Multimodal</span></td>
-                  <td>Unified <code>modality</code> (<code>llm</code>, <code>vlm</code>, <code>asr</code>, <code>tts</code>, <code>embed</code>), WebSocket binary frames &amp; <code>shm://</code> / <code>file://</code> media refs, cross-modality GPU arbitration.</td>
-                </tr>
-                <tr>
-                  <td><code>oasp.ctx.compose.v1-exp</code></td>
-                  <td><span class="pill accent">Experimental</span></td>
-                  <td>Non-prefix modular block composition (<code>ctx.compose</code>). Position rebasing (RoPE) alone is insufficient for arbitrary non-prefix KV reuse; conforming experimental engines <span class="kw">MUST</span> disclose selective attention recomputation behavior (cf. CacheBlend, arXiv:2405.16444).</td>
-                </tr>
+                <tr><td><code>oasp.core.v1</code></td><td><span class="pill good"><strong>L0 (Core)</strong></span></td><td>Handshake (<code>oasp/hello</code>), context tree handles (<code>ctx.fork</code>, <code>ctx.inspect</code>, <code>ctx.drop</code>), idempotent task submission (<code>task.submit</code>, <code>task.cancel</code>), bounded replay (<code>task.attach</code>, <code>-32013</code>), streaming <code>task/event</code>, and principal ACL enforcement (<code>-32003</code>) (§3–§8.1, §8.4, §13).</td></tr>
+                <tr><td><code>oasp.sched.v1</code></td><td><span class="pill ref"><strong>L1 (Scheduling)</strong></span></td><td>Workload classes, priorities (<code>0..=255</code>), split TTFT and completion deadlines, <code>task.reprioritize</code>, KV residency leases and hints (<code>ctx.pin</code>, <code>ctx.unpin</code>, <code>ctx.hint</code>), preemption modes, starvation floor (<code>wrr_floor</code>), and <code>engine/state</code> telemetry (§7.2, §8.2–§8.3, §10.1, §11).</td></tr>
+                <tr><td><code>oasp.group.v1</code></td><td><span class="pill ref"><strong>L1 (Groups)</strong></span></td><td>Explicit-boundary task groups (<code>group.create</code>, <code>group.seal</code>, <code>group.status</code>, <code>group.cancel</code>), <code>all</code>/<code>quorum</code>/<code>race</code> policies, late-submit rejection (<code>-32014</code>), unreachable-quorum failure, <code>straggler_boost</code>, and single-flight prefix coalescing (§9).</td></tr>
+                <tr><td><code>oasp.cluster.v1</code></td><td><span class="pill warn"><strong>L2 (Cluster)</strong></span></td><td>Multi-replica <code>kv/residency</code> notifications, KV-locality placement, and mid-decode <code>task.pause</code> / <code>task.resume</code> with host-memory state checkpointing (§8.5, §10.2, §11.3).</td></tr>
+                <tr><td><code>oasp.multimodal.v1</code></td><td><span class="pill warn"><strong>L2 (Multimodal)</strong></span></td><td>Unified <code>modality</code> (<code>llm</code>, <code>vlm</code>, <code>asr</code>, <code>tts</code>, <code>embed</code>), WebSocket binary frames, local media references (<code>shm://</code>, <code>file://</code>, <code>blob://</code>), and cross-modality GPU arbitration (§3.3–§3.4).</td></tr>
+                <tr><td><code>oasp.ctx.compose.v1-exp</code></td><td><span class="pill accent"><strong>Experimental</strong></span></td><td>Non-prefix modular KV block composition (<code>ctx.compose</code>) with disclosed selective attention recomputation (§7.3).</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- Section 2 -->
         <section id="s2">
-          <h2><span class="sec-num">§2</span> Architectural Model</h2>
-          <h3>2.1 Four-Boundary Agent Ecosystem</h3>
-          <div class="table-wrap" style="margin-bottom:18px">
+          <h2><span class="sec-num">§2</span> Terminology and Architectural Model</h2>
+          <h3>2.1 Terminology and Abbreviations (Normative)</h3>
+          <ul>
+            <li><strong>Client:</strong> An agent runtime, orchestrator, CLI, or SDK initiating an OASP connection and issuing JSON-RPC requests.</li>
+            <li><strong>Server:</strong> An OASP listener terminating a client connection—either an Inference Engine directly or a Gateway fronting one or more engines.</li>
+            <li><strong>Inference Engine:</strong> A serving process executing model prefill, decode, KV-cache tiering, and hardware-level scheduling on local or clustered accelerators.</li>
+            <li><strong>Gateway:</strong> An optional coordination proxy handling principal authentication, access control, multi-replica placement, and OpenAI HTTP compatibility.</li>
+            <li><strong>Principal (<code>principal_id</code>):</strong> An authenticated caller identity derived from OS peer credentials or transport authentication, used for handle ownership, ACL checks, and privilege ceilings.</li>
+            <li><strong>Handle:</strong> A server-assigned opaque identifier (<code>ctx_id</code>, <code>task_id</code>, or <code>group_id</code>) valid within a single <code>engine_epoch_id</code>.</li>
+            <li><strong>Admission Window:</strong> A single scheduler admission decision cycle in which one waiting task is selected for execution.</li>
+            <li><strong>Abbreviations:</strong>
+              <ul>
+                <li><strong>ACL:</strong> Access Control List.</li>
+                <li><strong>BPE:</strong> Byte-Pair Encoding (subword tokenization).</li>
+                <li><strong>EDF:</strong> Earliest-Deadline-First scheduling.</li>
+                <li><strong>IPC:</strong> Inter-Process Communication.</li>
+                <li><strong>KV:</strong> Key-Value (Transformer attention cache).</li>
+                <li><strong>mTLS:</strong> Mutual Transport Layer Security.</li>
+                <li><strong>NDJSON:</strong> Newline-Delimited JSON.</li>
+                <li><strong>RDMA:</strong> Remote Direct Memory Access.</li>
+                <li><strong>RoPE:</strong> Rotary Position Embedding.</li>
+                <li><strong>SJF:</strong> Shortest-Job-First tie-breaking.</li>
+                <li><strong>TP:</strong> Tensor Parallelism.</li>
+                <li><strong>TTFT:</strong> Time to First Token (latency from <code>task.submit</code> receipt to first emitted token or prefill completion).</li>
+                <li><strong>UDS:</strong> Unix Domain Socket.</li>
+                <li><strong>WRR:</strong> Weighted Round-Robin.</li>
+              </ul>
+            </li>
+          </ul>
+          <h3>2.2 Four-Boundary Agent Ecosystem (Informative)</h3>
+          <div class="table-wrap" style="margin-block:12px 18px">
             <table>
-              <thead>
-                <tr>
-                  <th>Boundary</th>
-                  <th>Open Standard</th>
-                  <th>Primary Responsibility</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Boundary</th><th>Open Standard</th><th>Primary Responsibility</th></tr></thead>
               <tbody>
-                <tr><td>Agent ↔ UI</td><td><strong>OUP / AG-UI</strong></td><td>Streaming surfaces, user approvals, session transcript replay</td></tr>
-                <tr><td>Agent ↔ Tools</td><td><strong>MCP</strong></td><td>Tool discovery, sandboxed execution, external resource providers</td></tr>
+                <tr><td>Agent ↔ UI</td><td><strong>OUP / AG-UI</strong></td><td>Streaming user interfaces, approval prompts, transcript replay</td></tr>
+                <tr><td>Agent ↔ Tools</td><td><strong>MCP</strong></td><td>Tool discovery, sandboxed execution, external resource access</td></tr>
                 <tr><td>Agent ↔ Agent</td><td><strong>A2A</strong></td><td>Cross-agent delegation, artifact exchange, peer handoff</td></tr>
-                <tr><td><strong>Agent ↔ Inference</strong></td><td><strong>OASP</strong> <em>(this spec)</em></td><td><strong>KV context trees, priority/deadline/preemptive scheduling, correlated groups, multimodal arbitration, engine telemetry</strong></td></tr>
+                <tr><td><strong>Agent ↔ Inference</strong></td><td><strong>OASP</strong> <em>(this spec)</em></td><td><strong>KV context trees, priority and deadline scheduling, correlated task groups, multimodal arbitration, engine telemetry</strong></td></tr>
               </tbody>
             </table>
           </div>
-
-          <h3>2.2 Split Control Plane</h3>
+          <h3>2.3 Split Control Plane (Informative)</h3>
+          <p>OASP separates cluster coordination from hardware execution:</p>
           <ul>
-            <li><strong>Inference Engines</strong> (<code>dsv41-serve</code>, <code>OminiX-MLX</code>, <code>OminiX-SGLang</code>, <code>vLLM</code>, <code>llama.cpp</code>) own hardware-level scheduling: priority/EDF queue ordering, starvation floors, chunk-level prefill preemption, L1/L1.5/L2 KV slab tiering, single-flight prefix coalescing, and tensor-parallel / RDMA collectives.</li>
-            <li><strong>Gateways / Meta-Schedulers</strong> (<code>OminiX-API</code>) own principal authentication, handle ACLs, privilege ceilings, cross-replica KV-locality placement (<code>kv/residency</code> + <code>engine/state</code>), multi-replica group coordination, cross-modality GPU arbitration, and OpenAI / legacy compatibility adapters (§12).</li>
+            <li><strong>Inference Engines</strong> own low-latency hardware scheduling: priority and EDF queue ordering, starvation floors, chunk-level prefill preemption, L1/L1.5/L2 KV slab tiering, single-flight prefix coalescing, and tensor-parallel collectives.</li>
+            <li><strong>Gateways</strong> own principal authentication, handle ACLs, privilege ceilings, cross-replica KV-locality placement (<code>kv/residency</code> and <code>engine/state</code>), multi-replica group coordination, cross-modality arbitration, and OpenAI HTTP compatibility adapters (§12).</li>
           </ul>
-          <p>
-            A client <span class="kw">MAY</span> connect directly to an inference engine speaking OASP over
-            a protected same-host Unix Domain Socket, or to a cluster gateway speaking OASP over UDS or WebSocket.
-          </p>
+          <p>A client <span class="kw">MAY</span> connect directly to an inference engine over a protected same-host UDS, or to a cluster gateway over UDS or WebSocket.</p>
         </section>
 
-        <!-- Section 3 -->
         <section id="s3">
-          <h2><span class="sec-num">§3</span> Transport Bindings &amp; Wire Framing</h2>
+          <h2><span class="sec-num">§3</span> Transport Bindings and Wire Framing (Normative)</h2>
+          <h3>3.1 JSON-RPC 2.0 Message Framing</h3>
           <p>All OASP control messages <span class="kw">MUST</span> conform to <strong>JSON-RPC 2.0</strong> (<code>"jsonrpc": "2.0"</code>):</p>
           <ul>
             <li><strong>Requests</strong> <span class="kw">MUST</span> contain <code>"jsonrpc": "2.0"</code>, <code>"id"</code> (string or integer), <code>"method"</code>, and <code>"params"</code> (object). The server <span class="kw">MUST</span> reply with a matching <code>"id"</code> and either <code>"result"</code> or <code>"error"</code>.</li>
-            <li><strong>Notifications</strong> <span class="kw">MUST</span> contain <code>"jsonrpc": "2.0"</code>, <code>"method"</code>, and <code>"params"</code>, and <span class="kw">MUST</span> omit <code>"id"</code>. Servers <span class="kw">MUST NOT</span> emit responses to notifications.</li>
-            <li>Clients and servers <span class="kw">MUST</span> support <strong>full-duplex multiplexed pipelining</strong>: multiple requests <span class="kw">MAY</span> be in flight concurrently over a single connection, and notifications (<code>task/event</code>, <code>group/event</code>, <code>engine/state</code>, <code>kv/residency</code>) <span class="kw">MAY</span> interleave freely with RPC responses.</li>
+            <li><strong>Notifications</strong> <span class="kw">MUST</span> contain <code>"jsonrpc": "2.0"</code>, <code>"method"</code>, and <code>"params"</code>, and <span class="kw">MUST</span> omit <code>"id"</code>. The server <span class="kw">MUST NOT</span> send a response to a notification.</li>
+            <li>Clients and servers <span class="kw">MUST</span> support <strong>full-duplex multiplexed pipelining</strong>: multiple requests <span class="kw">MAY</span> be in flight concurrently over a single connection, and notifications (<code>task/event</code>, <code>group/event</code>, <code>engine/state</code>, <code>kv/residency</code>) <span class="kw">MAY</span> interleave with RPC responses.</li>
           </ul>
-
-          <div class="table-wrap" style="margin-block:16px">
-            <table>
-              <thead>
-                <tr>
-                  <th>Binding</th>
-                  <th>Endpoint / Address</th>
-                  <th>Framing &amp; Normative Transport Rules</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>oasp+uds</code><br><span class="pill good">Same-Host IPC</span></td>
-                  <td><code>unix:///run/ominix/oasp.sock</code><br><code>unix://$HOME/.ominix/oasp.sock</code></td>
-                  <td>Compact single-line <strong>NDJSON</strong> terminated by LF <code>0x0A</code>. <span class="kw">SHOULD</span> support ≥ <code>16 MiB</code> frames. Socket mode <span class="kw">MUST</span> be <code>0600</code> or <code>0660</code>; <span class="kw">MUST NOT</span> be <code>0666</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>oasp+ws</code><br><span class="pill ref">LAN / Cluster</span></td>
-                  <td><code>ws://&lt;host&gt;:&lt;port&gt;/v1/oasp/ws</code><br><code>wss://&lt;host&gt;:&lt;port&gt;/v1/oasp/ws</code></td>
-                  <td>Subprotocol <code>oasp.v1</code>. <span class="kw">SHOULD</span> enable <code>TCP_NODELAY</code>. One JSON-RPC object per WS <strong>Text</strong> frame. Multimodal payloads <span class="kw">MAY</span> use WS <strong>Binary</strong> frames prefixed by a 16-byte binary <code>blob_id</code> header.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>3.3 Zero-Copy Local Media References (<code>oasp.multimodal.v1</code>)</h3>
+          <h3>3.2 Same-Host Unix Domain Socket (<code>oasp+uds</code>)</h3>
           <ul>
-            <li><code>shm://&lt;name&gt;?len=&lt;bytes&gt;</code> — POSIX shared memory object owned by the calling principal.</li>
-            <li><code>file://&lt;abs_path&gt;</code> — Regular file inside a server-allowlisted directory (servers <span class="kw">MUST</span> canonicalize paths and reject path traversal with <code>-32003</code>).</li>
-            <li><code>blob://&lt;blob_id&gt;</code> — Binary WebSocket frame previously transmitted on the same connection.</li>
+            <li><strong>Default paths:</strong> Implementations <span class="kw">SHOULD</span> default to a deployment-configured path such as <code>unix:///run/oasp/oasp.sock</code> (system service) or <code>unix://$XDG_RUNTIME_DIR/oasp.sock</code> (user session).</li>
+            <li><strong>Framing:</strong> Compact single-line <strong>NDJSON</strong>. Each JSON-RPC 2.0 object <span class="kw">MUST</span> be serialized without unescaped newlines and terminated by a single LF (<code>0x0A</code>) byte.</li>
+            <li><strong>Maximum frame size:</strong> Implementations <span class="kw">SHOULD</span> support frames of at least <code>16 MiB</code> and <span class="kw">MUST</span> advertise any stricter limit in <code>oasp/hello</code>.</li>
+            <li><strong>Filesystem permissions:</strong> The server <span class="kw">MUST</span> set socket file permissions to <code>0600</code> (owner-only) or <code>0660</code> (trusted service group). The server <span class="kw">MUST NOT</span> create world-readable or world-writable (<code>0666</code>) sockets.</li>
+          </ul>
+          <h3>3.3 LAN and Cluster WebSocket (<code>oasp+ws</code>)</h3>
+          <ul>
+            <li><strong>Endpoint path:</strong> <code>ws://&lt;host&gt;:&lt;port&gt;/v1/oasp/ws</code> (trusted LAN) or <code>wss://&lt;host&gt;:&lt;port&gt;/v1/oasp/ws</code> (TLS).</li>
+            <li><strong>Subprotocol:</strong> Clients <span class="kw">SHOULD</span> offer <code>Sec-WebSocket-Protocol: oasp.v1</code>, and servers <span class="kw">SHOULD</span> echo it when offered.</li>
+            <li><strong>TCP options:</strong> Clients and servers <span class="kw">SHOULD</span> enable <code>TCP_NODELAY</code>.</li>
+            <li><strong>Framing:</strong> Each JSON-RPC 2.0 message <span class="kw">MUST</span> occupy one complete WebSocket <strong>Text</strong> frame. Implementations supporting <code>oasp.multimodal.v1</code> <span class="kw">MAY</span> transmit raw audio or image payloads in WebSocket <strong>Binary</strong> frames prefixed by a 16-byte binary <code>blob_id</code> header referenced from JSON-RPC <code>params</code>.</li>
+          </ul>
+          <h3>3.4 Zero-Copy Local Media References (<code>oasp.multimodal.v1</code>)</h3>
+          <p>Multimodal tasks on the same host <span class="kw">MAY</span> pass media references instead of inline base64 payloads:</p>
+          <ul>
+            <li><code>shm://&lt;name&gt;?len=&lt;bytes&gt;</code>: POSIX shared memory object owned by the calling principal.</li>
+            <li><code>file://&lt;abs_path&gt;</code>: Regular file inside a server-allowlisted directory. The server <span class="kw">MUST</span> canonicalize the path and reject traversal outside allowlisted directories with <code>-32003</code> (<code>permission_denied</code>).</li>
+            <li><code>blob://&lt;blob_id&gt;</code>: Binary WebSocket frame previously transmitted on the same connection.</li>
           </ul>
         </section>
 
-        <!-- Section 4 -->
         <section id="s4">
-          <h2><span class="sec-num">§4</span> Security, Principals, Ownership &amp; Privilege Ceilings</h2>
-          <p>
-            Because <code>ctx_id</code>, <code>task_id</code>, and <code>group_id</code> handles are
-            server/cluster-scoped and direct same-host connections bypass HTTP gateways, every OASP listener
-            <span class="kw">MUST</span> resolve a caller <code>principal_id</code> and enforce handle ACLs and
-            scheduling ceilings.
-          </p>
-
+          <h2><span class="sec-num">§4</span> Security, Principals, Ownership, and Privilege Ceilings (Normative)</h2>
+          <p>Because <code>ctx_id</code>, <code>task_id</code>, and <code>group_id</code> handles are server- or cluster-scoped and direct same-host connections bypass HTTP gateways, every server <span class="kw">MUST</span> resolve a caller <strong><code>principal_id</code></strong> and enforce handle ACLs and scheduling ceilings.</p>
           <h3>4.1 Principal Resolution</h3>
           <ol>
-            <li><strong>Same-Host UDS:</strong> The server <span class="kw">MUST</span> resolve peer credentials via OS kernel primitives (<code>SO_PEERCRED</code> on Linux, <code>LOCAL_PEERCRED</code> / <code>getpeereid</code> on macOS/BSD) and construct <code>principal_id = "unix:uid:&lt;uid&gt;"</code>.</li>
-            <li><strong>Gateway WebSocket / HTTP:</strong> The server <span class="kw">MUST</span> derive <code>principal_id</code> from an authenticated credential (e.g., Bearer token subject <code>"token:&lt;id&gt;"</code> or mTLS certificate SAN <code>"mtls:&lt;subject&gt;"</code>). In explicitly configured single-tenant loopback mode, the server <span class="kw">MAY</span> assign <code>"local-default"</code>.</li>
-            <li><strong>Direct Engine Exposure Rule:</strong> Direct inference engine listeners without gateway authentication <span class="kw">MUST</span> bind only to loopback (<code>127.0.0.1</code> / <code>::1</code>) or a <code>0600</code>/<code>0660</code> UDS socket. Any listener exposed on a non-loopback interface <span class="kw">MUST</span> enforce gateway authentication or an authenticated mTLS proxy.</li>
+            <li><strong>Same-Host UDS:</strong> The server <span class="kw">MUST</span> resolve peer credentials via OS kernel primitives (<code>SO_PEERCRED</code> on Linux; <code>LOCAL_PEERCRED</code> or <code>getpeereid</code> on macOS/BSD) and construct <code>principal_id = "unix:uid:&lt;uid&gt;"</code>.</li>
+            <li><strong>Gateway WebSocket or HTTP:</strong> The server <span class="kw">MUST</span> derive <code>principal_id</code> from an authenticated credential (for example, Bearer token subject <code>"token:&lt;id&gt;"</code> or mTLS certificate SAN <code>"mtls:&lt;subject&gt;"</code>). In explicitly configured single-tenant loopback mode, the server <span class="kw">MAY</span> assign <code>"local-default"</code>.</li>
+            <li><strong>Direct Engine Exposure:</strong> An inference engine listener without gateway authentication <span class="kw">MUST</span> bind only to loopback (<code>127.0.0.1</code> / <code>::1</code>) or a <code>0600</code>/<code>0660</code> UDS socket. Any listener bound to a non-loopback interface <span class="kw">MUST</span> enforce gateway authentication or an authenticated mTLS proxy.</li>
           </ol>
-
-          <h3>4.2 Handle Ownership &amp; Access Control Lists</h3>
-          <p>
-            Every <code>ctx_id</code>, <code>task_id</code>, and <code>group_id</code> <span class="kw">MUST</span>
-            record its creating <code>owner_principal_id</code>. Creators <span class="kw">MAY</span> attach an
-            explicit ACL at creation time:
-          </p>
-          <div class="code-wrap" style="margin-bottom:14px">
+          <h3>4.2 Handle Ownership and Access Control Lists</h3>
+          <ol>
+            <li>Every <code>ctx_id</code>, <code>task_id</code>, and <code>group_id</code> <span class="kw">MUST</span> record its creating <code>owner_principal_id</code>.</li>
+            <li>Callers <span class="kw">MAY</span> attach an explicit ACL at creation time:</li>
+          </ol>
+          <div class="code-wrap" style="margin-block:12px 16px">
             <div class="code-bar"><span>Handle ACL Snippet</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre class="code" data-json>{
-  "acl": {
-    "share_with": ["token:worker-pool-a", "unix:uid:502"]
-  }
-}</pre>
+            <pre class="code" data-json>   {
+     "acl": {
+       "share_with": ["token:worker-pool-a", "unix:uid:502"]
+     }
+   }</pre>
           </div>
-          <p>
-            Any mutating, inspection, attachment, or child-reference operation <span class="kw">MUST</span> verify
-            that the caller is the handle's <code>owner_principal_id</code>, listed in <code>acl.share_with</code>,
-            or a server-configured <code>oasp.admin</code> principal. Unauthorized access <span class="kw">MUST</span>
-            fail with JSON-RPC error <code>-32003</code> (<code>permission_denied</code>).
-          </p>
-
-          <h3>4.3 Scheduling &amp; KV Privilege Ceilings</h3>
-          <p>
-            Each principal is governed by server-configured ceilings: <code>max_class</code>
-            (<code>background &lt; batch &lt; agent &lt; control &lt; interactive</code>),
-            <code>max_priority</code> (<code>0..=255</code>), <code>max_pinned_tokens</code>,
-            <code>max_concurrent_tasks</code>, and <code>ceiling_policy</code> (<code>"clamp"</code> default, or <code>"reject"</code>).
-          </p>
-          <div class="callout warn">
-            <strong>Transparent Clamping Rule:</strong> Under <code>"clamp"</code>, when <code>task.submit</code> or
-            <code>task.reprioritize</code> exceeds <code>max_class</code> or <code>max_priority</code>, the server
-            <span class="kw">MUST</span> enforce the ceiling, set <code>"clamped": true</code> in
-            <code>effective_schedule</code>, and echo the actual granted schedule in the RPC result. Under
-            <code>"reject"</code>—or when <code>ctx.pin</code> exceeds <code>max_pinned_tokens</code>—the server
-            <span class="kw">MUST</span> return <code>-32003</code>.
-          </div>
+          <ol>
+            <li>On any call to <code>ctx.inspect</code>, <code>ctx.pin</code>, <code>ctx.unpin</code>, <code>ctx.hint</code>, <code>ctx.drop</code>, <code>ctx.fork(parent_ctx_id=...)</code>, <code>task.attach</code>, <code>task.cancel</code>, <code>task.reprioritize</code>, <code>task.pause</code>, <code>task.resume</code>, <code>group.seal</code>, <code>group.status</code>, <code>group.cancel</code>, or <code>task.submit(ctx_id=..., group_id=...)</code>, the server <span class="kw">MUST</span> verify that the caller is:
+              <ul>
+                <li>the handle's <code>owner_principal_id</code>, OR</li>
+                <li>listed in the handle's <code>acl.share_with</code>, OR</li>
+                <li>a server-configured <code>oasp.admin</code> principal.</li>
+              </ul>
+            </li>
+            <li>The server <span class="kw">MUST</span> reject unauthorized access with JSON-RPC error <strong><code>-32003</code> (<code>permission_denied</code>)</strong>.</li>
+          </ol>
+          <h3>4.3 Scheduling and KV Privilege Ceilings</h3>
+          <p>Each principal is governed by server-configured ceilings:</p>
+          <ul>
+            <li><code>max_class</code>: Highest permitted workload class (<code>background &lt; batch &lt; agent &lt; control &lt; interactive</code>).</li>
+            <li><code>max_priority</code>: Maximum numeric priority (<code>0..=255</code>).</li>
+            <li><code>max_pinned_tokens</code>: Aggregate pinned KV token quota across active <code>ctx.pin</code> leases for the principal.</li>
+            <li><code>max_concurrent_tasks</code>: Maximum concurrent active tasks for the principal.</li>
+            <li><code>ceiling_policy</code>: <code>"clamp"</code> <em>(<span class="kw">RECOMMENDED</span> default)</em> or <code>"reject"</code>.</li>
+          </ul>
+          <p>When a <code>task.submit</code> or <code>task.reprioritize</code> request exceeds <code>max_class</code> or <code>max_priority</code>:</p>
+          <ul>
+            <li>Under <code>"reject"</code>, the server <span class="kw">MUST</span> fail the request with <strong><code>-32003</code> (<code>permission_denied</code>)</strong>.</li>
+            <li>Under <code>"clamp"</code>, the server <span class="kw">MUST</span> cap the granted class and priority to the principal's ceilings, set <code>"clamped": true</code> in <code>effective_schedule</code>, and return the granted <code>{ "class", "priority", "preemptible", "clamped" }</code> object in the RPC result.</li>
+          </ul>
+          <p>When <code>ctx.pin</code> would exceed <code>max_pinned_tokens</code>, the server <span class="kw">MUST</span> fail the request with <strong><code>-32003</code> (<code>permission_denied</code>)</strong>.</p>
         </section>
 
-        <!-- Section 5 -->
         <section id="s5">
-          <h2><span class="sec-num">§5</span> Session Handshake (<code>oasp/hello</code>)</h2>
-          <p>
-            Clients <span class="kw">MUST</span> send <code>oasp/hello</code> as the first request on every new
-            connection before invoking any stateful method.
-          </p>
-          <div class="grid-2" style="margin-bottom:16px">
-            <div class="code-wrap">
-              <div class="code-bar"><span>Request · oasp/hello</span><button type="button" class="copy-btn">Copy</button></div>
-              <pre class="code" data-json>{
+          <h2><span class="sec-num">§5</span> Session Handshake: <code>oasp/hello</code> (Normative)</h2>
+          <p>The client <span class="kw">MUST</span> send <code>oasp/hello</code> as the first request on every new connection before invoking any stateful method.</p>
+          <h3>5.1 Request (<code>oasp/hello</code>)</h3>
+          <div class="code-wrap" style="margin-block:12px 16px">
+            <div class="code-bar"><span>Request · oasp/hello</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "id": 1,
   "method": "oasp/hello",
@@ -351,10 +291,11 @@
     }
   }
 }</pre>
-            </div>
-            <div class="code-wrap">
-              <div class="code-bar"><span>Result · oasp/hello</span><button type="button" class="copy-btn">Copy</button></div>
-              <pre class="code" data-json>{
+          </div>
+          <h3>5.2 Response (<code>oasp/hello</code>)</h3>
+          <div class="code-wrap" style="margin-block:12px 16px">
+            <div class="code-bar"><span>Response · JSON-RPC</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "id": 1,
   "result": {
@@ -386,233 +327,221 @@
         "preemption_modes": ["pause_in_slot"],
         "supports_constraints": []
       }
-    ]
+    ],
+    "engine_state": {
+      "ts_ms": 1796256800123,
+      "replicas": [
+        {
+          "id": "ds4f-0",
+          "models": ["deepseek-v41"],
+          "active_slots": 0,
+          "max_slots": 8,
+          "prefill_queue_tokens": 0,
+          "starvation_policy": "wrr_floor",
+          "preemption_mode": "pause_in_slot",
+          "overload": false
+        }
+      ]
+    }
   }
 }</pre>
-            </div>
           </div>
-
           <h3>5.3 Epoch Semantics</h3>
-          <p>
-            <code>engine_epoch_id</code> <span class="kw">MUST</span> change whenever the serving process restarts
-            or drops its in-memory handle table. Upon observing a new <code>engine_epoch_id</code> after reconnect,
-            clients <span class="kw">MUST</span> invalidate cached <code>ctx_id</code>, <code>task_id</code>, and
-            <code>group_id</code> handles from prior epochs and reconstruct contexts via <code>ctx.fork</code>.
-          </p>
+          <p>The server <span class="kw">MUST</span> generate a new <code>engine_epoch_id</code> whenever the serving process restarts or drops its in-memory handle table. Upon observing a changed <code>engine_epoch_id</code> after reconnecting, the client <span class="kw">MUST</span> invalidate cached <code>ctx_id</code>, <code>task_id</code>, and <code>group_id</code> handles from prior epochs and reconstruct contexts via <code>ctx.fork</code>.</p>
         </section>
 
-        <!-- Section 6 -->
         <section id="s6">
-          <h2><span class="sec-num">§6</span> Durability, Idempotency &amp; Bounded Replay</h2>
-          <h3>6.1 Disconnect vs. Restart Durability Matrix</h3>
-          <div class="table-wrap" style="margin-bottom:18px">
+          <h2><span class="sec-num">§6</span> Durability, Idempotency, and Bounded Replay (Normative)</h2>
+          <h3>6.1 Disconnect vs. Process Restart Durability</h3>
+          <p>OASP distinguishes <strong>transport disconnect</strong> from <strong>engine process restart</strong>:</p>
+          <div class="table-wrap" style="margin-block:12px 18px">
             <table>
-              <thead>
-                <tr>
-                  <th>State / Object</th>
-                  <th>Survives Disconnect?</th>
-                  <th>Survives Restart?</th>
-                  <th>Required Recovery Behavior</th>
-                </tr>
-              </thead>
+              <thead><tr><th>State / Object</th><th>Survives Socket Disconnect?</th><th>Survives Engine Restart?</th><th>Required Recovery Behavior</th></tr></thead>
               <tbody>
-                <tr>
-                  <td>Active/recent <code>task_id</code> &amp; ring buffer</td>
-                  <td><span class="pill good">YES</span> (<code>replay_ttl_ms</code>, cap <code>2,048</code>)</td>
-                  <td><span class="pill danger">NO</span> (new epoch)</td>
-                  <td>Reconnect &amp; invoke <code>task.attach(task_id, after_seq)</code>; treat <code>-32013</code> or new epoch as reset.</td>
-                </tr>
-                <tr>
-                  <td><code>idempotency_key</code> dedup table</td>
-                  <td><span class="pill good">YES</span> (<code>idempotency_ttl_ms</code>, <code>900,000 ms</code>)</td>
-                  <td><span class="pill danger">NO</span></td>
-                  <td>Retry <code>ctx.fork</code>, <code>task.submit</code>, or <code>group.create</code> with same key → original handle + <code>deduplicated: true</code>.</td>
-                </tr>
-                <tr>
-                  <td>In-memory <code>ctx_id</code> (L1/L1.5) &amp; <code>group_id</code></td>
-                  <td><span class="pill good">YES</span></td>
-                  <td><span class="pill danger">NO</span></td>
-                  <td>Recreate via <code>ctx.fork</code>; matching prefixes automatically warm-restore from L2 NVMe.</td>
-                </tr>
-                <tr>
-                  <td>Content-addressed L2 NVMe KV slabs</td>
-                  <td><span class="pill good">YES</span></td>
-                  <td><span class="pill good">YES</span> (re-indexed)</td>
-                  <td>Transparent prefix hit (<code>kv_tier: "l2_striped_ssd"</code>) after restart.</td>
-                </tr>
+                <tr><td>Active or recent <code>task_id</code> and event ring buffer</td><td><strong>YES</strong> (for <code>replay_ttl_ms</code>, default <code>300,000 ms</code>, capped at <code>replay_capacity_events</code>, default <code>2,048</code>)</td><td><strong>NO</strong> (new <code>engine_epoch_id</code>)</td><td>Reconnect and invoke <code>task.attach(task_id, after_seq)</code>. Treat <code>-32013</code> or a new epoch as reset.</td></tr>
+                <tr><td><code>idempotency_key</code> deduplication table</td><td><strong>YES</strong> (for <code>idempotency_ttl_ms</code>, default <code>900,000 ms</code>)</td><td><strong>NO</strong></td><td>Retrying <code>ctx.fork</code>, <code>task.submit</code>, or <code>group.create</code> with the same <code>(principal_id, method, idempotency_key)</code> returns the original handle with <code>"deduplicated": true</code>.</td></tr>
+                <tr><td>In-memory <code>ctx_id</code> (L1 / L1.5) and <code>group_id</code></td><td><strong>YES</strong></td><td><strong>NO</strong></td><td>Recreate via <code>ctx.fork</code>; matching prefixes restore automatically from L2 NVMe when available.</td></tr>
+                <tr><td>Content-addressed L2 NVMe KV slabs</td><td><strong>YES</strong></td><td><strong>YES</strong> (re-indexed at startup)</td><td>Restored on prefix match after restart (<code>kv_tier: "l2"</code> or engine-specific <code>"l2_striped_ssd"</code>).</td></tr>
               </tbody>
             </table>
           </div>
-
           <h3>6.2 Submission Idempotency</h3>
-          <p>
-            <code>ctx.fork</code>, <code>task.submit</code>, and <code>group.create</code> accept an
-            <span class="kw">OPTIONAL</span> string <code>idempotency_key</code> (max 128 bytes). Deduplication scope
-            <span class="kw">MUST</span> be <code>(principal_id, method, idempotency_key)</code>; keys from different
-            principals <span class="kw">MUST NOT</span> collide. Within <code>idempotency_ttl_ms</code>, duplicates
-            <span class="kw">MUST</span> return the original handle with <code>"deduplicated": true</code>. For
-            <code>task.submit</code>, deduplication also auto-subscribes the calling connection to live
-            <code>task/event</code> notifications.
-          </p>
-
-          <h3>6.3 Atomic Replay-to-Live Handoff (<code>task.attach</code>)</h3>
-          <p>
-            Every <code>task/event</code> emitted for a <code>task_id</code> <span class="kw">MUST</span> carry a
-            strictly monotonic 1-based integer <code>seq</code> (<code>1, 2, 3, ...</code>). On
-            <code>task.attach({ "task_id": T, "after_seq": S })</code>:
-          </p>
           <ol>
-            <li>Verify handle existence (<code>-32011</code>) and principal ACL (<code>-32003</code>).</li>
-            <li>Under the task lock, let <code>earliest</code> be the smallest retained <code>seq</code> and <code>latest</code> be the largest emitted <code>seq</code>.</li>
-            <li>If <code>latest &gt; 0</code> and <code>((S &gt; 0 &amp;&amp; S + 1 &lt; earliest) || (S == 0 &amp;&amp; earliest &gt; 1))</code>, the server <span class="kw">MUST</span> reject with <code>-32013</code> (<code>replay_cursor_expired</code>) carrying <code>{"earliest_seq": earliest, "latest_seq": latest}</code>.</li>
-            <li><strong>Before releasing the task lock</strong>, register the connection with live watermark <code>min_live_seq = latest</code> and snapshot retained events with <code>S &lt; seq &lt;= latest</code>.</li>
-            <li>Send the <code>task.attach</code> result, emit snapshotted events in strictly increasing <code>seq</code> order, then forward live events with <code>seq &gt; latest</code>.</li>
+            <li><code>ctx.fork</code>, <code>task.submit</code>, and <code>group.create</code> accept an <span class="kw">OPTIONAL</span> string <code>idempotency_key</code> (<span class="kw">RECOMMENDED</span>: UUIDv4 or client-unique monotonic token, maximum 128 bytes).</li>
+            <li>The server <span class="kw">MUST</span> scope deduplication by <code>(principal_id, method, idempotency_key)</code>. Keys from different principals <span class="kw">MUST NOT</span> collide.</li>
+            <li>If a request with an identical <code>(principal_id, method, idempotency_key)</code> arrives within <code>idempotency_ttl_ms</code>, the server <span class="kw">MUST NOT</span> create a duplicate context, task, or group; it <span class="kw">MUST</span> return the original handle identifier with <code>"deduplicated": true</code>.</li>
+            <li>For <code>task.submit</code>, deduplication <span class="kw">MUST</span> also subscribe the calling connection to live <code>task/event</code> notifications for that <code>task_id</code>. The client <span class="kw">MAY</span> additionally call <code>task.attach(task_id, after_seq)</code> to replay missed events.</li>
           </ol>
-          <div class="callout good">
-            <strong>Guarantee:</strong> Zero dropped events and zero duplicated events across any UDS ↔ WebSocket disconnect/reconnect race.
-          </div>
+          <h3>6.3 Atomic Replay-to-Live Handoff (<code>task.attach</code>)</h3>
+          <p>Every <code>task/event</code> emitted for a <code>task_id</code> <span class="kw">MUST</span> carry a strictly monotonic 1-based integer <code>seq</code> (<code>1, 2, 3, ...</code>). The server <span class="kw">MUST</span> retain at least the most recent <code>replay_capacity_events</code> events for <code>replay_ttl_ms</code> after task completion.</p>
+          <p>When the server receives <code>task.attach({ "task_id": T, "after_seq": S })</code>:</p>
+          <ol>
+            <li>The server <span class="kw">MUST</span> verify handle existence (<code>-32011</code>) and principal ACL authorization (<code>-32003</code>).</li>
+            <li>Under the task lock, let <code>earliest</code> be the smallest retained <code>seq</code> (or <code>latest + 1</code> if the buffer is empty) and <code>latest</code> be the largest emitted <code>seq</code>.</li>
+            <li><strong>Cursor expiration check:</strong> If <code>latest &gt; 0</code> and <code>((S &gt; 0 &amp;&amp; S + 1 &lt; earliest) || (S == 0 &amp;&amp; earliest &gt; 1))</code>, the server <span class="kw">MUST</span> reject the call with <strong><code>-32013</code> (<code>replay_cursor_expired</code>)</strong> and <code>"data": { "earliest_seq": earliest, "latest_seq": latest }</code>.</li>
+            <li><strong>Atomic registration:</strong> Otherwise, <strong>before releasing the task lock</strong>, the server <span class="kw">MUST</span> register the connection as a subscriber with live-delivery watermark <code>min_live_seq = latest</code> and snapshot all retained events with <code>S &lt; seq &lt;= latest</code>.</li>
+            <li>The server <span class="kw">MUST</span> send the <code>task.attach</code> JSON-RPC result (<code>{ "task_id", "state", "replayed", "earliest_seq", "latest_seq" }</code>), emit the snapshotted events in strictly increasing <code>seq</code> order, and thereafter forward live events with <code>seq &gt; latest</code>.</li>
+          </ol>
+          <p>Provided the client reconnects within the same <code>engine_epoch_id</code> and before <code>after_seq</code> expires from the bounded replay buffer (<code>replay_capacity_events</code> and <code>replay_ttl_ms</code>), this handoff guarantees <strong>zero dropped events and zero duplicated events</strong>.</p>
         </section>
 
-        <!-- Section 7 -->
         <section id="s7">
-          <h2><span class="sec-num">§7</span> Primitive 1 — <code>Context</code> (<code>ctx.*</code>)</h2>
-          <p>
-            A <code>Context</code> (<code>ctx_id</code>) is an immutable, addressably hierarchical KV-cache prefix
-            handle representing a tokenized sequence of messages, system prompts, and tool schemas.
-          </p>
-
+          <h2><span class="sec-num">§7</span> Context Management: <code>ctx.*</code> (Normative)</h2>
+          <p>A <code>Context</code> (<code>ctx_id</code>) is an immutable KV-cache prefix handle organized in a parent-child tree, representing a tokenized sequence of system instructions, messages, and tool schemas.</p>
           <h3>7.1 <code>ctx.fork</code> (alias <code>ctx.create</code>)</h3>
-          <p>
-            Accepts <code>parent_ctx_id?</code>, <code>items?</code> (<span class="kw">REQUIRED</span> if
-            <code>parent_ctx_id</code> is omitted), <code>model?</code>, <code>instructions?</code>,
-            <code>tools?</code>, <code>reasoning_effort?</code>, <code>warm</code> (<code>"eager" | "lazy" | "none"</code>),
-            <code>pin?</code>, <code>semantic_boundaries?</code>, <code>idempotency_key?</code>, <code>acl?</code>, and
-            <code>metadata?</code>.
-          </p>
-          <div class="callout">
-            <strong>Normative Boundary-Trimming Rule:</strong> When <code>warm == "eager"</code>, engines
-            <span class="kw">MUST</span> trim any trailing BPE merge boundary token prior to caching so subsequent
-            child forks extending the context achieve exact prefix token alignment (<code>&gt;= 99%</code> L1 hit rate).
+          <p>Creates a context handle, optionally extending an existing <code>parent_ctx_id</code>.</p>
+          <ul>
+            <li><strong>Params:</strong>
+              <ul>
+                <li><code>parent_ctx_id</code> <em>(string, <span class="kw">OPTIONAL</span>)</em>: Parent context handle to inherit items, model, and tools from.</li>
+                <li><code>items</code> <em>(array of message or item objects, <span class="kw">OPTIONAL</span>)</em>: Items appended to the parent (<span class="kw">REQUIRED</span> when <code>parent_ctx_id</code> is omitted). Item objects follow OpenAI Responses/Chat message conventions (<code>{ "role", "content" }</code> or <code>{ "type", ... }</code>).</li>
+                <li><code>model</code> <em>(string, <span class="kw">OPTIONAL</span>)</em>: Target model identifier (inherited from parent if omitted).</li>
+                <li><code>instructions</code> <em>(string, <span class="kw">OPTIONAL</span>)</em>: System instructions prepended when creating a root context.</li>
+                <li><code>tools</code> <em>(array, <span class="kw">OPTIONAL</span>)</em>: Tool definitions bound into the prompt template.</li>
+                <li><code>reasoning_effort</code> <em>(string, <span class="kw">OPTIONAL</span>)</em>: <code>"none" | "low" | "medium" | "high" | "max"</code>.</li>
+                <li><code>warm</code> <em>(string, <span class="kw">OPTIONAL</span>, default <code>"none"</code>)</em>: <code>"eager"</code> (prefill KV immediately without decode), <code>"lazy"</code> (register handle only; prefill on first task), or <code>"none"</code>.</li>
+                <li><code>pin</code> <em>(object, <span class="kw">OPTIONAL</span>)</em>: <code>{ "tier": "l1" | "l1.5" | "l2", "ttl_ms": integer }</code>.</li>
+                <li><code>semantic_boundaries</code> <em>(array, <span class="kw">OPTIONAL</span>)</em>: Client-provided structural boundary hints (<code>[{ "boundary_id", "prefix_token_estimate" }]</code>).</li>
+                <li><code>idempotency_key</code> <em>(string, <span class="kw">OPTIONAL</span>)</em>: Deduplication key (§6.2).</li>
+                <li><code>acl</code> <em>(object, <span class="kw">OPTIONAL</span>)</em>: <code>{ "share_with": [principal_id, ...] }</code>.</li>
+                <li><code>metadata</code> <em>(object, <span class="kw">OPTIONAL</span>)</em>: Opaque caller metadata.</li>
+              </ul>
+            </li>
+            <li><strong>Normative Warm-Up Rule:</strong> When <code>warm</code> is <code>"eager"</code>, the server <span class="kw">MUST</span> exclude the final token if its byte sequence can merge with a following child-fork token under the model's Byte-Pair Encoding (BPE) vocabulary, preventing boundary tokenization mismatches on subsequent child forks.</li>
+            <li><strong>Result:</strong></li>
+          </ul>
+          <div class="code-wrap" style="margin-block:12px 16px">
+            <div class="code-bar"><span>JSON-RPC Example</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre class="code" data-json>  {
+    "ctx_id": "ctx_91",
+    "parent_ctx_id": "ctx_40",
+    "owner_principal_id": "unix:uid:501",
+    "deduplicated": false,
+    "token_count": 14208,
+    "cached_tokens": 14190,
+    "tier": "l1",
+    "replica_id": "ds4f-0",
+    "semantic_checkpoint": {
+      "restored_boundary_id": "b_tools",
+      "restored_prefix_tokens": 14190,
+      "re_prefill_tokens": 18
+    }
+  }</pre>
           </div>
-          <div class="code-wrap" style="margin-bottom:16px">
-            <div class="code-bar"><span>Result · ctx.fork</span><button type="button" class="copy-btn">Copy</button></div>
+          <h3>7.2 Context Control Methods (<code>ctx.inspect</code>, <code>ctx.pin</code>, <code>ctx.unpin</code>, <code>ctx.hint</code>, <code>ctx.drop</code>)</h3>
+          <div class="table-wrap" style="margin-block:12px 18px">
+            <table>
+              <thead><tr><th>Method</th><th>Required Params</th><th>Optional Params</th><th>Result and Normative Behavior</th></tr></thead>
+              <tbody>
+                <tr><td><code>ctx.inspect</code></td><td><code>ctx_id</code></td><td>—</td><td>The server <span class="kw">MUST</span> return <code>{ ctx_id, parent_ctx_id, owner_principal_id, model, token_count, tier, replica_id, pinned_until_ms, children_count, created_at_ms }</code>.</td></tr>
+                <tr><td><code>ctx.pin</code></td><td><code>ctx_id</code>, <code>ttl_ms</code></td><td><code>tier</code> (<code>"l1" | "l1.5" | "l2"</code>)</td><td>Protects backing KV slabs from LRU eviction until <code>now + ttl_ms</code>. The server <span class="kw">MUST</span> enforce the caller's <code>max_pinned_tokens</code> quota (<code>-32003</code>) and return <code>{ ok, ctx_id, tier, pinned_until_ms }</code>.</td></tr>
+                <tr><td><code>ctx.unpin</code></td><td><code>ctx_id</code></td><td>—</td><td>Releases the active pin lease and returns <code>{ ok, ctx_id }</code>.</td></tr>
+                <tr><td><code>ctx.hint</code></td><td><code>ctx_id</code>, <code>state</code></td><td><code>eta_ms</code>, <code>target_tier</code></td><td>Cooperative residency hint: <code>"tool_wait"</code> (suggests L1 → L1.5 demotion during external tool execution), <code>"prefetch"</code> (triggers asynchronous L2/L1.5 → L1 promotion <code>eta_ms</code> before the next turn), <code>"active"</code>, or <code>"cold"</code>. Clients <span class="kw">MAY</span> send <code>ctx.hint</code> as a notification. The server <span class="kw">MUST</span> emit <code>kv/residency</code> when <code>kv_residency_push</code> is enabled and the tier changes.</td></tr>
+                <tr><td><code>ctx.drop</code></td><td><code>ctx_id</code></td><td><code>cascade</code> (<code>bool</code>, default <code>false</code>)</td><td>Releases the context handle and decrements backing KV references. When <code>cascade</code> is <code>true</code>, the server <span class="kw">MUST</span> recursively drop all descendant contexts owned by or shared with the caller and return <code>{ deleted, dropped_ids, freed_tokens_est }</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>7.3 Experimental <code>ctx.compose</code> (<code>oasp.ctx.compose.v1-exp</code>)</h3>
+          <p><code>ctx.compose({ "blocks": [ctx_a, ctx_b, ...], "model": "...", "recompute_ratio": 0.15 })</code> is reserved as an <strong>experimental</strong> extension for non-prefix modular block reuse. Because Rotary Position Embedding (RoPE) rebasing alone degrades output quality when later blocks fail to attend to earlier blocks, experimental implementations <span class="kw">MUST</span> document whether they perform selective cross-block attention recomputation (for example, CacheBlend, arXiv:2405.16444) and <span class="kw">MUST NOT</span> claim exact full-attention equivalence.</p>
+        </section>
+
+        <section id="s8">
+          <h2><span class="sec-num">§8</span> Task Execution and Lifecycle: <code>task.*</code> (Normative)</h2>
+          <p>A <code>Task</code> (<code>task_id</code>) is a schedulable unit of inference execution with an explicit workload class, numeric priority, split deadlines, cache policy, and monotonic lifecycle events.</p>
+          <h3>8.1 <code>task.submit</code></h3>
+          <p><strong>Request:</strong></p>
+          <div class="code-wrap" style="margin-block:12px 16px">
+            <div class="code-bar"><span>Request · task.submit</span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
-  "ctx_id": "ctx_91",
-  "parent_ctx_id": "ctx_40",
-  "owner_principal_id": "unix:uid:501",
-  "deduplicated": false,
-  "token_count": 14208,
-  "cached_tokens": 14190,
-  "tier": "l1",
-  "replica_id": "ds4f-0",
-  "semantic_checkpoint": {
-    "restored_boundary_id": "b_tools",
-    "restored_prefix_tokens": 14190,
-    "re_prefill_tokens": 18
+  "jsonrpc": "2.0",
+  "id": 42,
+  "method": "task.submit",
+  "params": {
+    "idempotency_key": "req-9b2f7c10-6a8d-4f19-8a31-2f109840c001",
+    "modality": "llm",
+    "model": "deepseek-v41",
+    "ctx_id": "ctx_91",
+    "delta": [
+      {
+        "type": "function_call_output",
+        "call_id": "call_1",
+        "output": "{\"q4_arr\":\"$48.2M\"}"
+      }
+    ],
+    "group_id": "grp_7",
+    "schedule": {
+      "class": "agent",
+      "priority": 160,
+      "ttft_deadline_ms": 1500,
+      "completion_deadline_ms": 12000,
+      "deadline_policy": "drop_if_missed",
+      "preemptible": true,
+      "preemption_mode": "pause_in_slot"
+    },
+    "cache": {
+      "read": true,
+      "write": true,
+      "pin_ttl_ms": 60000,
+      "on_complete": "keep"
+    },
+    "generation": {
+      "max_output_tokens": 1024,
+      "temperature": 0.0,
+      "reasoning_effort": "none",
+      "tools": [],
+      "output_constraint": null
+    }
   }
 }</pre>
           </div>
-
-          <h3>7.2 Context Lifecycle Methods</h3>
-          <div class="table-wrap" style="margin-bottom:16px">
+          <p><strong>Admission Result:</strong></p>
+          <div class="code-wrap" style="margin-block:12px 16px">
+            <div class="code-bar"><span>Response · JSON-RPC</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre class="code" data-json>{
+  "jsonrpc": "2.0",
+  "id": 42,
+  "result": {
+    "task_id": "tsk_1042",
+    "replica_id": "ds4f-0",
+    "state": "queued",
+    "deduplicated": false,
+    "effective_schedule": {
+      "class": "agent",
+      "priority": 160,
+      "preemptible": true,
+      "clamped": false
+    },
+    "estimated_ttft_ms": 185
+  }
+}</pre>
+          </div>
+          <h3>8.2 Workload Classes and Default Priority Bands</h3>
+          <div class="table-wrap" style="margin-block:12px 18px">
             <table>
-              <thead>
-                <tr>
-                  <th>Method</th>
-                  <th>Params</th>
-                  <th>Normative Behavior &amp; Result</th>
-                </tr>
-              </thead>
+              <thead><tr><th><code>schedule.class</code></th><th>Default Priority (Band)</th><th>Default <code>preemptible</code></th><th>Default <code>cache.write</code></th><th>Scheduling Behavior</th></tr></thead>
               <tbody>
-                <tr>
-                  <td><code>ctx.inspect</code></td>
-                  <td><code>ctx_id</code></td>
-                  <td>Returns exact <code>token_count</code>, <code>parent_ctx_id</code>, <code>owner_principal_id</code>, <code>tier</code>, <code>replica_id</code>, <code>pinned_until_ms</code>, <code>children_count</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>ctx.pin</code></td>
-                  <td><code>ctx_id</code>, <code>ttl_ms</code>, <code>tier?</code></td>
-                  <td>Protects KV slabs from LRU eviction until <code>now + ttl_ms</code>. <span class="kw">MUST</span> enforce principal <code>max_pinned_tokens</code> (<code>-32003</code>).</td>
-                </tr>
-                <tr>
-                  <td><code>ctx.unpin</code></td>
-                  <td><code>ctx_id</code></td>
-                  <td>Releases active pin lease early so slabs become eligible for normal L1 → L1.5 → L2 tiering.</td>
-                </tr>
-                <tr>
-                  <td><code>ctx.hint</code></td>
-                  <td><code>ctx_id</code>, <code>state</code>, <code>eta_ms?</code>, <code>target_tier?</code></td>
-                  <td>Cooperative hint (<code>"tool_wait"</code>, <code>"prefetch"</code>, <code>"active"</code>, <code>"cold"</code>). <span class="kw">MAY</span> be sent as a notification. Emits <code>kv/residency</code> on tier transition.</td>
-                </tr>
-                <tr>
-                  <td><code>ctx.drop</code></td>
-                  <td><code>ctx_id</code>, <code>cascade?</code></td>
-                  <td>Releases handle and decrements KV refs. With <code>cascade: true</code>, recursively drops all authorized descendants and returns <code>dropped_ids</code> &amp; <code>freed_tokens_est</code>.</td>
-                </tr>
+                <tr><td><code>interactive</code></td><td><code>220</code> (<code>200–255</code>)</td><td><code>false</code></td><td><code>true</code></td><td>Active user chat or live voice turn. Preempts preemptible <code>batch</code>/<code>background</code> prefills at chunk boundaries; prefers L1 KV pinning.</td></tr>
+                <tr><td><code>control</code></td><td><code>190</code> (<code>170–199</code>)</td><td><code>false</code></td><td><code>false</code></td><td>Short routers, guardrails, classifiers (<code>max_output_tokens &lt;= 64</code>). Shortest-Job-First tie-breaking; skips KV slab writes by default.</td></tr>
+                <tr><td><code>agent</code></td><td><code>140</code> (<code>110–169</code>)</td><td><code>false</code></td><td><code>true</code></td><td>Autonomous multi-turn tool loop. Uses cooperative L1 ↔ L1.5 tiering via <code>ctx.hint(tool_wait)</code>.</td></tr>
+                <tr><td><code>batch</code></td><td><code>80</code> (<code>40–109</code>)</td><td><code>true</code></td><td><code>true</code></td><td>Parallel subagent fan-out, map-reduce, Best-of-N. Eligible for single-flight prefix coalescing and <code>straggler_boost</code>.</td></tr>
+                <tr><td><code>background</code></td><td><code>20</code> (<code>0–39</code>)</td><td><code>true</code></td><td><code>false</code></td><td>Context compaction, memory extraction, offline evaluation. Yields to higher classes while protected by the starvation floor (§11.2).</td></tr>
               </tbody>
             </table>
           </div>
-
-          <h3>7.3 Experimental <code>ctx.compose</code> (<code>oasp.ctx.compose.v1-exp</code>)</h3>
-          <p>
-            Reserved for non-prefix modular block composition. Because RoPE position rebasing alone degrades quality
-            when later blocks fail to attend to earlier blocks, experimental implementations <span class="kw">MUST</span>
-            document selective cross-block attention recomputation (e.g., CacheBlend, arXiv:2405.16444) and
-            <span class="kw">MUST NOT</span> silently claim exact full-attention equivalence.
-          </p>
-        </section>
-
-        <!-- Section 8 -->
-        <section id="s8">
-          <h2><span class="sec-num">§8</span> Primitive 2 — <code>Task</code> (<code>task.*</code>)</h2>
-          <p>
-            A <code>Task</code> (<code>task_id</code>) is a schedulable unit of inference execution with explicit
-            workload class, numeric priority, split deadlines, cache policy, and monotonic lifecycle events.
-          </p>
-
-          <h3>8.1 <code>task.submit</code> &amp; Workload Classes (§8.2)</h3>
-          <div class="table-wrap" style="margin-bottom:16px">
-            <table>
-              <thead>
-                <tr>
-                  <th><code>schedule.class</code></th>
-                  <th>Default Priority (Band)</th>
-                  <th><code>preemptible</code></th>
-                  <th><code>cache.write</code></th>
-                  <th>Normative Engine Intent</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><code>interactive</code></td><td class="mono"><strong>220</strong> (200–255)</td><td class="mono">false</td><td class="mono">true</td><td>Active user chat / live voice. Preempts preemptible prefills at chunk boundaries; prefers L1 pinning.</td></tr>
-                <tr><td><code>control</code></td><td class="mono"><strong>190</strong> (170–199)</td><td class="mono">false</td><td class="mono">false</td><td>Short routers, guardrails, classifiers (<code>&lt;= 64</code> tok). SJF tie-breaking; avoids polluting KV slabs.</td></tr>
-                <tr><td><code>agent</code></td><td class="mono"><strong>140</strong> (110–169)</td><td class="mono">false</td><td class="mono">true</td><td>Autonomous multi-turn tool loop. Uses cooperative L1 ↔ L1.5 tiering via <code>ctx.hint(tool_wait)</code>.</td></tr>
-                <tr><td><code>batch</code></td><td class="mono"><strong>80</strong> (40–109)</td><td class="mono">true</td><td class="mono">true</td><td>Parallel fan-out, map-reduce, Best-of-N. Eligible for single-flight coalescing &amp; <code>straggler_boost</code>.</td></tr>
-                <tr><td><code>background</code></td><td class="mono"><strong>20</strong> (0–39)</td><td class="mono">true</td><td class="mono">false</td><td>Compaction, memory extraction, evals. Yields immediately while protected by <code>wrr_floor</code> (§11.2).</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>8.3 Exact Split Deadline Semantics</h3>
-          <p>All deadline timers <span class="kw">MUST</span> start at <strong>server receipt timestamp (<code>t_received</code>)</strong> of <code>task.submit</code>:</p>
+          <h3>8.3 Split Deadline Semantics</h3>
+          <p>All deadline timers <span class="kw">MUST</span> start at the <strong>server receipt timestamp (<code>t_received</code>)</strong> of <code>task.submit</code>:</p>
           <ol>
-            <li><strong><code>ttft_deadline_ms</code></strong> <em>(legacy alias <code>deadline_ms</code>)</em>: Targets time to first emitted token. Checked pre-admission against <code>est_queue_wait_ms + est_prefill_ms</code>.</li>
-            <li><strong><code>completion_deadline_ms</code></strong>: Targets terminal task completion, evaluated under <code>deadline_policy</code>:
+            <li><strong><code>ttft_deadline_ms</code></strong> <em>(legacy alias <code>deadline_ms</code> when <code>ttft_deadline_ms</code> is omitted)</em>: Targets time to <strong>first emitted token</strong> (or prefill completion). Checked <strong>pre-admission</strong> against <code>est_queue_wait_ms + est_prefill_ms</code>.</li>
+            <li><strong><code>completion_deadline_ms</code></strong>: Targets <strong>terminal task completion</strong>. Checked pre-admission and post-admission according to <code>deadline_policy</code>:
               <ul>
-                <li><code>"best_effort"</code> <em>(default)</em>: EDF slack boosting only; <span class="kw">MUST NOT</span> drop or abort.</li>
-                <li><code>"drop_if_missed"</code>: Pre-admission fast-fail with <code>-32020</code> before slot allocation; once admitted, completes normally.</li>
-                <li><code>"abort_if_missed"</code>: Pre-admission shedding AND <span class="kw">MUST</span> abort mid-generation at next chunk/decode boundary if <code>now &gt; t_received + completion_deadline_ms</code>, emitting <code>task.deadline_missed</code> with <code>"phase": "decode"</code>.</li>
+                <li><code>"best_effort"</code> <em>(default)</em>: Used only for Earliest-Deadline-First (EDF) slack priority boosting; the server <span class="kw">MUST NOT</span> reject or abort the task due to deadline expiry.</li>
+                <li><code>"drop_if_missed"</code>: If the server estimates prior to admission that <code>ttft_deadline_ms</code> or <code>completion_deadline_ms</code> cannot be met, the server <span class="kw">MUST</span> reject <code>task.submit</code> before allocating an execution slot with JSON-RPC error <strong><code>-32020</code> (<code>deadline_unachievable</code>)</strong> and <code>"data": { "phase": "admission", "estimated_ms": ..., "deadline_ms": ... }</code>. Once admitted, execution completes normally.</li>
+                <li><code>"abort_if_missed"</code>: Applies pre-admission rejection as above, AND the server <span class="kw">MUST</span> abort execution at the next chunk or decode boundary if <code>now &gt; t_received + completion_deadline_ms</code>, emitting <code>task/event</code> with <code>"type": "task.deadline_missed"</code>, <code>"code": -32020</code>, and <code>"phase": "decode"</code>.</li>
               </ul>
             </li>
           </ol>
-
           <h3>8.4 Normative Task State Machine</h3>
-          <p>
-            Terminal states (<code>completed</code>, <code>cancelled</code>, <code>deadline_missed</code>,
-            <code>failed</code>) are strictly absorbing: no further state transitions or <code>task/event</code>
-            notifications <span class="kw">SHALL</span> be emitted after entering a terminal state.
-          </p>
 
-          <!-- Inline SVG Task State Machine -->
           <div class="diagram-box" style="margin-block:14px 18px" role="img" aria-label="OASP normative task lifecycle state machine diagram">
             <svg viewBox="0 0 980 275" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -626,48 +555,31 @@
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#f0c97a"/>
                 </marker>
               </defs>
-
-              <!-- Active Pipeline States -->
               <rect x="20" y="34" width="118" height="44" rx="8" fill="var(--bg-elev)" stroke="var(--line-strong)" stroke-width="1.4"/>
               <text x="79" y="61" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12.5" font-weight="600">queued</text>
-
               <rect x="180" y="34" width="118" height="44" rx="8" fill="var(--bg-elev)" stroke="var(--line-strong)" stroke-width="1.4"/>
               <text x="239" y="61" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12.5" font-weight="600">admitted</text>
-
               <rect x="340" y="34" width="136" height="44" rx="8" fill="var(--ref-soft)" stroke="#a9b6ef" stroke-width="1.4"/>
               <text x="408" y="61" text-anchor="middle" fill="#a9b6ef" font-family="var(--mono)" font-size="12" font-weight="600">kv_restoring</text>
-
               <rect x="520" y="34" width="130" height="44" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-width="1.5"/>
               <text x="585" y="61" text-anchor="middle" fill="#ff9e88" font-family="var(--mono)" font-size="12.5" font-weight="600">prefilling</text>
-
               <rect x="694" y="34" width="132" height="44" rx="8" fill="var(--accent-soft)" stroke="#ff8067" stroke-width="1.5"/>
               <text x="760" y="61" text-anchor="middle" fill="#ff9e88" font-family="var(--mono)" font-size="12.5" font-weight="600">generating</text>
-
               <rect x="862" y="34" width="104" height="44" rx="8" fill="var(--good-soft)" stroke="#9ad7b4" stroke-width="1.8"/>
               <text x="914" y="61" text-anchor="middle" fill="#9ad7b4" font-family="var(--mono)" font-size="12" font-weight="700">completed</text>
-
-              <!-- Preempted Loop State -->
               <rect x="520" y="136" width="130" height="42" rx="8" fill="var(--warn-soft)" stroke="#f0c97a" stroke-width="1.4"/>
               <text x="585" y="162" text-anchor="middle" fill="#f0c97a" font-family="var(--mono)" font-size="12" font-weight="600">preempted</text>
-
-              <!-- Forward arrows -->
               <line x1="138" y1="56" x2="178" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
               <line x1="298" y1="56" x2="338" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
               <line x1="476" y1="56" x2="518" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
               <line x1="650" y1="56" x2="692" y2="56" stroke="#a8adb7" stroke-width="1.5" marker-end="url(#sm-arr)"/>
               <line x1="826" y1="56" x2="860" y2="56" stroke="#9ad7b4" stroke-width="1.7" marker-end="url(#sm-good)"/>
-
-              <!-- L1 hit shortcut: admitted -> prefilling -->
               <path d="M 239 34 C 239 8, 585 8, 585 32" fill="none" stroke="#9ad7b4" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sm-good)"/>
               <text x="412" y="18" text-anchor="middle" fill="#9ad7b4" font-family="var(--mono)" font-size="10">L1 cache hit (skip kv_restoring)</text>
-
-              <!-- Preempt / Resume loop -->
               <path d="M 562 78 L 562 134" fill="none" stroke="#f0c97a" stroke-width="1.5" marker-end="url(#sm-warn)"/>
               <path d="M 608 136 L 608 80" fill="none" stroke="#9ad7b4" stroke-width="1.5" marker-end="url(#sm-good)"/>
               <text x="518" y="112" text-anchor="end" fill="#f0c97a" font-family="var(--mono)" font-size="10">preempt</text>
               <text x="616" y="112" fill="#9ad7b4" font-family="var(--mono)" font-size="10">resume</text>
-
-              <!-- Absorbing Error / Abort Terminal Bus -->
               <rect x="20" y="214" width="946" height="46" rx="10" fill="var(--danger-soft)" stroke="#f58b8b" stroke-opacity="0.55" stroke-dasharray="5 3"/>
               <text x="42" y="241" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">ABSORBING TERMINAL STATES (any active state →)</text>
               <rect x="430" y="223" width="130" height="28" rx="6" fill="var(--bg)" stroke="#f58b8b"/>
@@ -678,14 +590,30 @@
               <text x="835" y="241" text-anchor="middle" fill="#f58b8b" font-family="var(--mono)" font-size="11.5">failed</text>
             </svg>
           </div>
-
-          <h3>8.5 Mid-Flight Control &amp; <code>task/event</code> Envelope (§8.6)</h3>
-          <p>
-            Mid-flight control includes <code>task.reprioritize</code> (emits <code>task.reprioritized</code>),
-            <code>task.cancel</code> (idempotent, frees GPU slots on next step boundary), <code>task.attach</code>
-            (§6.3), and L2 <code>task.pause</code> / <code>task.resume</code> (<code>keep_kv: "l1.5" | "drop"</code>).
-          </p>
-          <div class="code-wrap">
+          <p>Valid task states are <code>queued</code>, <code>admitted</code>, <code>kv_restoring</code>, <code>prefilling</code>, <code>preempted</code>, <code>generating</code>, and terminal states <code>completed</code>, <code>cancelled</code>, <code>deadline_missed</code>, <code>failed</code>.</p>
+          <ul>
+            <li>State transitions <span class="kw">MUST</span> follow:
+              <ul>
+                <li><code>queued</code> → <code>admitted</code> | <code>cancelled</code> | <code>deadline_missed</code> | <code>failed</code></li>
+                <li><code>admitted</code> → <code>kv_restoring</code> | <code>prefilling</code> | <code>cancelled</code> | <code>failed</code></li>
+                <li><code>kv_restoring</code> → <code>prefilling</code> | <code>cancelled</code> | <code>failed</code></li>
+                <li><code>prefilling</code> → <code>preempted</code> | <code>generating</code> | <code>cancelled</code> | <code>deadline_missed</code> | <code>failed</code></li>
+                <li><code>preempted</code> → <code>prefilling</code> | <code>cancelled</code> | <code>deadline_missed</code> | <code>failed</code></li>
+                <li><code>generating</code> → <code>completed</code> | <code>cancelled</code> | <code>deadline_missed</code> | <code>failed</code></li>
+              </ul>
+            </li>
+            <li>Terminal states are absorbing: once a task enters <code>completed</code>, <code>cancelled</code>, <code>deadline_missed</code>, or <code>failed</code>, the server <span class="kw">MUST NOT</span> emit further state transitions or <code>task/event</code> notifications for that <code>task_id</code>.</li>
+          </ul>
+          <h3>8.5 Mid-Flight Control (<code>task.reprioritize</code>, <code>task.cancel</code>, <code>task.attach</code>, <code>task.pause</code>, <code>task.resume</code>)</h3>
+          <ul>
+            <li><strong><code>task.reprioritize</code></strong>: <code>{ task_id, class?, priority?, ttft_deadline_ms?, completion_deadline_ms? }</code>. The server <span class="kw">MUST</span> atomically update scheduling parameters (subject to §4.3 ceilings) and emit <code>task/event { "type": "task.reprioritized", ... }</code>.</li>
+            <li><strong><code>task.cancel</code></strong>: <code>{ task_id, reason? }</code>. The server <span class="kw">MUST</span> abort the queued, prefilling, or decoding task at the next chunk or decode step, release execution slot(s), and emit terminal <code>task/event { "type": "task.cancelled", "reason": ... }</code>. Calls on an already-terminal task <span class="kw">MUST</span> be idempotent and <span class="kw">MUST NOT</span> emit duplicate terminal events.</li>
+            <li><strong><code>task.attach</code></strong>: <code>{ task_id, after_seq }</code>. Performs bounded replay and atomic live subscription handoff (§6.3).</li>
+            <li><strong><code>task.pause</code> / <code>task.resume</code></strong> <em>(L2 <code>oasp.cluster.v1</code>)</em>: Suspends an active task across all tensor-parallel ranks in lockstep (<code>keep_kv: "l1.5" | "drop"</code>), frees its execution slot, and restores state on <code>task.resume</code> (§11.3).</li>
+          </ul>
+          <h3>8.6 <code>task/event</code> Notification Envelope</h3>
+          <p>Every task lifecycle notification <span class="kw">MUST</span> have the structure:</p>
+          <div class="code-wrap" style="margin-block:12px 16px">
             <div class="code-bar"><span>Notification · task/event</span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code" data-json>{
   "jsonrpc": "2.0",
@@ -700,41 +628,47 @@
   }
 }</pre>
           </div>
+          <p>Standard <code>params.type</code> values: <code>task.queued</code>, <code>task.kv_restoring</code>, <code>task.prefilling</code>, <code>task.preempted</code>, <code>task.resumed</code>, <code>task.reprioritized</code>, <code>task.delta</code> (<code>kind</code>: <code>"text" | "reasoning" | "tool_call_start" | "tool_call_args"</code>), <code>task.completed</code> (carries <code>ctx_id</code> when <code>cache.on_complete == "keep"</code>, <code>output</code>, <code>usage</code>, <code>kv_tier</code>), <code>task.cancelled</code>, <code>task.deadline_missed</code> (<code>code: -32020</code>), <code>task.failed</code>.</p>
         </section>
 
-        <!-- Section 9 -->
         <section id="s9">
-          <h2><span class="sec-num">§9</span> Primitive 3 — <code>Group</code> (<code>group.*</code>)</h2>
-          <p>
-            A <code>Group</code> (<code>group_id</code>) coordinates correlated fan-out tasks
-            (<code>all</code>, <code>{"quorum": k}</code>, <code>race</code>) with explicit membership boundaries
-            so engines can coalesce shared prefills, boost stragglers, and cancel losing branches in microseconds.
-          </p>
-
-          <h3>9.1 Normative Membership Boundary &amp; Termination Rules (§9.2)</h3>
+          <h2><span class="sec-num">§9</span> Correlated Task Groups: <code>group.*</code> (Normative)</h2>
+          <p>A <code>Group</code> (<code>group_id</code>) coordinates correlated tasks under <code>all</code> (barrier), <code>quorum</code>, or <code>race</code> policies with explicit membership boundaries, enabling shared-prefix coalescing, straggler priority elevation, and in-engine sibling cancellation at the next decode step.</p>
+          <h3>9.1 Group Methods</h3>
+          <div class="table-wrap" style="margin-block:12px 18px">
+            <table>
+              <thead><tr><th>Method</th><th>Params</th><th>Returns</th></tr></thead>
+              <tbody>
+                <tr><td><code>group.create</code></td><td><code>policy</code> (<code>"all" | {"quorum": k} | "race"</code>), <code>expected_members?</code> (<code>integer &gt;= 1</code> or <code>null</code>), <code>idempotency_key?</code>, <code>shared_ctx_id?</code>, <code>straggler_boost?</code> (<code>bool</code>, default <code>false</code>), <code>max_concurrency?</code>, <code>deadline_ms?</code>, <code>default_schedule?</code>, <code>cancel_on_fail?</code> (<code>bool</code>, default <code>true</code>), <code>acl?</code></td><td><code>{ group_id, policy, expected_members, sealed, shared_ctx_id, deduplicated }</code></td></tr>
+                <tr><td><code>group.seal</code></td><td><code>group_id</code></td><td><code>{ group_id, sealed: true, total_members, state }</code></td></tr>
+                <tr><td><code>group.status</code></td><td><code>group_id</code></td><td><code>{ group_id, policy, state, expected_members, sealed, total, active, completed, failed, cancelled, winner_task_ids }</code></td></tr>
+                <tr><td><code>group.cancel</code></td><td><code>group_id</code>, <code>reason?</code></td><td><code>{ group_id, state: "cancelled", cancelled_task_ids }</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>9.2 Normative Membership Boundary and Termination Rules</h3>
           <ol>
-            <li><strong>Fixed vs. Open Membership:</strong> When <code>expected_members: N</code> (<code>N &gt;= 1</code>) is supplied, the group auto-seals upon admission of the <code>N</code>-th member. When omitted/<code>null</code>, the group starts open (<code>sealed = false</code>) until <code>group.seal(group_id)</code> is called (or <code>race</code>/<code>quorum</code> satisfies early).</li>
-            <li><strong>No Premature <code>all</code> Satisfaction or Straggler Boost:</strong> While <code>sealed == false</code>, a server <span class="kw">MUST NOT</span> mark a <code>policy: "all"</code> group as <code>satisfied</code> and <span class="kw">MUST NOT</span> trigger <code>straggler_boost</code>.</li>
-            <li><strong>Late Submission Rejection:</strong> Any <code>task.submit</code> referencing a <code>group_id</code> that is already <code>sealed</code>, <code>satisfied</code>, <code>failed</code>, or <code>cancelled</code> (or would exceed <code>expected_members</code>) <span class="kw">MUST</span> be rejected with <code>-32014</code> (<code>group_closed</code>) before queuing any work.</li>
-            <li><strong>Early Satisfaction (<code>race</code> &amp; <code>quorum(k)</code>):</strong> The moment <code>completed &gt;= k</code> (<code>k = 1</code> for <code>race</code>), the group <span class="kw">MUST</span> transition to terminal <code>satisfied</code>, record <code>winner_task_ids</code>, cancel all remaining active sibling tasks in-process, and emit <code>group/event { "type": "group.satisfied", ... }</code>.</li>
-            <li><strong>Impossible Quorum (<code>group.failed</code>):</strong> Once sealed (or fixed), whenever <code>completed + active &lt; required</code>, the group <span class="kw">MUST</span> immediately transition to terminal <code>failed</code>, emit <code>group/event { "type": "group.failed", "reason": "quorum_unreachable", ... }</code>, and cancel remaining members if <code>cancel_on_fail == true</code>.</li>
-            <li><strong>Straggler Elevation:</strong> When <code>straggler_boost == true</code> and sealed with <code>completed &gt;= ceil(0.75 * total)</code> and <code>active &gt;= 1</code>, the server <span class="kw">SHOULD</span> auto-promote remaining active members (capped by owner's <code>max_priority</code>).</li>
+            <li><strong>Fixed vs. Open Membership:</strong>
+              <ul>
+                <li>When <code>expected_members: N</code> (<code>N &gt;= 1</code>) is supplied, the server <span class="kw">MUST</span> transition the group to <code>sealed = true</code> upon admitting the <code>N</code>-th member task.</li>
+                <li>When <code>expected_members</code> is omitted or <code>null</code>, the group starts <strong>open</strong> (<code>sealed = false</code>) and remains open until <code>group.seal(group_id)</code> is invoked (or until a <code>race</code> or <code>quorum(k)</code> policy is satisfied early).</li>
+              </ul>
+            </li>
+            <li><strong>No Premature <code>all</code> Satisfaction or Straggler Boost:</strong> While <code>sealed == false</code>, the server <span class="kw">MUST NOT</span> mark a <code>policy: "all"</code> group as <code>satisfied</code> and <span class="kw">MUST NOT</span> trigger <code>straggler_boost</code>.</li>
+            <li><strong>Late Submission Rejection:</strong> The server <span class="kw">MUST</span> reject any <code>task.submit</code> referencing a <code>group_id</code> that is already <code>sealed</code>, <code>satisfied</code>, <code>failed</code>, or <code>cancelled</code> (or would exceed <code>expected_members</code>) with <strong><code>-32014</code> (<code>group_closed</code>)</strong> before queuing work.</li>
+            <li><strong>Early Satisfaction (<code>race</code> and <code>quorum(k)</code>):</strong> Let <code>k = 1</code> for <code>"race"</code> and <code>k = q</code> for <code>{"quorum": q}</code>. When <code>completed &gt;= k</code> (even if <code>sealed == false</code>), the server <span class="kw">MUST</span> transition the group to terminal state <code>"satisfied"</code>, reject subsequent submissions with <code>-32014</code>, record <code>winner_task_ids</code>, cancel all remaining active sibling tasks at the next chunk or decode step, and emit <code>group/event { "type": "group.satisfied", "winner_task_ids": [...], "cancelled_task_ids": [...] }</code>.</li>
+            <li><strong>Impossible Quorum (<code>group.failed</code>):</strong> Once a group is sealed (or fixed with <code>expected_members = N</code>), let <code>required = N</code> for <code>"all"</code>, <code>k</code> for <code>{"quorum": k}</code>, or <code>1</code> for <code>"race"</code>. Whenever <code>completed + active &lt; required</code>, the server <span class="kw">MUST</span> immediately transition the group to terminal state <strong><code>"failed"</code></strong>, emit <code>group/event { "type": "group.failed", "reason": "quorum_unreachable", "completed": ..., "required": ... }</code>, and cancel remaining active members when <code>cancel_on_fail</code> is <code>true</code>.</li>
+            <li><strong>Straggler Priority Elevation:</strong> When <code>straggler_boost</code> is <code>true</code> and the group is sealed with <code>completed &gt;= ceil(0.75 * total)</code> and <code>active &gt;= 1</code>, the server <span class="kw">SHOULD</span> promote remaining active members via <code>task.reprioritize</code> (capped by the group owner's <code>max_priority</code>).</li>
           </ol>
         </section>
 
-        <!-- Section 10 -->
         <section id="s10">
-          <h2><span class="sec-num">§10</span> Primitive 4 — Closed-Loop Telemetry (<code>engine/*</code>, <code>kv/*</code>)</h2>
-          <p>
-            Servers push <code>engine/state</code> notifications at the negotiated
-            <code>engine_state_interval_ms</code> (<code>0</code> disables push; clients may always poll via
-            <code>engine/state.get</code>) and emit <code>kv/residency</code> whenever a context handle transitions
-            across KV tiers (<code>l1</code>, <code>l1.5</code>, <code>l2</code>, <code>evicted</code>).
-          </p>
-          <div class="grid-2">
-            <div class="code-wrap">
-              <div class="code-bar"><span>Notification · engine/state</span><button type="button" class="copy-btn">Copy</button></div>
-              <pre class="code" data-json>{
+          <h2><span class="sec-num">§10</span> Closed-Loop Telemetry: <code>engine/*</code>, <code>kv/*</code> (Normative)</h2>
+          <h3>10.1 <code>engine/state</code> Push and <code>engine/state.get</code></h3>
+          <p>Servers push <code>engine/state</code> notifications at the negotiated <code>engine_state_interval_ms</code> (<code>0</code> disables periodic push). Clients <span class="kw">MAY</span> poll <code>engine/state.get</code> at any time.</p>
+          <div class="code-wrap" style="margin-block:12px 16px">
+            <div class="code-bar"><span>Request · engine/state</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "method": "engine/state",
   "params": {
@@ -756,15 +690,30 @@
           "batch": 1450,
           "background": 6200
         },
+        "kv_occupancy": {
+          "l1_entries": 12,
+          "l1_tokens": 184000,
+          "l1_pct": 1.3,
+          "l15_entries": 4,
+          "l2_entries": 184
+        },
+        "counters": {
+          "preemptions_total": 1,
+          "deadlines_dropped_total": 1,
+          "cancellations_total": 2,
+          "starvation_promotions_total": 0
+        },
         "overload": false
       }
     ]
   }
 }</pre>
-            </div>
-            <div class="code-wrap">
-              <div class="code-bar"><span>Notification · kv/residency</span><button type="button" class="copy-btn">Copy</button></div>
-              <pre class="code" data-json>{
+          </div>
+          <h3>10.2 <code>kv/residency</code> Notification</h3>
+          <p>When <code>kv_residency_push</code> is <code>true</code>, the server <span class="kw">MUST</span> emit <code>kv/residency</code> whenever a context handle changes canonical KV tier (<code>"l1"</code>, <code>"l1.5"</code>, <code>"l2"</code>, or <code>"evicted"</code>). Task completion telemetry (<code>task.completed.kv_tier</code>) <span class="kw">MAY</span> additionally report engine-specific tier details such as <code>"l2_striped_ssd"</code> or <code>"cold"</code> (no prefix cache hit).</p>
+          <div class="code-wrap" style="margin-block:12px 16px">
+            <div class="code-bar"><span>Notification · kv/residency</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre class="code" data-json>{
   "jsonrpc": "2.0",
   "method": "kv/residency",
   "params": {
@@ -776,164 +725,104 @@
     "ts_ms": 1796256802400
   }
 }</pre>
-            </div>
           </div>
         </section>
 
-        <!-- Section 11 -->
         <section id="s11">
-          <h2><span class="sec-num">§11</span> Scheduler, Starvation Floor &amp; Preemption Semantics</h2>
+          <h2><span class="sec-num">§11</span> Scheduler, Starvation Floor, and Preemption (Normative)</h2>
           <h3>11.1 Effective Priority Scoring</h3>
-          <div class="code-wrap" style="margin-bottom:14px">
+          <p>L1-conformant engines (<code>oasp.sched.v1</code>) order waiting tasks by effective priority:</p>
+          <div class="code-wrap" style="margin-block:12px 16px">
             <div class="code-bar"><span>Effective Priority Equation (oasp.sched.v1)</span><button type="button" class="copy-btn">Copy</button></div>
             <pre class="code">eff_prio(t) = min(cap(t), t.priority + delta_straggler(t) + delta_slack(t) + floor(wait_s(t) * 2))</pre>
           </div>
-          <p>
-            where <code>cap(t) = 255</code> if <code>t.priority &gt;= 200</code> (interactive band) else
-            <code>199</code> (non-interactive cap), overridden to <code>255</code> only when the starvation floor
-            triggers (§11.2). Ties <span class="kw">SHOULD</span> break by: (1) shortest uncached prompt (SJF) for
-            <code>control</code>, (2) L1 KV prefix hit locality, (3) FIFO receipt order.
-          </p>
-
+          <p>where:</p>
+          <ul>
+            <li><code>cap(t) = 255</code> if <code>t.priority &gt;= 200</code> (interactive band), else <code>199</code> (non-interactive cap), overridden to <code>255</code> only when the starvation floor triggers (§11.2).</li>
+            <li><code>delta_straggler(t)</code>: Priority bonus for a task promoted by <code>straggler_boost</code> (§9.2 rule 6); <span class="kw">RECOMMENDED</span> default <code>+25</code> when active, <code>0</code> otherwise.</li>
+            <li><code>delta_slack(t)</code>: Earliest-Deadline-First slack bonus computed from <code>slack_ms = ttft_deadline_ms - est_ttft_ms</code>; <span class="kw">RECOMMENDED</span> default <code>+20</code> when <code>slack_ms &lt;= 500 ms</code>, <code>+10</code> when <code>slack_ms &lt;= 2,000 ms</code>, and <code>0</code> otherwise.</li>
+            <li><code>wait_s(t)</code>: Elapsed seconds since <code>t_received</code>.</li>
+          </ul>
+          <p>Ties <span class="kw">SHOULD</span> break in order by: (1) shortest uncached prompt (SJF) for <code>control</code>, (2) L1 KV prefix hit locality, and (3) FIFO receipt order.</p>
           <h3>11.2 Starvation-Free Floor (<code>wrr_floor</code>)</h3>
-          <p>
-            L1-conformant engines <span class="kw">SHOULD</span> implement <code>starvation_policy: "wrr_floor"</code>:
-            when a waiting task has waited <code>&gt;= starvation_ms</code> (<span class="kw">RECOMMENDED</span> default
-            <code>10,000 ms</code>) without admission and no starvation promotion occurred in the previous admission
-            window, the scheduler grants one guaranteed promotion above the class cap (<code>eff_prio = 255</code>)
-            and increments <code>counters.starvation_promotions_total</code>. Setting <code>starvation_ms = 0</code>
-            <span class="kw">MUST</span> advertise <code>starvation_policy: "strict_priority"</code>.
-          </p>
-
+          <p>Class-capped aging alone starves <code>batch</code> and <code>background</code> work indefinitely under sustained <code>interactive</code> traffic. L1-conformant servers <span class="kw">SHOULD</span> implement <code>starvation_policy: "wrr_floor"</code>:</p>
+          <ul>
+            <li>When a waiting task has waited <code>&gt;= starvation_ms</code> (<span class="kw">RECOMMENDED</span> default <code>10,000 ms</code>) without admission and no starvation promotion occurred in the immediately preceding admission window, the scheduler <span class="kw">MUST</span> grant one guaranteed promotion above the class cap (<code>eff_prio = 255</code>) and increment <code>counters.starvation_promotions_total</code>.</li>
+            <li>Operators requiring strict priority without a starvation floor <span class="kw">MAY</span> configure <code>starvation_ms = 0</code>, in which case the server <span class="kw">MUST</span> advertise <code>starvation_policy: "strict_priority"</code> in <code>engine/state</code>.</li>
+          </ul>
           <h3>11.3 Preemption Modes (<code>pause_in_slot</code> vs. <code>checkpoint_l15</code>)</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mode</th>
-                  <th>Profile</th>
-                  <th>Mechanics &amp; Honest Advertisement Rule</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>pause_in_slot</code></td>
-                  <td><span class="pill ref">Phase 1 · L1</span></td>
-                  <td>Long preemptible prefills execute in chunks (e.g., <code>4,096</code> tokens). Between chunks, if a waiter satisfies <code>eff_prio(waiter) &gt;= eff_prio(reader) + 30</code> and a free slot exists, the engine admits the waiter, emits <code>task.preempted</code>, pauses partial prefill state in-slot (zero wasted compute), and emits <code>task.resumed</code> once the burst clears.</td>
-                </tr>
-                <tr>
-                  <td><code>checkpoint_l15</code></td>
-                  <td><span class="pill warn">Phase 2 · L2</span></td>
-                  <td>Moves partial prefill state out of its active slot into striped host RAM via lockstep TP collectives (<code>Op::CheckpointReading</code> + <code>Op::DemoteRam</code>), reclaiming 100% of GPU slots under saturation, and restores via <code>Op::RestoreReading</code>.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <p>Servers <span class="kw">MUST</span> advertise only the preemption modes they implement and support at runtime in <code>oasp/hello</code> (<code>models[].preemption_modes</code>) and <code>engine/state</code>:</p>
+          <ol>
+            <li><strong><code>pause_in_slot</code> (L1):</strong> Long preemptible prefills execute in chunks (<span class="kw">RECOMMENDED</span> default <code>4,096</code> tokens). Between chunks, if a waiting task satisfies <code>eff_prio(waiter) &gt;= eff_prio(reader) + 30</code> and another execution slot is free, the engine admits the higher-priority task into the free slot, emits <code>task.preempted</code>, and pauses the reader's partial prefill state in-slot without discarding computed KV blocks. The paused task resumes automatically (<code>task.resumed</code>) once higher-priority work completes.</li>
+            <li><strong><code>checkpoint_l15</code> (L2 — Full Slot Reclamation):</strong> Moves partial prefill KV state out of its active execution slot into host memory across all tensor-parallel ranks in lockstep, reclaiming the GPU slot for other tasks under saturation, and restores the checkpointed state on resume.</li>
+          </ol>
         </section>
 
-        <!-- Section 12 -->
         <section id="s12">
-          <h2><span class="sec-num">§12</span> Compatibility &amp; Migration Adapters</h2>
-          <h3>12.1 Legacy <code>/v1/ominix/ws</code> Adapter</h3>
-          <p>
-            Implementations migrating from ADR 0002 (<code>ominix-inference/v1</code>: <code>engine/hello</code>,
-            <code>response.create</code>, <code>session/hint</code>) <span class="kw">MUST</span> mount
-            <code>/v1/ominix/ws</code> as a dedicated protocol translation adapter rather than aliasing the URL
-            directly to <code>/v1/oasp/ws</code>.
-          </p>
-
-          <h3>12.2 OpenAI <code>/v1/responses</code> Facade Retention Matrix</h3>
-          <p>
-            Gateways exposing <code>/v1/responses</code> over OASP <span class="kw">MUST</span> treat
-            <strong><code>store</code></strong> (handle &amp; transcript durability) and
-            <strong><code>cache.write</code></strong> (KV slab persistence) as orthogonal axes:
-          </p>
-          <div class="table-wrap">
+          <h2><span class="sec-num">§12</span> OpenAI <code>/v1/responses</code> Compatibility (Normative)</h2>
+          <h3>12.1 Retention Matrix</h3>
+          <p>Gateways exposing <code>/v1/responses</code> over OASP <span class="kw">MUST</span> treat <strong><code>store</code></strong> (transcript and <code>previous_response_id</code> handle durability) and <strong><code>cache.write</code></strong> (KV prefix-slab persistence) as orthogonal axes:</p>
+          <div class="table-wrap" style="margin-block:12px 18px">
             <table>
-              <thead>
-                <tr>
-                  <th><code>store</code></th>
-                  <th><code>cache_retention</code></th>
-                  <th>OASP Lowering</th>
-                  <th>Handle (<code>prev_id</code>)</th>
-                  <th>KV Slab Write</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Responses <code>store</code></th><th><code>x_ominix_cache.cache_retention</code></th><th>OASP Mapping</th><th>Handle (<code>previous_response_id</code>)</th><th>KV Slab Write (<code>L1/L1.5/L2</code>)</th></tr></thead>
               <tbody>
-                <tr><td class="mono">true</td><td class="mono">"default"</td><td><code>task.submit(cache: {read:true, write:true, on_complete:"keep"})</code></td><td>Persisted (<code>200</code>)</td><td>Written to KV tiers</td></tr>
-                <tr><td class="mono">true</td><td class="mono">"none"</td><td><code>task.submit(cache: {read:true, write:false})</code></td><td>Persisted (<code>200</code>, transcript anchor)</td><td>Skipped (no slab pollution)</td></tr>
-                <tr><td class="mono">false</td><td class="mono">"default"</td><td><code>task.submit(cache: {read:true, write:true, on_complete:"drop"})</code></td><td>Not persisted (<code>404</code>)</td><td>Implicit prefix reuse</td></tr>
-                <tr><td class="mono">false</td><td class="mono">"none"</td><td><code>task.submit(cache: {read:true, write:false, on_complete:"drop"})</code></td><td>Not persisted (<code>404</code>)</td><td>Skipped (ephemeral private)</td></tr>
-                <tr><td class="mono">generate:false</td><td class="mono">"default"</td><td><code>ctx.fork(warm: "eager")</code></td><td>Persisted (<code>resp_id ↔ ctx_id</code>)</td><td>Boundary-trimmed L1 warm-up</td></tr>
+                <tr><td><code>true</code> <em>(default)</em></td><td><code>"default"</code> <em>(default)</em></td><td><code>task.submit(cache: {read: true, write: true, on_complete: "keep"})</code></td><td>Persisted (<code>200</code> on follow-up; 1:1 <code>response_id ↔ ctx_id</code>)</td><td>Written to KV tiers</td></tr>
+                <tr><td><code>true</code></td><td><code>"none"</code></td><td><code>task.submit(cache: {read: true, write: false})</code> → transcript-only anchor</td><td>Persisted (<code>200</code>, replays logically)</td><td>Skipped (no KV slab write)</td></tr>
+                <tr><td><code>false</code></td><td><code>"default"</code></td><td><code>task.submit(cache: {read: true, write: true, on_complete: "drop"})</code></td><td>Not persisted (<code>404</code> on follow-up)</td><td>Written for implicit prefix reuse; handle dropped on completion</td></tr>
+                <tr><td><code>false</code></td><td><code>"none"</code></td><td><code>task.submit(cache: {read: true, write: false, on_complete: "drop"})</code></td><td>Not persisted (<code>404</code> on follow-up)</td><td>Skipped (ephemeral private turn)</td></tr>
+                <tr><td><code>generate: false</code></td><td><code>"default"</code></td><td><code>ctx.fork(warm: "eager")</code></td><td>Persisted (<code>resp_id ↔ ctx_id</code>)</td><td>Boundary-trimmed L1 warm-up</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- Section 13 -->
         <section id="s13">
-          <h2><span class="sec-num">§13</span> Standard JSON-RPC Error Registry</h2>
-          <p>
-            In addition to JSON-RPC 2.0 standard errors (<code>-32700</code>, <code>-32600</code>,
-            <code>-32601</code>, <code>-32602</code>, <code>-32603</code>), OASP reserves 12 application error codes:
-          </p>
-          <div class="table-wrap">
+          <h2><span class="sec-num">§13</span> Standard JSON-RPC Error Registry (Normative)</h2>
+          <p>In addition to standard JSON-RPC 2.0 errors (<code>-32700</code>, <code>-32600</code>, <code>-32601</code>, <code>-32602</code>, <code>-32603</code>), OASP reserves the following application error codes:</p>
+          <div class="table-wrap" style="margin-block:12px 18px">
             <table>
-              <thead>
-                <tr>
-                  <th>Code</th>
-                  <th>Symbolic Name</th>
-                  <th>Normative Condition</th>
-                  <th>Structured <code>error.data</code></th>
-                </tr>
-              </thead>
+              <thead><tr><th>Code</th><th>Symbolic Name</th><th>Normative Condition</th><th>Structured <code>error.data</code></th></tr></thead>
               <tbody>
-                <tr><td class="mono"><code>-32003</code></td><td class="mono"><strong>permission_denied</strong></td><td>Unauthorized cross-principal handle access, quota exceeded (<code>max_pinned_tokens</code>), or rejected privilege ceiling</td><td class="mono"><code>{ principal_id?, required_ceiling? }</code></td></tr>
-                <tr><td class="mono"><code>-32010</code></td><td class="mono"><strong>ctx_not_found</strong></td><td><code>ctx_id</code> unknown, dropped, evicted, or invalid after <code>engine_epoch_id</code> change</td><td class="mono"><code>{ ctx_id }</code></td></tr>
-                <tr><td class="mono"><code>-32011</code></td><td class="mono"><strong>task_not_found</strong></td><td><code>task_id</code> unknown or expired past <code>replay_ttl_ms</code></td><td class="mono"><code>{ task_id }</code></td></tr>
-                <tr><td class="mono"><code>-32012</code></td><td class="mono"><strong>group_not_found</strong></td><td><code>group_id</code> unknown</td><td class="mono"><code>{ group_id }</code></td></tr>
-                <tr><td class="mono"><code>-32013</code></td><td class="mono"><strong>replay_cursor_expired</strong></td><td><code>task.attach</code> <code>after_seq</code> fell behind <code>earliest_retained_seq</code></td><td class="mono"><code>{ earliest_seq, latest_seq }</code></td></tr>
-                <tr><td class="mono"><code>-32014</code></td><td class="mono"><strong>group_closed</strong></td><td>Late <code>task.submit</code> to a sealed, satisfied, failed, or cancelled group</td><td class="mono"><code>{ group_id, state }</code></td></tr>
-                <tr><td class="mono"><code>-32020</code></td><td class="mono"><strong>deadline_unachievable</strong></td><td><code>ttft_deadline_ms</code> or <code>completion_deadline_ms</code> missed under <code>drop_if_missed</code> / <code>abort_if_missed</code></td><td class="mono"><code>{ phase: "admission"|"decode", estimated_ms? }</code></td></tr>
-                <tr><td class="mono"><code>-32021</code></td><td class="mono"><strong>overloaded_shed</strong></td><td>Engine memory/slot saturation guard active</td><td class="mono"><code>{ retry_after_ms? }</code></td></tr>
-                <tr><td class="mono"><code>-32022</code></td><td class="mono"><strong>context_window_exceeded</strong></td><td><code>token_count + max_output_tokens &gt; context_window</code></td><td class="mono"><code>{ token_count, context_window }</code></td></tr>
-                <tr><td class="mono"><code>-32030</code></td><td class="mono"><strong>modality_unsupported</strong></td><td>Model or worker does not support requested <code>modality</code></td><td class="mono"><code>{ modality, supported }</code></td></tr>
-                <tr><td class="mono"><code>-32031</code></td><td class="mono"><strong>constraint_invalid</strong></td><td>Malformed <code>output_constraint</code> schema/grammar</td><td class="mono"><code>{ reason }</code></td></tr>
-                <tr><td class="mono"><code>-32040</code></td><td class="mono"><strong>preempted_unrecoverable</strong></td><td>Preempted task checkpoint evicted under memory pressure</td><td class="mono"><code>{ task_id }</code></td></tr>
+                <tr><td><code>-32003</code></td><td><code>permission_denied</code></td><td>Unauthorized cross-principal handle access, quota exceeded (<code>max_pinned_tokens</code>), path traversal, or rejected privilege ceiling</td><td><code>{ "principal_id"?, "required_ceiling"? }</code></td></tr>
+                <tr><td><code>-32010</code></td><td><code>ctx_not_found</code></td><td><code>ctx_id</code> unknown, dropped, evicted, or invalid after <code>engine_epoch_id</code> change</td><td><code>{ "ctx_id" }</code></td></tr>
+                <tr><td><code>-32011</code></td><td><code>task_not_found</code></td><td><code>task_id</code> unknown or expired past <code>replay_ttl_ms</code></td><td><code>{ "task_id" }</code></td></tr>
+                <tr><td><code>-32012</code></td><td><code>group_not_found</code></td><td><code>group_id</code> unknown</td><td><code>{ "group_id" }</code></td></tr>
+                <tr><td><code>-32013</code></td><td><code>replay_cursor_expired</code></td><td><code>task.attach</code> <code>after_seq</code> fell behind <code>earliest_retained_seq</code></td><td><code>{ "earliest_seq", "latest_seq" }</code></td></tr>
+                <tr><td><code>-32014</code></td><td><code>group_closed</code></td><td>Late <code>task.submit</code> to a sealed, satisfied, failed, or cancelled group</td><td><code>{ "group_id", "state" }</code></td></tr>
+                <tr><td><code>-32020</code></td><td><code>deadline_unachievable</code></td><td><code>ttft_deadline_ms</code> or <code>completion_deadline_ms</code> unachievable under <code>drop_if_missed</code> or <code>abort_if_missed</code></td><td><code>{ "phase": "admission" | "decode", "estimated_ms"?, "deadline_ms"? }</code></td></tr>
+                <tr><td><code>-32021</code></td><td><code>overloaded_shed</code></td><td>Engine memory or slot saturation guard active</td><td><code>{ "retry_after_ms"? }</code></td></tr>
+                <tr><td><code>-32022</code></td><td><code>context_window_exceeded</code></td><td><code>token_count + max_output_tokens &gt; context_window</code></td><td><code>{ "token_count", "context_window" }</code></td></tr>
+                <tr><td><code>-32030</code></td><td><code>modality_unsupported</code></td><td>Model or worker does not support requested <code>modality</code></td><td><code>{ "modality", "supported" }</code></td></tr>
+                <tr><td><code>-32031</code></td><td><code>constraint_invalid</code></td><td>Malformed <code>output_constraint</code> schema or grammar</td><td><code>{ "reason" }</code></td></tr>
+                <tr><td><code>-32040</code></td><td><code>preempted_unrecoverable</code></td><td>Preempted task checkpoint evicted under memory pressure</td><td><code>{ "task_id" }</code></td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- Section 14 -->
-        <section id="s14">
-          <h2><span class="sec-num">§14</span> Reference Implementation &amp; Measured Verification</h2>
-          <p>
-            The reference Phase 1 implementation (<code>OminiX-API</code> gateway + <code>dsv41-serve</code> engine
-            on 4 × Mac Studio M5 Ultra, 256 GB unified memory each, Thunderbolt 5 RDMA, DeepSeek-V4.1-Flash) passes
-            all Milestone 1 conformance fixtures (<code>28/28</code> gateway unit/conformance tests +
-            <code>32/32</code> engine tests) and live end-to-end verification:
-          </p>
-          <div class="table-wrap">
+        <section id="appendix-a">
+          <h2><span class="sec-num">Appendix A</span> Reference Implementation Report (Informative)</h2>
+          <p>Per RFC 7942, this appendix records verification results from an initial reference implementation (<code>OminiX-API</code> gateway + <code>dsv41-serve</code> engine running DeepSeek-V4.1-Flash on 4 × Mac Studio M5 Ultra, 256 GB unified memory each, Thunderbolt 5 RDMA). The implementation passes all 10 Milestone 1 conformance test cases (<code>28/28</code> gateway tests + <code>32/32</code> engine tests) and the following end-to-end checks:</p>
+          <div class="table-wrap" style="margin-block:12px 18px">
             <table>
-              <thead>
-                <tr>
-                  <th>Verification Check</th>
-                  <th>Measured Result</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Verification Check</th><th>Measured Result</th></tr></thead>
               <tbody>
-                <tr><td>Same-host UDS control-plane round-trip (<code>ctx.inspect</code>)</td><td><strong>117 µs p50</strong> (target &lt; 250 µs)</td></tr>
-                <tr><td>L2 NVMe KV prefix restore across full engine restart</td><td><strong>3,918 tokens restored in 28 ms</strong> (<code>kv_tier: "l2_striped_ssd"</code>)</td></tr>
-                <tr><td><code>pause_in_slot</code> chunk preemption (<code>interactive</code> vs 10-chunk <code>background</code>)</td><td>Interactive finished in <strong>1,659 ms</strong> while background resumed cleanly (<strong>5,858 ms</strong>)</td></tr>
-                <tr><td>Pre-admission <code>ttft_deadline_ms: 50</code> fast-fail (<code>drop_if_missed</code>)</td><td>Rejected in <strong>28.3 ms</strong> with <code>-32020</code> before slot allocation</td></tr>
-                <tr><td><code>race</code> group sibling cancellation + late submit guard</td><td>Winner completed, <strong>2 siblings cancelled in-engine</strong>, 4th rejected with <code>-32014</code></td></tr>
-                <tr><td>Cross-transport UDS → LAN WS <code>task.attach</code> replay</td><td>Replayed <strong>4 UDS events</strong> atomically over <code>/v1/oasp/ws</code> with zero gaps/duplicates</td></tr>
-                <tr><td><code>ctx.drop(cascade: true)</code> tree cleanup</td><td>Freed <strong>3 context handles</strong> atomically</td></tr>
-                <tr><td>Production agent sweeps (<code>4,213</code> requests across <code>2× TP=2</code> &amp; <code>1× TP=4</code>)</td><td><strong>94.5%–98.4%</strong> KV cache hit rate, <strong>0</strong> cluster failures</td></tr>
+                <tr><td>Same-host UDS control-plane round-trip (<code>ctx.inspect</code>)</td><td><strong><code>117 µs</code> p50</strong> (target <code>&lt; 250 µs</code>)</td></tr>
+                <tr><td>L2 NVMe KV prefix restore across full engine restart</td><td><strong><code>3,918</code> tokens restored in <code>28 ms</code></strong> (<code>kv_tier: "l2_striped_ssd"</code>)</td></tr>
+                <tr><td><code>pause_in_slot</code> chunk preemption (<code>interactive</code> vs 10-chunk <code>background</code>)</td><td>Interactive completed in <strong><code>1,659 ms</code></strong>; paused background resumed and completed in <strong><code>5,858 ms</code></strong></td></tr>
+                <tr><td>Pre-admission <code>ttft_deadline_ms: 50</code> rejection (<code>drop_if_missed</code>)</td><td>Rejected in <strong><code>28.3 ms</code></strong> with <code>-32020</code> before slot allocation</td></tr>
+                <tr><td><code>race</code> group sibling cancellation and late-submit guard</td><td>Winner completed; <strong>2 siblings cancelled at next decode step</strong>; 4th late submit rejected with <code>-32014</code></td></tr>
+                <tr><td>Cross-transport UDS → LAN WS <code>task.attach</code> replay</td><td>Replayed <code>4</code> UDS events atomically over <code>/v1/oasp/ws</code> with zero gaps or duplicates</td></tr>
+                <tr><td><code>ctx.drop(cascade: true)</code> tree cleanup</td><td>Released <code>3</code> context handles atomically</td></tr>
+                <tr><td>Production agent sweeps (<code>4,213</code> requests across <code>2× TP=2</code> and <code>1× TP=4</code>)</td><td><strong><code>94.5%–98.4%</code></strong> KV cache hit rate, <strong><code>0</code></strong> cluster failures</td></tr>
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section id="appendix-b">
+          <h2><span class="sec-num">Appendix B</span> Legacy WebSocket Adapter Migration (Informative)</h2>
+          <p>Implementations migrating from pre-OASP WebSocket protocols (such as <code>ominix-inference/v1</code> using <code>engine/hello</code>, <code>response.create</code>, and <code>session/hint</code>) should mount the legacy endpoint (for example, <code>/v1/ominix/ws</code>) as a dedicated translation adapter rather than aliasing it directly to <code>/v1/oasp/ws</code>, ensuring protocol version isolation and clean capability negotiation.</p>
         </section>
       </article>
     </div>
@@ -947,6 +836,7 @@
       </div>
       <div class="foot-links">
         <a href="index.html">Overview</a>
+        <a href="tutorial.html">Course</a>
         <a href="schema.html">Wire Reference</a>
         <a href="zh/spec.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文规范</a>
         <a href="downloads/oasp-1.0-draft.md" download>Spec Markdown ↓</a>

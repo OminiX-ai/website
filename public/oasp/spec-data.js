@@ -7,7 +7,7 @@ window.OASP_DATA = {
       id: "hello",
       label: "oasp/hello",
       title: "Connection Handshake & Capability Negotiation",
-      summary: "Exchanges protocol version, negotiated profiles, engine_epoch_id, resolved principal_id, bounded replay/idempotency limits, and initial engine state.",
+      summary: "Exchanges protocol version, negotiated profiles, engine_epoch_id, resolved principal_id, bounded replay and idempotency limits, and initial engine state.",
       request: {
         jsonrpc: "2.0",
         id: 1,
@@ -53,7 +53,7 @@ window.OASP_DATA = {
       id: "ctx_fork",
       label: "ctx.fork",
       title: "Eager Boundary-Trimmed Prefix Warm-Up",
-      summary: "Creates an idempotent, ACL-scoped KV prefix handle returning exact engine token_count, restored L1/L1.5/L2 tier, and optional semantic checkpoint report.",
+      summary: "Creates an idempotent, ACL-scoped KV prefix handle returning exact engine token_count, restored L1/L1.5/L2 tier, and optional semantic checkpoint metadata.",
       request: {
         jsonrpc: "2.0",
         id: 2,
@@ -67,7 +67,7 @@ window.OASP_DATA = {
           ],
           warm: "eager",
           pin: { tier: "l1", ttl_ms: 120000 },
-          acl: { share_with: ["token:swarm-workers"] }
+          acl: { share_with: ["token:worker-pool-a"] }
         }
       },
       response: {
@@ -89,7 +89,7 @@ window.OASP_DATA = {
       id: "task_submit",
       label: "task.submit",
       title: "Priority, Split-Deadline & Preemptible Task Admission",
-      summary: "Submits an idempotent generation task with explicit workload class, ttft_deadline_ms, completion_deadline_ms, cache policy, and receives echoed effective_schedule.",
+      summary: "Submits an idempotent generation task with explicit workload class, ttft_deadline_ms, completion_deadline_ms, and cache policy, returning echoed effective_schedule.",
       request: {
         jsonrpc: "2.0",
         id: 42,
@@ -138,7 +138,7 @@ window.OASP_DATA = {
       id: "group_race",
       label: "group.create",
       title: "Bounded Multi-Agent Group & Race Cancellation",
-      summary: "Declares an explicit membership boundary (expected_members or group.seal). Policy 'race' cancels losing siblings in-engine on the next decode step and blocks late submits with -32014.",
+      summary: "Declares an explicit membership boundary (expected_members or group.seal). Policy 'race' cancels losing siblings in-engine at the next decode step and rejects late submits with -32014.",
       request: {
         jsonrpc: "2.0",
         id: 50,
@@ -169,7 +169,7 @@ window.OASP_DATA = {
       id: "task_attach",
       label: "task.attach",
       title: "Atomic Bounded Replay-to-Live Reconnect",
-      summary: "Reattaches across UDS or LAN WS after a socket drop with zero gaps and zero duplicates, or fails deterministically with -32013 if after_seq fell behind the ring buffer.",
+      summary: "Reattaches across UDS or LAN WS after a disconnect with zero gaps and zero duplicates, or returns -32013 if after_seq fell behind the ring buffer.",
       request: {
         jsonrpc: "2.0",
         id: 61,
@@ -195,7 +195,7 @@ window.OASP_DATA = {
       id: "engine_state",
       label: "engine/state",
       title: "Closed-Loop Scheduler & KV Residency Telemetry",
-      summary: "Periodic server push (or engine/state.get poll) exposing per-class TTFT estimates, active slots, KV tier occupancy, preemption counts, and starvation floor status.",
+      summary: "Periodic server push (or engine/state.get poll) exposing per-class TTFT estimates, active slots, KV tier occupancy, preemption counters, and wrr_floor starvation policy.",
       request: {
         jsonrpc: "2.0",
         id: 70,
@@ -240,7 +240,7 @@ window.OASP_DATA = {
       category: "Session",
       profile: "oasp.core.v1",
       tier: "L0",
-      summary: "First RPC on every connection. Negotiates protocol version, capability profiles, telemetry push interval, and advertises engine_epoch_id, principal_id, and replay/idempotency limits.",
+      summary: "First RPC on every connection. Negotiates protocol version, capability profiles, telemetry interval, engine_epoch_id, principal_id, and replay/idempotency limits.",
       required: ["protocol"],
       optional: ["client", "profiles", "binary_transports", "telemetry"],
       returns: "{ protocol, engine_epoch_id, principal_id, server, accepted_profiles, limits, models, engine_state }",
@@ -294,7 +294,7 @@ window.OASP_DATA = {
       category: "Context",
       profile: "oasp.sched.v1",
       tier: "L1",
-      summary: "Releases an active KV pin lease early so slabs become eligible for normal L1 -> L1.5 -> L2 tiering.",
+      summary: "Releases an active KV pin lease early so slabs become eligible for normal L1 → L1.5 → L2 tiering.",
       required: ["ctx_id"],
       optional: [],
       returns: "{ ok, ctx_id }",
@@ -306,7 +306,7 @@ window.OASP_DATA = {
       category: "Context",
       profile: "oasp.sched.v1",
       tier: "L1",
-      summary: "Cooperative residency hint ('tool_wait' -> proactive L1->L1.5 demote, 'prefetch' -> async L2/L1.5->L1 promote eta_ms before return, 'active', 'cold'). May also be sent as a notification.",
+      summary: "Cooperative residency hint ('tool_wait' for L1→L1.5 demotion, 'prefetch' for async promotion eta_ms before return, 'active', 'cold'). May also be sent as a notification.",
       required: ["ctx_id", "state"],
       optional: ["eta_ms", "target_tier"],
       returns: "{ ok, ctx_id, current_tier }",
@@ -318,7 +318,7 @@ window.OASP_DATA = {
       category: "Context",
       profile: "oasp.core.v1",
       tier: "L0",
-      summary: "Drops a context handle and decrements backing KV references. With cascade: true, atomically drops the entire authorized subtree.",
+      summary: "Releases a context handle and decrements backing KV references. With cascade: true, atomically drops the entire authorized subtree.",
       required: ["ctx_id"],
       optional: ["cascade"],
       returns: "{ deleted, dropped_ids, freed_tokens_est }",
@@ -330,7 +330,7 @@ window.OASP_DATA = {
       category: "Context",
       profile: "oasp.ctx.compose.v1-exp",
       tier: "Experimental",
-      summary: "Experimental non-prefix modular KV block composition. Engines MUST disclose selective cross-block attention recomputation (cf. CacheBlend, arXiv:2405.16444) rather than claiming RoPE rebasing alone preserves full-attention accuracy.",
+      summary: "Experimental non-prefix modular KV block composition. Implementations MUST document selective cross-block attention recomputation (cf. CacheBlend, arXiv:2405.16444) rather than claiming RoPE rebasing alone matches full attention.",
       required: ["blocks", "model"],
       optional: ["warm", "pin", "recompute_ratio"],
       returns: "{ ctx_id, token_count, tier, replica_id }",
@@ -342,7 +342,7 @@ window.OASP_DATA = {
       category: "Task",
       profile: "oasp.core.v1",
       tier: "L0",
-      summary: "Admits an idempotent inference task with workload class, numeric priority, split TTFT/completion deadlines, cache policy, and optional group membership. Echoes effective_schedule (including clamping).",
+      summary: "Admits an idempotent inference task with workload class, numeric priority, split TTFT and completion deadlines, cache policy, and optional group membership. Echoes effective_schedule.",
       required: ["model OR ctx_id"],
       optional: ["idempotency_key", "modality", "ctx_id", "delta", "group_id", "schedule", "cache", "generation", "acl"],
       returns: "{ task_id, replica_id, state, deduplicated, effective_schedule, estimated_ttft_ms }",
@@ -357,7 +357,7 @@ window.OASP_DATA = {
       category: "Task",
       profile: "oasp.sched.v1",
       tier: "L1",
-      summary: "Dynamically promotes or demotes a queued or running task's class, priority, or deadlines mid-flight (enforcing principal privilege ceilings).",
+      summary: "Atomically updates a queued or running task's workload class, priority, or deadlines mid-flight subject to principal ceilings.",
       required: ["task_id"],
       optional: ["class", "priority", "ttft_deadline_ms", "completion_deadline_ms"],
       returns: "{ ok, task_id, effective_schedule }",
@@ -369,7 +369,7 @@ window.OASP_DATA = {
       category: "Task",
       profile: "oasp.core.v1",
       tier: "L0",
-      summary: "Cooperatively aborts a queued, prefilling, or decoding task on the next step boundary, releasing GPU slots immediately and emitting terminal task.cancelled.",
+      summary: "Aborts a queued, prefilling, or decoding task at the next chunk or decode step, releasing execution slots and emitting terminal task.cancelled.",
       required: ["task_id"],
       optional: ["reason"],
       returns: "{ ok, task_id, state }",
@@ -381,7 +381,7 @@ window.OASP_DATA = {
       category: "Task",
       profile: "oasp.core.v1",
       tier: "L0",
-      summary: "Reattaches to an active or recently completed task across any transport (UDS <-> WS). Atomically replays (after_seq, latest_seq] and subscribes for seq > latest_seq; returns -32013 if after_seq expired.",
+      summary: "Reattaches to an active or recently completed task across any transport (UDS ↔ WS). Atomically replays (after_seq, latest_seq] and subscribes for seq > latest_seq; returns -32013 if after_seq expired.",
       required: ["task_id"],
       optional: ["after_seq"],
       returns: "{ task_id, state, replayed, earliest_seq, latest_seq }",
@@ -389,11 +389,11 @@ window.OASP_DATA = {
       example: { jsonrpc: "2.0", id: 45, method: "task.attach", params: { task_id: "tsk_1042", after_seq: 12 } }
     },
     {
-      name: "task.pause / task.resume",
+      name: "task.pause",
       category: "Task",
       profile: "oasp.cluster.v1",
       tier: "L2",
-      summary: "Explicit mid-decode checkpoint suspension and resumption using lockstep TP Op::CheckpointReading / Op::RestoreReading with keep_kv: 'l1.5' | 'drop'.",
+      summary: "Suspends an active task across all tensor-parallel ranks in lockstep, frees its execution slot, and either checkpoints KV state to L1.5 host RAM (keep_kv: 'l1.5') or discards it (keep_kv: 'drop').",
       required: ["task_id"],
       optional: ["keep_kv"],
       returns: "{ ok, task_id, state, kv_tier }",
@@ -401,11 +401,23 @@ window.OASP_DATA = {
       example: { jsonrpc: "2.0", id: 46, method: "task.pause", params: { task_id: "tsk_1042", keep_kv: "l1.5" } }
     },
     {
+      name: "task.resume",
+      category: "Task",
+      profile: "oasp.cluster.v1",
+      tier: "L2",
+      summary: "Restores a paused task from its L1.5 host-RAM checkpoint across tensor-parallel ranks and resumes execution; returns -32040 if the checkpoint was evicted under memory pressure.",
+      required: ["task_id"],
+      optional: [],
+      returns: "{ ok, task_id, state, kv_tier }",
+      errors: ["-32003", "-32011", "-32040"],
+      example: { jsonrpc: "2.0", id: 47, method: "task.resume", params: { task_id: "tsk_1042" } }
+    },
+    {
       name: "group.create",
       category: "Group",
       profile: "oasp.group.v1",
       tier: "L1",
-      summary: "Creates a correlated task group with policy 'all', {quorum: k}, or 'race', plus explicit membership boundary (expected_members: N or open-until-sealed), shared_ctx_id, and straggler_boost.",
+      summary: "Creates a correlated task group with policy 'all', {quorum: k}, or 'race', explicit membership boundary (expected_members: N or open-until-sealed), shared_ctx_id, and straggler_boost.",
       required: ["policy"],
       optional: ["idempotency_key", "expected_members", "shared_ctx_id", "straggler_boost", "max_concurrency", "deadline_ms", "default_schedule", "cancel_on_fail", "acl"],
       returns: "{ group_id, policy, expected_members, sealed, shared_ctx_id, deduplicated }",
@@ -417,7 +429,7 @@ window.OASP_DATA = {
       category: "Group",
       profile: "oasp.group.v1",
       tier: "L1",
-      summary: "Closes membership for an open group, immediately evaluating 'all' satisfaction, impossible-quorum failure, or straggler_boost. Rejects subsequent late submissions with -32014.",
+      summary: "Closes membership for an open group, evaluating 'all' satisfaction, impossible-quorum failure, or straggler_boost. Rejects subsequent late submissions with -32014.",
       required: ["group_id"],
       optional: [],
       returns: "{ group_id, sealed: true, total_members, state }",
@@ -441,7 +453,7 @@ window.OASP_DATA = {
       category: "Group",
       profile: "oasp.group.v1",
       tier: "L1",
-      summary: "Transitions group to terminal 'cancelled' and cancels all remaining queued/running member tasks in-engine.",
+      summary: "Transitions the group to terminal 'cancelled' and cancels all remaining queued or active member tasks in-engine.",
       required: ["group_id"],
       optional: ["reason"],
       returns: "{ group_id, state: 'cancelled', cancelled_task_ids }",
@@ -453,7 +465,7 @@ window.OASP_DATA = {
       category: "Telemetry",
       profile: "oasp.sched.v1",
       tier: "L1",
-      summary: "On-demand snapshot of engine/state across all replicas (active slots, per-class estimated TTFT, KV occupancy, preemption/deadline/starvation counters, overload flag).",
+      summary: "On-demand snapshot of engine/state across all replicas (active slots, per-class estimated TTFT, KV occupancy, preemption counters, wrr_floor starvation policy, and overload flag).",
       required: [],
       optional: [],
       returns: "{ ts_ms, engine_epoch_id, replicas: [...] }",
@@ -472,19 +484,19 @@ window.OASP_DATA = {
     {
       name: "group/event",
       profile: "oasp.group.v1",
-      summary: "Group state transitions: group.satisfied (with winner_task_ids & cancelled_task_ids) and group.failed (e.g. reason: 'quorum_unreachable').",
+      summary: "Group state transitions: group.satisfied (with winner_task_ids and cancelled_task_ids) and group.failed (for example, reason: 'quorum_unreachable').",
       example: { jsonrpc: "2.0", method: "group/event", params: { group_id: "grp_7", type: "group.satisfied", winner_task_ids: ["tsk_1042"], cancelled_task_ids: ["tsk_1043", "tsk_1044"] } }
     },
     {
       name: "engine/state",
       profile: "oasp.sched.v1",
-      summary: "Periodic cluster & replica health push driven by engine_state_interval_ms negotiated during oasp/hello.",
+      summary: "Periodic cluster and replica telemetry push driven by engine_state_interval_ms negotiated during oasp/hello (includes starvation_policy: 'wrr_floor' | 'strict_priority').",
       example: { jsonrpc: "2.0", method: "engine/state", params: { ts_ms: 1796256800123, engine_epoch_id: "ep_1796256800_9c2b7b", replicas: [{ id: "ds4f-0", active_slots: 2, max_slots: 8, starvation_policy: "wrr_floor", preemption_mode: "pause_in_slot", overload: false }] } }
     },
     {
       name: "kv/residency",
       profile: "oasp.cluster.v1",
-      summary: "Emitted when a context handle moves across KV tiers (l1 <-> l1.5 <-> l2 -> evicted), enabling gateway affinity placement and client prefetching.",
+      summary: "Emitted when a context handle moves across KV tiers (l1 ↔ l1.5 ↔ l2 → evicted), supporting gateway affinity routing and client prefetching.",
       example: { jsonrpc: "2.0", method: "kv/residency", params: { ctx_id: "ctx_91", replica_id: "ds4f-0", prev_tier: "l1", tier: "l1.5", token_count: 14208, ts_ms: 1796256802400 } }
     }
   ],
@@ -496,8 +508,8 @@ window.OASP_DATA = {
     { code: -32012, name: "group_not_found", condition: "group_id unknown.", data: "{ group_id }" },
     { code: -32013, name: "replay_cursor_expired", condition: "task.attach after_seq fell behind earliest_retained_seq in bounded ring buffer.", data: "{ earliest_seq, latest_seq }" },
     { code: -32014, name: "group_closed", condition: "Late task.submit targeting a sealed, satisfied, failed, or cancelled group.", data: "{ group_id, state }" },
-    { code: -32020, name: "deadline_unachievable", condition: "ttft_deadline_ms or completion_deadline_ms missed under drop_if_missed / abort_if_missed.", data: "{ phase: 'admission'|'decode', estimated_ms? }" },
-    { code: -32021, name: "overloaded_shed", condition: "Engine memory/slot saturation guard rejected admission.", data: "{ retry_after_ms? }" },
+    { code: -32020, name: "deadline_unachievable", condition: "ttft_deadline_ms or completion_deadline_ms missed under drop_if_missed or abort_if_missed.", data: "{ phase: 'admission'|'decode', estimated_ms?, deadline_ms? }" },
+    { code: -32021, name: "overloaded_shed", condition: "Engine memory or slot saturation guard rejected admission.", data: "{ retry_after_ms? }" },
     { code: -32022, name: "context_window_exceeded", condition: "token_count + max_output_tokens exceeds model context_window.", data: "{ token_count, context_window }" },
     { code: -32030, name: "modality_unsupported", condition: "Target model or worker does not support requested modality.", data: "{ modality, supported }" },
     { code: -32031, name: "constraint_invalid", condition: "Malformed output_constraint JSON Schema or CFG grammar.", data: "{ reason }" },
@@ -505,15 +517,15 @@ window.OASP_DATA = {
   ],
 
   conformance: [
-    { id: "hello-negotiation", profile: "oasp.core.v1", summary: "Advertises protocol, engine_epoch_id, principal_id, accepted_profiles, and bounded replay/idempotency limits." },
-    { id: "ctx-fork-idempotency", profile: "oasp.core.v1", summary: "Retrying ctx.fork with same (principal_id, idempotency_key) returns identical ctx_id with deduplicated=true." },
+    { id: "hello-negotiation", profile: "oasp.core.v1", summary: "Advertises protocol, engine_epoch_id, principal_id, accepted_profiles, and bounded replay and idempotency limits." },
+    { id: "ctx-fork-idempotency", profile: "oasp.core.v1", summary: "Retrying ctx.fork with the same (principal_id, idempotency_key) returns the identical ctx_id with deduplicated=true." },
     { id: "principal-isolation-and-clamping", profile: "oasp.core.v1", summary: "Cross-principal inspect fails with -32003; over-ceiling priority clamps and echoes effective_schedule.clamped=true." },
-    { id: "task-submit-idempotency-and-bounded-replay", profile: "oasp.core.v1", summary: "Duplicate task.submit deduplicates; expired after_seq cursor returns -32013 with earliest_seq/latest_seq." },
-    { id: "task-attach-atomic-handoff", profile: "oasp.core.v1", summary: "Cross-transport UDS <-> WS task.attach delivers strictly contiguous seq with zero gaps and zero duplicates." },
+    { id: "task-submit-idempotency-and-bounded-replay", profile: "oasp.core.v1", summary: "Duplicate task.submit deduplicates; expired after_seq cursor returns -32013 with earliest_seq and latest_seq." },
+    { id: "task-attach-atomic-handoff", profile: "oasp.core.v1", summary: "Cross-transport UDS ↔ WS task.attach replays (after_seq, latest] and transitions to live delivery with zero gaps or duplicates." },
     { id: "group-membership-boundary-and-seal", profile: "oasp.group.v1", summary: "Open policy='all' group never satisfies before group.seal; late submit returns -32014 group_closed." },
-    { id: "group-impossible-quorum", profile: "oasp.group.v1", summary: "Fixed quorum(2) of 2 transitions immediately to failed (quorum_unreachable) on first failure and cancels sibling." },
-    { id: "group-race-sibling-cancel", profile: "oasp.group.v1", summary: "policy='race' satisfies on first winner, cancels remaining active siblings in-engine, rejects late submits (-32014)." },
-    { id: "deadline-fast-fail-admission", profile: "oasp.sched.v1", summary: "Unachievable ttft_deadline_ms under drop_if_missed fast-fails with -32020 before consuming a slot." },
-    { id: "ctx-drop-cascade", profile: "oasp.core.v1", summary: "ctx.drop(cascade=true) atomically deletes root + all authorized descendant handles." }
+    { id: "group-impossible-quorum", profile: "oasp.group.v1", summary: "Fixed quorum(2) of 2 transitions immediately to failed (quorum_unreachable) on first failure and cancels the remaining sibling." },
+    { id: "group-race-sibling-cancel", profile: "oasp.group.v1", summary: "policy='race' satisfies on first winner, cancels remaining active siblings in-engine, and rejects late submits with -32014." },
+    { id: "deadline-fast-fail-admission", profile: "oasp.sched.v1", summary: "Unachievable ttft_deadline_ms under drop_if_missed fast-fails with -32020 before allocating a slot." },
+    { id: "ctx-drop-cascade", profile: "oasp.core.v1", summary: "ctx.drop(cascade=true) atomically releases the root handle and all authorized descendant handles." }
   ]
 };

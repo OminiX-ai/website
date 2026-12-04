@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OASP 101 — 16-Minute Interactive Animated Course for CS Students</title>
-  <meta name="description" content="A 16-minute interactive, animated systems tutorial for college computer science students explaining why OASP exists, Chat Completions vs Responses vs OASP, KV prefix trees, GPU scheduling, multi-agent groups, atomic replay, and a runnable Python client.">
+  <title>OASP 101 — Interactive Animated Systems Course</title>
+  <meta name="description" content="An interactive, animated systems course for computer science students covering why OASP exists, Chat Completions vs. Responses vs. OASP, KV prefix trees, GPU scheduling, multi-agent groups, atomic replay, and a standard-library Python client.">
   <link rel="alternate" hreflang="en" href="https://www.ominix.ai/oasp/tutorial.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.ominix.ai/oasp/zh/tutorial.html">
   <link rel="alternate" hreflang="x-default" href="https://www.ominix.ai/oasp/tutorial.html">
@@ -25,7 +25,7 @@
       </a>
       <nav aria-label="Primary">
         <a href="index.html">Overview</a>
-        <a href="tutorial.html" aria-current="page">Interactive Course</a>
+        <a href="tutorial.html" aria-current="page">Course</a>
         <a href="spec.html">Formal Spec</a>
         <a href="schema.html">Wire Reference</a>
       </nav>
@@ -40,7 +40,7 @@
     </div>
     <div class="wrap mobile-nav" aria-label="Mobile navigation">
       <a href="index.html">Overview</a>
-      <a href="tutorial.html" aria-current="page">Course (16m)</a>
+      <a href="tutorial.html" aria-current="page">Course</a>
       <a href="spec.html">Formal Spec</a>
       <a href="schema.html">Wire Reference</a>
     </div>
@@ -50,15 +50,15 @@
     <div class="doc-shell">
       <!-- Sticky Course Syllabus Rail -->
       <aside class="toc" aria-label="Course syllabus">
-        <div class="toc-title">OASP 101 · 16 MIN COURSE</div>
+        <div class="toc-title">OASP 101 · COURSE SYLLABUS</div>
         <a href="#intro" class="active">Course Overview</a>
-        <a href="#video">Full Lecture Video (14m)</a>
-        <a href="#ch1">Ch 1 · Why OASP? 3 Generations (4m)</a>
-        <a href="#ch2">Ch 2 · KV Prefix Trees (3m)</a>
-        <a href="#ch3">Ch 3 · GPU Scheduling (3m)</a>
-        <a href="#ch4">Ch 4 · Multi-Agent Groups (2.5m)</a>
-        <a href="#ch5">Ch 5 · Tiering &amp; Replay (2m)</a>
-        <a href="#ch6">Ch 6 · Build a Python Client (1.5m)</a>
+        <a href="#video">Full Lecture Video</a>
+        <a href="#ch1">Ch 1 · Why OASP? 3 Generations</a>
+        <a href="#ch2">Ch 2 · KV Prefix Trees</a>
+        <a href="#ch3">Ch 3 · GPU Scheduling</a>
+        <a href="#ch4">Ch 4 · Multi-Agent Groups</a>
+        <a href="#ch5">Ch 5 · Tiering &amp; Replay</a>
+        <a href="#ch6">Ch 6 · Build a Python Client</a>
 
         <div class="progress-box">
           <div class="progress-label">
@@ -79,31 +79,29 @@
             <span class="dot" aria-hidden="true"></span>
             <strong>CS SYSTEMS INTERACTIVE COURSE</strong>
             <span class="sep">/</span>
-            <span>~16 MINUTES</span>
-            <span class="sep">/</span>
-            <span>5 LIVE ANIMATIONS + 5 QUIZZES</span>
+            <span>VIDEO LECTURE + 5 ANIMATIONS + 5 QUIZZES</span>
           </div>
           <h1 style="font-size:clamp(30px,4vw,48px);margin:0 0 14px">OASP 101: Operating Systems for Local LLM Agents</h1>
           <p class="hero-lead" style="max-width:740px">
             If you have taken an undergraduate <strong>Operating Systems</strong> or <strong>Computer Networks</strong>
-            course, you already know half of OASP. In the next 16 minutes, you will first understand <em>who</em> built
-            <code>/v1/chat/completions</code>, <code>/v1/responses</code>, and <code>OASP</code>—and the exact problems
-            each generation solves—then step through <strong>5 interactive animated systems diagrams</strong>, test your
-            intuition with 5 quizzes, and write a working OASP client in 45 lines of Python.
+            course, you already know the core mechanics behind OASP. This course compares why
+            <code>/v1/chat/completions</code>, <code>/v1/responses</code>, and <code>OASP</code> each exist,
+            walks through <strong>5 interactive animated systems diagrams</strong> and 5 quizzes, and ends with
+            a runnable OASP client written in ~50 lines of standard-library Python.
           </p>
 
           <div class="course-meta" style="margin-top:18px">
             <span class="pill good">Level: Undergrad / Grad CS</span>
             <span class="pill ref">Prereqs: Basic HTTP, OS &amp; JSON</span>
-            <span class="pill accent">Video: 14m 12s · 720p HD</span>
+            <span class="pill accent" id="video-meta-pill">Video: 12m 54s · 720p HD</span>
             <span class="pill warn">Protocol: oasp/1.0-draft</span>
           </div>
 
-          <!-- FULL 14-MINUTE NARRATED ANIMATED LECTURE VIDEO -->
+          <!-- FULL NARRATED ANIMATED LECTURE VIDEO -->
           <div class="video-card" id="video" style="scroll-margin-top:86px">
             <div class="video-head">
               <div class="anim-title">
-                <span class="pill accent">HD VIDEO LECTURE · 14:12</span>
+                <span class="pill accent" id="video-dur-pill">HD VIDEO LECTURE · 12:54</span>
                 <span>OASP 101 Full Animated Lecture (Narrated + Subtitles)</span>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -120,44 +118,42 @@
             </div>
             <div class="video-chapters" aria-label="Video chapter timestamps">
               <button type="button" class="chap-btn active" data-seek="0"><span class="ts">00:00</span> Intro &amp; 4-Layer Stack</button>
-              <button type="button" class="chap-btn" data-seek="40"><span class="ts">00:40</span> Why an OS?</button>
-              <button type="button" class="chap-btn" data-seek="87"><span class="ts">01:26</span> Gen 1: Chat Completions</button>
-              <button type="button" class="chap-btn" data-seek="135"><span class="ts">02:14</span> Gen 2: Responses</button>
-              <button type="button" class="chap-btn" data-seek="185"><span class="ts">03:04</span> Gen 3: OASP Split Plane</button>
-              <button type="button" class="chap-btn" data-seek="241"><span class="ts">04:01</span> Live 3-Protocol Collision</button>
-              <button type="button" class="chap-btn" data-seek="295"><span class="ts">04:55</span> KV Cache &amp; ctx.fork</button>
-              <button type="button" class="chap-btn" data-seek="402"><span class="ts">06:42</span> GPU Scheduling &amp; Preempt</button>
-              <button type="button" class="chap-btn" data-seek="570"><span class="ts">09:29</span> Multi-Agent Groups</button>
-              <button type="button" class="chap-btn" data-seek="624"><span class="ts">10:24</span> L1/L1.5/L2 &amp; Replay</button>
-              <button type="button" class="chap-btn" data-seek="736"><span class="ts">12:15</span> Security &amp; /v1/responses</button>
-              <button type="button" class="chap-btn" data-seek="787"><span class="ts">13:07</span> 45-Line Python &amp; Results</button>
+              <button type="button" class="chap-btn" data-seek="38"><span class="ts">00:38</span> Why an OS?</button>
+              <button type="button" class="chap-btn" data-seek="82"><span class="ts">01:22</span> Gen 1: Chat Completions</button>
+              <button type="button" class="chap-btn" data-seek="124"><span class="ts">02:04</span> Gen 2: Responses</button>
+              <button type="button" class="chap-btn" data-seek="168"><span class="ts">02:48</span> Gen 3: OASP Split Plane</button>
+              <button type="button" class="chap-btn" data-seek="221"><span class="ts">03:41</span> Live 3-Protocol Comparison</button>
+              <button type="button" class="chap-btn" data-seek="273"><span class="ts">04:33</span> KV Cache &amp; ctx.fork</button>
+              <button type="button" class="chap-btn" data-seek="368"><span class="ts">06:08</span> GPU Scheduling &amp; Preempt</button>
+              <button type="button" class="chap-btn" data-seek="515"><span class="ts">08:35</span> Multi-Agent Groups</button>
+              <button type="button" class="chap-btn" data-seek="565"><span class="ts">09:25</span> L1/L1.5/L2 &amp; Replay</button>
+              <button type="button" class="chap-btn" data-seek="659"><span class="ts">10:59</span> Security &amp; /v1/responses</button>
+              <button type="button" class="chap-btn" data-seek="711"><span class="ts">11:51</span> Python Quickstart &amp; Results</button>
             </div>
           </div>
 
           <div class="card" style="padding:16px 18px">
-            <div class="kpi-label" style="margin-bottom:8px">What You Will Master</div>
+            <div class="kpi-label" style="margin-bottom:8px">What You Will Learn</div>
             <div class="grid-2" style="gap:10px;font-size:13.5px">
-              <div><strong>1. Memory Management:</strong> How LLM KV caches work like virtual memory page tables—and how <code>ctx.fork</code> cuts redundant compute by 65%+.</div>
-              <div><strong>2. CPU/GPU Scheduling:</strong> Priority bands, <code>eff_prio</code> aging, <code>pause_in_slot</code> chunk preemption, and <code>wrr_floor</code> anti-starvation.</div>
-              <div><strong>3. Concurrency Control:</strong> Multi-agent <code>race</code>, <code>quorum(k)</code>, and <code>all</code> groups with explicit <code>group.seal</code> barriers.</div>
-              <div><strong>4. Fault Tolerance:</strong> L1/L1.5/L2 memory tiering, restart epochs, idempotency keys, and zero-gap <code>task.attach</code> event replay.</div>
+              <div><strong>1. Memory Management:</strong> How key-value (KV) caches work like virtual memory page tables, and how branching prefix handles eliminate redundant prefill compute.</div>
+              <div><strong>2. GPU Scheduling:</strong> Priority bands, aging with a non-interactive cap, chunk-level prefill preemption, and starvation prevention via a weighted round-robin floor.</div>
+              <div><strong>3. Concurrency Control:</strong> Multi-agent <code>race</code>, <code>quorum(k)</code>, and <code>all</code> barriers with explicit membership sealing.</div>
+              <div><strong>4. Fault Tolerance:</strong> Three-tier KV memory (VRAM, host RAM, NVMe), process restart epochs, idempotency keys, and gap-free stream replay.</div>
             </div>
           </div>
         </section>
 
         <!-- CHAPTER 1 -->
         <section id="ch1">
-          <div class="chapter-badge">Chapter 1 <span class="time-pill">~4 min</span></div>
-          <h2><span class="sec-num">01</span> Why Do We Need OASP? Three Generations of Agent ↔ LLM Protocols</h2>
+          <div class="chapter-badge">Chapter 1 <span class="time-pill">Concepts &amp; History</span></div>
+          <h2><span class="sec-num">01</span> Why OASP Exists: Three Generations of Agent ↔ LLM Protocols</h2>
           <p>
-            Every protocol exists because a specific group of engineers had a specific bottleneck to solve.
-            To understand <strong>why OASP is necessary</strong>—and why neither <code>/v1/chat/completions</code>
-            nor <code>/v1/responses</code> can replace it—you have to look at <strong>who</strong> each protocol was
-            built for, <strong>what problem</strong> it was trying to solve, and <strong>what hidden assumption</strong>
-            breaks when you run modern multi-agent systems on your own GPUs.
+            Each generation of inference protocol was designed for a specific deployment model.
+            Understanding <strong>who</strong> built <code>/v1/chat/completions</code>, <code>/v1/responses</code>,
+            and <code>OASP</code> explains what breaks when multi-agent workloads run on dedicated local or LAN/RDMA GPUs.
           </p>
 
-          <h3>1.1 Who Built Each Protocol &amp; What Problem Were They Solving?</h3>
+          <h3>1.1 Target Audience, Problem Solved, and Limits</h3>
           <div class="grid-3" style="margin-block:14px 18px">
             <article class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -166,10 +162,10 @@
               </div>
               <h3>Stateless Cloud Chatbot RPC</h3>
               <ul class="wwh-list">
-                <li><strong>Who it was built for:</strong> Cloud API providers &amp; web app developers building single-turn or simple chat UIs over the public internet.</li>
-                <li><strong>Problem it solved:</strong> Horizontal cloud scaling and simple per-token billing. Any cloud load balancer can route Turn 5 to any random GPU server because the client sends the entire <code>messages[]</code> transcript every time.</li>
-                <li><strong>Hidden assumption:</strong> Every HTTP call is independent, equally urgent, and runs against an "infinite" remote cloud pool where the caller never controls VRAM or GPU scheduling.</li>
-                <li><strong>Where it breaks for agents:</strong> 40-turn coding loops re-send megabytes of JSON every turn, multi-branch swarms recompute the same 14K–60K prefix <em>N</em> times, and blind FIFO queues freeze live users behind background jobs.</li>
+                <li><strong>Target users:</strong> Cloud API providers and web developers building single-turn or chat apps over the public internet.</li>
+                <li><strong>Problem solved:</strong> Horizontal load balancing and per-token billing. Any replica can serve Turn 5 because the client sends the full <code>messages[]</code> array every time.</li>
+                <li><strong>Underlying assumption:</strong> Every HTTP request is independent, equally urgent, and served by a remote pool where callers do not manage GPU memory.</li>
+                <li><strong>Where it breaks:</strong> Long coding loops resend megabytes of JSON, parallel subagents recompute the same 14K–60K prefix <em>N</em> times, and FIFO queues stall live users behind background jobs.</li>
               </ul>
             </article>
 
@@ -180,10 +176,10 @@
               </div>
               <h3>Stateful Single-Agent Cloud Loop</h3>
               <ul class="wwh-list">
-                <li><strong>Who it was built for:</strong> Developers building <em>single-threaded</em> cloud agents using provider-hosted tools (web search, code interpreter, reasoning items).</li>
-                <li><strong>Problem it solved:</strong> Eliminated client-side history resending for one linear thread via <code>previous_response_id</code>, added server-side transcript storage (<code>store</code>), opaque cache hints (<code>prompt_cache_key</code>), and async polling.</li>
-                <li><strong>Hidden assumption:</strong> One agent = one linear chain talking to an opaque cloud provider whose scheduler, VRAM tiers, and replicas stay hidden behind a billing tier (<code>service_tier</code>).</li>
-                <li><strong>Where it still breaks locally:</strong> Still has <strong>no branching KV prefix trees</strong>, <strong>no workload classes / priorities / split deadlines / chunk preemption</strong>, <strong>no multi-agent <code>race</code>/<code>quorum</code> groups</strong>, <strong>no live hardware telemetry</strong>, and conflates transcript storage with GPU KV retention.</li>
+                <li><strong>Target users:</strong> Developers building <em>single-threaded</em> cloud agents using provider-hosted tools (web search, code interpreter).</li>
+                <li><strong>Problem solved:</strong> Removed client-side history resending for linear threads via <code>previous_response_id</code>, server-side storage (<code>store</code>), cache hints (<code>prompt_cache_key</code>), and async polling.</li>
+                <li><strong>Underlying assumption:</strong> One agent equals one linear chain talking to a cloud service whose scheduler and VRAM stay behind a coarse billing tier (<code>service_tier</code>).</li>
+                <li><strong>Where it breaks locally:</strong> Lacks branching KV trees, workload priority and chunk preemption, multi-agent <code>race</code>/<code>quorum</code> groups, and live engine telemetry.</li>
               </ul>
             </article>
 
@@ -194,19 +190,19 @@
               </div>
               <h3>OS Control Plane for Agent ↔ Engine</h3>
               <ul class="wwh-list">
-                <li><strong>Who it is built for:</strong> Agent runtime authors (coding agents, multi-agent swarms, voice pipelines) AND on-premise inference engine builders (<code>dsv41-serve</code>, <code>OminiX-MLX</code>, SGLang, vLLM, llama.cpp) running finite local/RDMA GPUs.</li>
-                <li><strong>Problem it solves:</strong> Turns local GPU memory and compute into a deterministic, multi-tenant OS fabric: explicit KV prefix trees, priority/deadline/preemptive scheduling, correlated swarm groups, kernel-UID security ceilings, and closed-loop telemetry.</li>
-                <li><strong>Key design insight:</strong> Just as <strong>MCP</strong> standardized Agent↔Tools and <strong>A2A</strong> standardized Agent↔Agent, <strong>OASP</strong> standardizes the missing <strong>Agent↔Inference Engine</strong> boundary—while cleanly hosting <code>/v1/responses</code> on top as a compatibility facade!</li>
+                <li><strong>Target users:</strong> Agent runtime builders (coding agents, multi-agent fleets, voice pipelines) and local/cluster engine teams (<code>dsv41-serve</code>, <code>OminiX-MLX</code>, SGLang, vLLM, llama.cpp).</li>
+                <li><strong>Problem solved:</strong> Gives callers explicit control over finite local GPUs: branching KV trees, priority/deadline/preemptive scheduling, correlated groups, kernel-UID access ceilings, and live telemetry.</li>
+                <li><strong>Coexistence:</strong> Just as <strong>MCP</strong> covers Agent↔Tools and <strong>A2A</strong> covers Agent↔Agent, <strong>OASP</strong> defines Agent↔Inference while gateways map <code>/v1/responses</code> onto OASP (§12).</li>
               </ul>
             </article>
           </div>
 
-          <h3>1.2 Watch All Three Generations Face the Same Real-World Collision</h3>
+          <h3>1.2 All Three Generations Under the Same Mixed Workload</h3>
           <p>
-            Suppose your university lab's Mac Studio or GPU server receives <strong>three workloads at the exact same second</strong>:
-            (1) a 40K-token background compaction job, (2) a 3-branch coding swarm reading the same repository, and
-            (3) a human asking a live voice question expecting <code>&lt; 300 ms</code> TTFT. Press <strong>Play</strong> to see how
-            Chat Completions, Responses, and OASP handle the exact same traffic:
+            Suppose a lab GPU server receives <strong>three workloads in the same second</strong>:
+            (1) a 40K-token background compaction job, (2) a 3-branch coding fleet reading the same repository, and
+            (3) a user asking a live voice question expecting time-to-first-token (TTFT) under <code>300 ms</code>.
+            Press <strong>Play</strong> to compare how each generation responds:
           </p>
 
           <!-- ANIMATION 0: 3 GENERATIONS LIVE COMPARISON -->
@@ -214,7 +210,7 @@
             <div class="anim-head">
               <div class="anim-title">
                 <span class="pill accent">ANIMATION 0</span>
-                <span>Same Local GPU Workload under Chat Completions vs. Responses vs. OASP</span>
+                <span>Same Local GPU Workload under Chat Completions, Responses, and OASP</span>
               </div>
               <div class="anim-controls">
                 <button type="button" class="anim-btn primary" data-anim-play>Play</button>
@@ -232,12 +228,12 @@
                   <text x="28" y="38" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">GEN 1 · /v1/chat/completions</text>
                   <text x="28" y="60" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• History: 3× full 14K resend</text>
                   <text x="28" y="79" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• Queue: Blind FIFO (no preempt)</text>
-                  <text x="28" y="98" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• Swarm: Losers keep burning GPU</text>
-                  <text x="28" y="117" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• Tool Wait: Random LRU eviction</text>
+                  <text x="28" y="98" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• Fan-out: Losers keep running</text>
+                  <text x="28" y="117" fill="#a8adb7" font-family="var(--mono)" font-size="10.5">• Tool Wait: Uncontrolled LRU evict</text>
                   <rect x="28" y="142" width="256" height="16" rx="4" fill="#20242b"/>
                   <rect id="gen-bar-cc" class="bar-anim" x="28" y="142" width="20" height="16" rx="4" fill="#f58b8b"/>
                   <text id="gen-ttft-cc" x="28" y="180" fill="#f58b8b" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
-                  <text x="28" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Solves: Stateless cloud chatbot RPC</text>
+                  <text x="28" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Built for: Stateless cloud chatbot RPC</text>
                 </g>
 
                 <!-- Gen 2 Card -->
@@ -245,13 +241,13 @@
                   <rect x="317" y="14" width="286" height="202" rx="10" fill="#15181d" stroke="#2d323a" stroke-width="1.6"/>
                   <text x="331" y="38" fill="#f0c97a" font-family="var(--mono)" font-size="11.5" font-weight="700">GEN 2 · /v1/responses</text>
                   <text x="331" y="60" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ 1 linear thread (prev_resp_id)</text>
-                  <text x="331" y="79" fill="#f0c97a" font-family="var(--mono)" font-size="10.5">✗ No branching KV tree / hints</text>
+                  <text x="331" y="79" fill="#f0c97a" font-family="var(--mono)" font-size="10.5">✗ No branching KV tree or hints</text>
                   <text x="331" y="98" fill="#f0c97a" font-family="var(--mono)" font-size="10.5">✗ No priority, deadline, preempt</text>
                   <text x="331" y="117" fill="#f0c97a" font-family="var(--mono)" font-size="10.5">✗ No race/quorum group cancel</text>
                   <rect x="331" y="142" width="256" height="16" rx="4" fill="#20242b"/>
                   <rect id="gen-bar-rs" class="bar-anim" x="331" y="142" width="20" height="16" rx="4" fill="#f0c97a"/>
                   <text id="gen-ttft-rs" x="331" y="180" fill="#f0c97a" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
-                  <text x="331" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Solves: Stateful single-agent cloud loop</text>
+                  <text x="331" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Built for: Single-agent cloud loop</text>
                 </g>
 
                 <!-- Gen 3 Card -->
@@ -260,18 +256,18 @@
                   <text x="634" y="38" fill="#9ad7b4" font-family="var(--mono)" font-size="11.5" font-weight="700">GEN 3 · OASP (oasp/1.0-draft)</text>
                   <text x="634" y="60" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ 1× ctx.fork tree (99% KV hit)</text>
                   <text x="634" y="79" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ pause_in_slot + wrr_floor</text>
-                  <text x="634" y="98" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ group race cancels losers in-GPU</text>
+                  <text x="634" y="98" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ race group cancels losers in-engine</text>
                   <text x="634" y="117" fill="#9ad7b4" font-family="var(--mono)" font-size="10.5">✓ tool_wait L1↔L1.5 + replay</text>
                   <rect x="634" y="142" width="256" height="16" rx="4" fill="#20242b"/>
                   <rect id="gen-bar-oa" class="bar-anim" x="634" y="142" width="20" height="16" rx="4" fill="#9ad7b4"/>
                   <text id="gen-ttft-oa" x="634" y="180" fill="#9ad7b4" font-family="var(--mono)" font-size="11" font-weight="700">Voice TTFT: —</text>
-                  <text x="634" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Solves: Local multi-agent OS control plane</text>
+                  <text x="634" y="200" fill="#7d8593" font-family="var(--mono)" font-size="10">Built for: Local multi-agent control plane</text>
                 </g>
 
                 <!-- Layered Coexistence Banner (Step 5) -->
                 <g id="gen-bridge" class="node-anim" opacity="0">
                   <rect x="14" y="228" width="892" height="40" rx="8" fill="rgba(169,182,239,0.16)" stroke="#a9b6ef"/>
-                  <text x="460" y="252" text-anchor="middle" fill="#f4f1ea" font-family="var(--mono)" font-size="11.5" font-weight="700">COEXISTENCE: OminiX-API lowers /v1/chat/completions &amp; /v1/responses directly onto OASP — zero SDK lock-in!</text>
+                  <text x="460" y="252" text-anchor="middle" fill="#f4f1ea" font-family="var(--mono)" font-size="11.5" font-weight="700">COEXISTENCE: Gateways translate /v1/chat/completions &amp; /v1/responses onto OASP — zero SDK lock-in</text>
                 </g>
               </svg>
             </div>
@@ -281,32 +277,32 @@
             </div>
           </div>
 
-          <h3>1.3 Four Real Day-1 Failures That Prove Why OASP Exists</h3>
+          <h3>1.3 Four Concrete Failure Modes on Local GPUs</h3>
           <div class="grid-2" style="margin-block:12px 18px">
             <article class="card">
-              <span class="pill danger" style="margin-bottom:6px">Failure 1 · Memory Waste</span>
-              <h3>The 6-Subagent Repo Swarm</h3>
-              <p>A coding orchestrator forks 6 workers to inspect different modules of the same 30K-token codebase. Under Chat Completions, the GPU recomputes <code>180,000</code> tokens. Under Responses, linear <code>previous_response_id</code> chains cannot explicitly warm once, pin L1, and cascade-drop dead subtrees.</p>
+              <span class="pill danger" style="margin-bottom:6px">Failure 1 · Redundant Prefill</span>
+              <h3>Six Subagents Reading One Codebase</h3>
+              <p>A coding orchestrator launches 6 workers over the same 30K-token repository. Under Chat Completions, the GPU recomputes <code>180,000</code> prompt tokens. Under Responses, linear <code>previous_response_id</code> chains cannot warm one shared prefix, pin it in L1 VRAM, and cascade-drop dead subtrees.</p>
             </article>
             <article class="card">
-              <span class="pill warn" style="margin-bottom:6px">Failure 2 · Latency Collapse</span>
-              <h3>Voice Stalls Behind Background Evals</h3>
-              <p>A 40K-token memory-compaction prompt enters the GPU 10 ms before a user speaks. Without workload classes, deadlines, and chunk-level preemption, the user stares at a dead UI for 4+ seconds even though the background job could happily pause for 1.5 seconds.</p>
+              <span class="pill warn" style="margin-bottom:6px">Failure 2 · Head-of-Line Blocking</span>
+              <h3>Voice Stalls Behind Background Jobs</h3>
+              <p>A 40K-token memory-compaction prompt starts prefilling 10 ms before a user speaks. Without workload classes, deadlines, and chunk preemption, the live voice turn waits 4+ seconds even though the background job can safely pause for 1.5 seconds.</p>
             </article>
             <article class="card">
-              <span class="pill ref" style="margin-bottom:6px">Failure 3 · The 10s pytest Trap</span>
-              <h3>Blind KV Thrashing During Tool Calls</h3>
-              <p>Your agent invokes <code>pytest</code> for 10 seconds. Neither Chat Completions nor Responses can tell the engine "I'll be gone 10 seconds—demote my 2 GB KV slab to Host RAM now, and prefetch it back at t=9.5s." Instead, KV either hogs VRAM or gets randomly evicted.</p>
+              <span class="pill ref" style="margin-bottom:6px">Failure 3 · Tool-Wait Eviction</span>
+              <h3>Blind KV Thrashing During 10 s Tests</h3>
+              <p>When an agent runs <code>pytest</code> for 10 seconds, HTTP completion APIs cannot inform the engine to demote its 2 GB KV state to host RAM now and prefetch it back at t = 9.5 s. The KV either sits idle in VRAM or gets evicted unpredictably.</p>
             </article>
             <article class="card">
-              <span class="pill accent" style="margin-bottom:6px">Failure 4 · Zombie Fan-Out &amp; Drops</span>
-              <h3>Wasted Best-of-N Slots &amp; Lost Streams</h3>
-              <p>3 speculative branches race to fix a bug; Branch 2 solves it first, yet Branches 1 &amp; 3 keep chewing GPU decode steps until HTTP sockets close. Worse, if Wi-Fi blips mid-stream, SSE loses tokens or retries create duplicate generations without principal-scoped idempotency.</p>
+              <span class="pill accent" style="margin-bottom:6px">Failure 4 · Uncancelled Fan-Out</span>
+              <h3>Losing Best-of-N Branches &amp; Lost Streams</h3>
+              <p>Three candidate branches race to fix a bug. Branch 2 succeeds first, yet Branches 1 and 3 keep consuming GPU decode steps until their HTTP sockets close. If Wi-Fi drops mid-stream, SSE loses tokens and retries can trigger duplicate generations without idempotency keys.</p>
             </article>
           </div>
 
           <div class="analogy-box">
-            <strong>CS Textbook Translation Table:</strong> Think of OASP as bringing classic Operating System abstractions (Linux / OSTEP) to Transformer GPUs:
+            <strong>Operating Systems Analogy:</strong> OASP maps classic OS kernel abstractions (Linux / OSTEP) onto local Transformer inference engines:
           </div>
 
           <div class="table-wrap" style="margin-block:14px 18px">
@@ -321,46 +317,46 @@
               <tbody>
                 <tr>
                   <td><strong>Copy-on-Write <code>fork()</code> &amp; Page Tables</strong></td>
-                  <td>Resending prompts or linear-only chains without explicit trees</td>
-                  <td><code>ctx.fork(warm:"eager")</code> immutable KV prefix trees</td>
+                  <td>Full prompt resends or linear-only chains without trees</td>
+                  <td><code>ctx.fork(warm: "eager")</code> immutable KV prefix trees</td>
                 </tr>
                 <tr>
                   <td><strong>Page Pinning &amp; Swap Hints (<code>mlock</code> / <code>madvise</code>)</strong></td>
-                  <td>Random LRU eviction during slow tool calls</td>
+                  <td>Uncontrolled LRU eviction during slow tool calls</td>
                   <td><code>ctx.pin</code> leases + <code>ctx.hint("tool_wait" / "prefetch")</code></td>
                 </tr>
                 <tr>
                   <td><strong>Priority + EDF + Fair-Share Scheduler</strong></td>
-                  <td>Blind FIFO or opaque cloud billing tier</td>
+                  <td>FIFO queues or opaque cloud billing tiers</td>
                   <td>5 classes, <code>0..255</code> priority, split deadlines, <code>wrr_floor</code></td>
                 </tr>
                 <tr>
                   <td><strong>Time-Slice Preemption</strong></td>
-                  <td>Long 40K prefills hold GPU hostage for seconds</td>
+                  <td>Long 40K prefills block interactive turns for seconds</td>
                   <td><code>pause_in_slot</code> chunk preemption &amp; L2 <code>checkpoint_l15</code></td>
                 </tr>
                 <tr>
                   <td><strong>Process Groups &amp; <code>SIGKILL</code></strong></td>
-                  <td>Losing branches in Best-of-N waste GPU slots</td>
-                  <td><code>group.create(policy:"race")</code> + in-engine sibling cancellation</td>
+                  <td>Losing branches in Best-of-N keep consuming GPU slots</td>
+                  <td><code>group.create(policy: "race")</code> + in-engine sibling cancellation</td>
                 </tr>
                 <tr>
                   <td><strong><code>/proc</code> Telemetry &amp; <code>SO_PEERCRED</code></strong></td>
-                  <td>Zero live queue/KV visibility; HTTP-key-only auth</td>
+                  <td>No live queue/KV visibility; HTTP API-key auth only</td>
                   <td><code>engine/state</code>, <code>kv/residency</code>, kernel UID ACLs + ceilings</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <!-- Quiz 0 (New!) -->
-          <div class="quiz-card" data-correct="2" data-explain="/v1/responses solves linear single-agent state on cloud APIs, but it still cannot represent branching KV trees, workload priority/chunk preemption, multi-agent race/quorum groups, or closed-loop local GPU telemetry—which is why OASP exists as the underlying Agent↔Engine control plane.">
+          <!-- Quiz 1 -->
+          <div class="quiz-card" data-correct="2" data-explain="/v1/responses maintains linear single-agent state on cloud APIs, but it does not model branching KV trees, workload priority and chunk preemption, multi-agent race/quorum groups, or live local GPU telemetry.">
             <div class="quiz-kicker">Checkpoint Quiz 1 / 5</div>
             <div class="quiz-q">OpenAI's <code>/v1/responses</code> already has <code>previous_response_id</code> and <code>prompt_cache_key</code>. Why is OASP still needed on local or cluster GPUs?</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. Because <code>/v1/responses</code> cannot stream tokens or call tools.</button>
               <button type="button" class="quiz-opt">B. Because OASP replaces JSON with a proprietary binary-only format.</button>
-              <button type="button" class="quiz-opt">C. Because <code>/v1/responses</code> models linear cloud threads—it lacks branching KV trees/hints, workload priority &amp; chunk preemption, multi-agent <code>race</code>/<code>quorum</code> groups, and live engine telemetry.</button>
+              <button type="button" class="quiz-opt">C. Because <code>/v1/responses</code> models linear cloud threads and lacks branching KV trees/hints, workload priority &amp; chunk preemption, multi-agent <code>race</code>/<code>quorum</code> groups, and live engine telemetry.</button>
             </div>
             <div class="quiz-feedback"></div>
           </div>
@@ -368,19 +364,19 @@
 
         <!-- CHAPTER 2 -->
         <section id="ch2">
-          <div class="chapter-badge">Chapter 2 <span class="time-pill">~3 min</span></div>
-          <h2><span class="sec-num">02</span> Memory as a Tree: How KV Caches &amp; <code>ctx.fork</code> Work</h2>
+          <div class="chapter-badge">Chapter 2 <span class="time-pill">Memory Management</span></div>
+          <h2><span class="sec-num">02</span> Memory as a Tree: KV Caches and <code>ctx.fork</code></h2>
           <p>
-            To understand why OASP elevates <code>Context</code> to a first-class tree, recall the two phases of Transformer inference:
+            Transformer inference runs in two distinct phases:
           </p>
           <ul>
-            <li><strong>Phase A — Prefill (Compute-Bound):</strong> The GPU processes all <em>N</em> input prompt tokens in parallel and saves two giant tensors per Transformer layer—the <strong>Key (K)</strong> and <strong>Value (V)</strong> matrices—into GPU VRAM. That saved state is the <strong>KV Cache</strong>.</li>
-            <li><strong>Phase B — Decode (Memory-Bandwidth-Bound):</strong> Generating each new output token only needs to attend to the already-computed KV cache plus 1 new token. If the prefix's KV cache is already in VRAM, you skip Phase A almost entirely!</li>
+            <li><strong>Phase A — Prefill (Compute-Bound):</strong> The GPU processes all <em>N</em> input prompt tokens in parallel and writes two tensors per layer—the <strong>Key (K)</strong> and <strong>Value (V)</strong> matrices—into GPU VRAM. That stored state is the <strong>KV cache</strong>.</li>
+            <li><strong>Phase B — Decode (Memory-Bandwidth-Bound):</strong> Generating each output token attends to the existing KV cache plus 1 new token. When a shared prefix's KV cache is already resident in VRAM, Phase A is skipped for those prefix tokens.</li>
           </ul>
           <p>
-            In a coding agent or multi-agent swarm, three subagents often share the exact same <strong>14,000-token repository dossier</strong>
-            plus system instructions, differing only in their final 300-token task prompt. Look at what happens when you run
-            this under stateless <code>/v1/chat/completions</code> vs. OASP's <code>ctx.fork</code>:
+            In a coding fleet, three subagents often share the same <strong>14,000-token repository dossier</strong>
+            and differ only in their final 300-token prompt. Step through Animation 1 to compare stateless
+            <code>/v1/chat/completions</code> with an OASP <code>ctx.fork</code> tree:
           </p>
 
           <!-- ANIMATION 1: KV PREFIX TREE VS CHAT COMPLETIONS -->
@@ -422,7 +418,7 @@
 
                 <!-- Right Panel: OASP Context Tree -->
                 <rect x="466" y="14" width="440" height="242" rx="10" fill="#15181d" stroke="#9ad7b4" stroke-opacity="0.5"/>
-                <text x="482" y="38" fill="#9ad7b4" font-family="var(--mono)" font-size="11.5" font-weight="700">OASP ctx.fork TREE (1× WARM + 3× TINY DELTA)</text>
+                <text x="482" y="38" fill="#9ad7b4" font-family="var(--mono)" font-size="11.5" font-weight="700">OASP ctx.fork TREE (1× WARM + 3× SMALL DELTA)</text>
 
                 <text x="482" y="72" fill="#f4f1ea" font-family="var(--mono)" font-size="11">ctx_91 Root (14,000 tok)</text>
                 <rect x="645" y="58" width="242" height="20" rx="4" fill="#20242b"/>
@@ -431,7 +427,7 @@
                 <!-- L2 NVMe Restore Badge -->
                 <g id="kv-l2-badge" class="node-anim" opacity="0">
                   <rect x="645" y="84" width="242" height="22" rx="5" fill="rgba(169,182,239,0.18)" stroke="#a9b6ef"/>
-                  <text x="766" y="99" text-anchor="middle" fill="#a9b6ef" font-family="var(--mono)" font-size="10.5" font-weight="700">RESTARTED -> L2 NVMe Restore: 28 ms</text>
+                  <text x="766" y="99" text-anchor="middle" fill="#a9b6ef" font-family="var(--mono)" font-size="10.5" font-weight="700">RESTARTED → L2 NVMe Restore: 28 ms</text>
                 </g>
 
                 <!-- 3 Child Branches -->
@@ -467,17 +463,17 @@
             </div>
           </div>
 
-          <h3>Subtle Engineering Detail: Why BPE Boundary Trimming Matters</h3>
+          <h3>Engineering Detail: BPE Boundary Trimming</h3>
           <p>
-            When you warm a prefix with <code>ctx.fork({ warm: "eager" })</code>, a sneaky tokenizer bug can ruin
-            prefix caching: Byte-Pair Encoding (BPE) can merge the <em>last</em> character of your root prompt with
-            the <em>first</em> character of the child prompt into a single different token ID, causing a cache mismatch!
-            That is why OASP §7.1 mandates <strong>trailing boundary trimming</strong> on eager warm-up—ensuring child
-            forks hit <code>&gt;= 99%</code> L1 KV alignment every single time.
+            When warming a prefix with <code>ctx.fork({ warm: "eager" })</code>, Byte-Pair Encoding (BPE)
+            tokenizers can merge the final character of the parent prompt with the first character of a child
+            continuation into a single new token ID, causing a prefix cache mismatch.
+            OASP §7.1 therefore requires <strong>trailing boundary trimming</strong> (at least 1 token) on eager
+            warm-up so child forks achieve <code>&gt;= 99%</code> L1 KV alignment.
           </p>
 
-          <!-- Quiz 1 -->
-          <div class="quiz-card" data-correct="1" data-explain="BPE tokenizers can merge the final token of the cached prefix with the first character of the child delta. Trimming the trailing boundary token during warm:'eager' guarantees exact token-ID prefix alignment (>= 99% L1 hit).">
+          <!-- Quiz 2 -->
+          <div class="quiz-card" data-correct="1" data-explain="BPE tokenizers can merge the final character of a cached prefix with the first character of the child delta into a different token ID. Trimming trailing boundary tokens during warm:'eager' preserves exact token-ID prefix alignment (>= 99% L1 hit).">
             <div class="quiz-kicker">Checkpoint Quiz 2 / 5</div>
             <div class="quiz-q">Why does OASP §7.1 require engines to trim trailing boundary tokens during <code>ctx.fork(warm: "eager")</code>?</div>
             <div class="quiz-opts">
@@ -491,27 +487,27 @@
 
         <!-- CHAPTER 3 -->
         <section id="ch3">
-          <div class="chapter-badge">Chapter 3 <span class="time-pill">~3 min</span></div>
+          <div class="chapter-badge">Chapter 3 <span class="time-pill">Scheduling &amp; Preemption</span></div>
           <h2><span class="sec-num">03</span> Scheduling GPUs Without Starvation: <code>task.*</code></h2>
           <p>
-            In a shared local GPU cluster, not all prompts are equally urgent. A human waiting on voice chat notices
-            any pause over 300 ms, whereas an overnight memory-compaction job does not care if it waits 5 seconds.
-            OASP exposes this explicitly via <strong>5 workload classes</strong> and a <code>0..255</code> numeric priority:
+            On a shared GPU cluster, latency budgets differ by orders of magnitude. A user on live voice notices
+            pauses above 300 ms, while an offline compaction job tolerates multi-second queueing.
+            OASP encodes urgency via <strong>5 workload classes</strong> and a <code>0..255</code> numeric priority:
           </p>
           <ul>
-            <li><code>interactive</code> (default <code>220</code>, band 200–255) — live chat &amp; voice, non-preemptible.</li>
-            <li><code>control</code> (default <code>190</code>, band 170–199) — short routers &amp; guardrails (SJF tie-break, skips KV write so it does not pollute L1).</li>
-            <li><code>agent</code> (default <code>140</code>, band 110–169) — autonomous tool loops.</li>
-            <li><code>batch</code> (default <code>80</code>, band 40–109) — parallel fan-out, preemptible.</li>
-            <li><code>background</code> (default <code>20</code>, band 0–39) — offline evals &amp; compaction, preemptible.</li>
+            <li><code>interactive</code> (default <code>220</code>, band 200–255): live chat and voice, non-preemptible.</li>
+            <li><code>control</code> (default <code>190</code>, band 170–199): short routers and guardrails (Shortest-Job-First tie-breaking; skips KV write to avoid cache pollution).</li>
+            <li><code>agent</code> (default <code>140</code>, band 110–169): autonomous multi-turn tool loops.</li>
+            <li><code>batch</code> (default <code>80</code>, band 40–109): parallel fan-out, preemptible.</li>
+            <li><code>background</code> (default <code>20</code>, band 0–39): offline evaluations and compaction, preemptible.</li>
           </ul>
           <p>
             Three OS-inspired mechanisms keep the queue both <strong>low-latency</strong> and <strong>starvation-free</strong>:
           </p>
           <ol>
-            <li><strong>Effective Priority Aging (<code>eff_prio</code>):</strong> Waiting tasks gain <code>+2</code> priority per second (plus <code>+25</code> for group stragglers and <code>+20</code> for tight EDF deadline slack), capped at <code>199</code> for non-interactive tasks so normal aging never disrupts interactive users.</li>
-            <li><strong>Starvation Floor (<code>wrr_floor</code>):</strong> If a low-priority task waits <code>&gt;= 10,000 ms</code> under continuous interactive traffic, the engine grants it one guaranteed promotion to <code>eff_prio = 255</code>—just like Linux CFS minimum bandwidth guarantees.</li>
-            <li><strong>Chunk Preemption (<code>pause_in_slot</code>) &amp; Split Deadlines:</strong> Long preemptible prefills run in 4K-token chunks so high-priority tasks preempt between chunks with zero wasted compute. Meanwhile, if <code>ttft_deadline_ms</code> is already mathematically impossible before admission under <code>drop_if_missed</code>, the server fast-fails immediately with <code>-32020</code>.</li>
+            <li><strong>Effective Priority Aging (<code>eff_prio</code>):</strong> Waiting tasks gain <code>+2</code> priority per second (plus <code>+25</code> for group stragglers and up to <code>+20</code> for tight Earliest-Deadline-First slack), capped at <code>199</code> for non-interactive tasks so normal aging never preempts interactive users.</li>
+            <li><strong>Starvation Floor (<code>wrr_floor</code>):</strong> If a low-priority task waits <code>&gt;= 10,000 ms</code> under continuous interactive traffic, the scheduler grants one guaranteed promotion to <code>eff_prio = 255</code> in the next eligible admission window.</li>
+            <li><strong>Chunk Preemption (<code>pause_in_slot</code>) and Split Deadlines:</strong> Long preemptible prefills run in 4K-token chunks so high-priority tasks preempt between chunks without discarding computed KV. If <code>ttft_deadline_ms</code> is already unachievable before admission under <code>drop_if_missed</code>, the server rejects immediately with <code>-32020</code>.</li>
           </ol>
 
           <!-- ANIMATION 2: SCHEDULER TIMELINE -->
@@ -519,7 +515,7 @@
             <div class="anim-head">
               <div class="anim-title">
                 <span class="pill accent">ANIMATION 2</span>
-                <span>Chunk Preemption (<code>pause_in_slot</code>), <code>-32020</code> Fast-Fail &amp; <code>wrr_floor</code></span>
+                <span>Chunk Preemption (<code>pause_in_slot</code>), <code>-32020</code> Fast-Fail, and <code>wrr_floor</code></span>
               </div>
               <div class="anim-controls">
                 <button type="button" class="anim-btn primary" data-anim-play>Play</button>
@@ -558,18 +554,18 @@
                 <rect id="sc-shed-box" class="node-anim" x="590" y="58" width="316" height="72" rx="9" fill="#15181d" stroke="#3a404a" opacity="0.18"/>
                 <text x="606" y="80" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">ADMISSION GATE · drop_if_missed</text>
                 <text x="606" y="100" fill="#f4f1ea" font-family="var(--mono)" font-size="11">ttft_deadline_ms: 50 &lt; est 185 ms</text>
-                <text x="606" y="119" fill="#f58b8b" font-family="var(--mono)" font-size="11" font-weight="700">-> FAST-FAIL -32020 in 28.3 ms (0 slots)</text>
+                <text x="606" y="119" fill="#f58b8b" font-family="var(--mono)" font-size="11" font-weight="700">→ FAST-FAIL -32020 in 28.3 ms (0 slots)</text>
 
                 <rect id="sc-wrr-box" class="node-anim" x="590" y="142" width="316" height="118" rx="9" fill="#15181d" stroke="#a9b6ef" opacity="0.2"/>
                 <text x="606" y="164" fill="#a9b6ef" font-family="var(--mono)" font-size="11.5" font-weight="700">STARVATION FLOOR · wrr_floor</text>
-                <text x="606" y="185" fill="#a8adb7" font-family="var(--mono)" font-size="10.8">Waiting batch job reaches wait &gt;= 10s</text>
+                <text x="606" y="185" fill="#a8adb7" font-family="var(--mono)" font-size="10.8">Waiting batch job reaches wait &gt;= 10 s</text>
                 <rect x="606" y="198" width="284" height="18" rx="5" fill="#20242b"/>
                 <rect id="sc-wrr-bar" class="bar-anim" x="606" y="198" width="75" height="18" rx="5" fill="#a9b6ef"/>
-                <text id="sc-wrr-prio" x="606" y="239" fill="#f4f1ea" font-family="var(--mono)" font-size="11.5" font-weight="700">eff_prio: 80 (wait 3s)</text>
+                <text id="sc-wrr-prio" x="606" y="239" fill="#f4f1ea" font-family="var(--mono)" font-size="11.5" font-weight="700">eff_prio: 80 (wait 3 s)</text>
 
                 <!-- Bottom hint -->
                 <rect x="14" y="226" width="560" height="34" rx="7" fill="#15181d" stroke="#2d323a"/>
-                <text x="30" y="247" fill="#a8adb7" font-family="var(--mono)" font-size="11">Try tweaking live numbers in the <tspan fill="#ff9e88">Scheduler Simulator</tspan> on Overview!</text>
+                <text x="30" y="247" fill="#a8adb7" font-family="var(--mono)" font-size="11">Experiment with live inputs in the <tspan fill="#ff9e88">Scheduler Simulator</tspan> on the Overview page.</text>
               </svg>
             </div>
             <div class="anim-foot">
@@ -579,17 +575,17 @@
           </div>
 
           <p>
-            <strong>Security Bonus (Why a Rogue Script Cannot Steal Priority 255):</strong> Every caller has a
-            server-resolved <code>principal_id</code> (from kernel <code>SO_PEERCRED</code> UID on Unix sockets, or
-            Bearer/mTLS on gateways) with a configured <code>max_priority</code> ceiling. If a low-privilege batch job
-            asks for priority <code>250</code> under <code>ceiling_policy: "clamp"</code>, the server transparently
-            clamps it and echoes <code>effective_schedule.clamped = true</code> in the RPC result.
+            <strong>Privilege Ceilings (Preventing Priority Abuse):</strong> Every caller receives a
+            server-resolved <code>principal_id</code> (from kernel <code>SO_PEERCRED</code> UID on Unix Domain Sockets,
+            or Bearer/mTLS credentials on gateways) paired with a configured <code>max_priority</code> ceiling.
+            If a low-privilege batch caller requests priority <code>250</code> under <code>ceiling_policy: "clamp"</code>,
+            the server clamps it to the ceiling and reports <code>effective_schedule.clamped = true</code>.
           </p>
 
-          <!-- Quiz 2 -->
-          <div class="quiz-card" data-correct="2" data-explain="Without wrr_floor, non-interactive tasks cap at eff_prio 199, so sustained interactive traffic (>= 200) could starve batch/background jobs forever. wrr_floor grants one guaranteed promotion to 255 after starvation_ms (default 10s).">
+          <!-- Quiz 3 -->
+          <div class="quiz-card" data-correct="2" data-explain="Without wrr_floor, non-interactive tasks cap at eff_prio 199, so continuous interactive traffic (>= 200) could starve batch and background jobs indefinitely. wrr_floor grants one guaranteed promotion to 255 after starvation_ms (default 10 s).">
             <div class="quiz-kicker">Checkpoint Quiz 3 / 5</div>
-            <div class="quiz-q">Non-interactive tasks normally cap at <code>eff_prio = 199</code>. What prevents a <code>batch</code> task from starving forever under heavy <code>interactive</code> load?</div>
+            <div class="quiz-q">Non-interactive tasks normally cap at <code>eff_prio = 199</code>. What prevents a <code>batch</code> task from starving indefinitely under heavy <code>interactive</code> load?</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. Clients manually retry with priority 255 until accepted.</button>
               <button type="button" class="quiz-opt">B. The engine drops all interactive tasks after 10 seconds.</button>
@@ -601,24 +597,24 @@
 
         <!-- CHAPTER 4 -->
         <section id="ch4">
-          <div class="chapter-badge">Chapter 4 <span class="time-pill">~2.5 min</span></div>
-          <h2><span class="sec-num">04</span> Coordinating Multi-Agent Swarms: <code>group.*</code></h2>
+          <div class="chapter-badge">Chapter 4 <span class="time-pill">Concurrency &amp; Barriers</span></div>
+          <h2><span class="sec-num">04</span> Coordinating Multi-Agent Fleets: <code>group.*</code></h2>
           <p>
-            Modern agents rarely execute one linear chain—they run parallel patterns:
+            Agent workflows commonly execute three parallel fan-out patterns:
           </p>
           <ul>
-            <li><strong><code>policy: "all"</code> (Map-Reduce Barrier):</strong> Summarize 8 files concurrently; wait until every single one completes. Enable <code>straggler_boost: true</code> so once 75% finish, the last 1–2 stragglers automatically get priority-boosted to crush tail latency!</li>
-            <li><strong><code>policy: {"quorum": k}</code> (Consensus / Voting):</strong> Launch 5 verifiers and stop as soon as 3 agree—or fail immediately (<code>quorum_unreachable</code>) the moment 3 fail so the remaining 2 do not waste compute.</li>
-            <li><strong><code>policy: "race"</code> (Speculative Best-of-N):</strong> Try 3 candidate approaches on a shared <code>ctx_id</code>; the instant one succeeds, cancel the other 2 inside the engine on the very next decode step.</li>
+            <li><strong><code>policy: "all"</code> (Map-Reduce Barrier):</strong> Summarize 8 files concurrently and wait until all 8 finish. With <code>straggler_boost: true</code>, once 75% complete, the remaining active tasks receive a priority boost to reduce tail latency.</li>
+            <li><strong><code>policy: {"quorum": k}</code> (Voting / Consensus):</strong> Launch 5 verifiers and stop as soon as 3 succeed, or fail immediately (<code>quorum_unreachable</code>) once 3 fail so the remaining 2 stop consuming compute.</li>
+            <li><strong><code>policy: "race"</code> (Speculative Best-of-N):</strong> Try 3 approaches over one shared <code>ctx_id</code>; as soon as one finishes, the engine cancels the other 2 at the next decode step.</li>
           </ul>
 
           <div class="analogy-box">
-            <strong>Classic Distributed Systems Trap (Why <code>group.seal</code> Exists):</strong> Suppose you launch
-            a <code>policy: "all"</code> group and submit Worker 1 before Worker 2 finishes serializing over the network.
-            If Worker 1 finishes in 20 ms while Worker 2 hasn't arrived yet, a naive server sees "1/1 done!" and falsely
-            closes the group early! OASP prevents this bug completely via <strong>explicit membership boundaries</strong>:
-            either declare <code>expected_members: N</code> up front (auto-seals at N), or keep the group open until you
-            call <code>group.seal</code>. Any late submission after seal or satisfaction is deterministically rejected with <code>-32014 group_closed</code>.
+            <strong>Why Explicit Sealing (<code>group.seal</code>) Exists:</strong> Suppose an orchestrator starts
+            a <code>policy: "all"</code> group and submits Worker 1 before Worker 2 arrives over the network.
+            If Worker 1 finishes in 20 ms while Worker 2 is still in flight, a server without explicit boundaries sees
+            "1 of 1 done" and closes the group prematurely. OASP prevents this race by requiring either
+            <code>expected_members: N</code> up front (auto-seals on the N-th admission) or an explicit
+            <code>group.seal</code> call. Any late submission after seal or termination fails with <code>-32014 group_closed</code>.
           </div>
 
           <!-- ANIMATION 3: MULTI-AGENT RACE GROUP -->
@@ -626,7 +622,7 @@
             <div class="anim-head">
               <div class="anim-title">
                 <span class="pill ref">ANIMATION 3</span>
-                <span><code>group.create(policy:"race")</code>, Auto-Seal, In-Engine Cancel &amp; <code>-32014</code></span>
+                <span><code>group.create(policy: "race")</code>, Auto-Seal, In-Engine Cancel, and <code>-32014</code></span>
               </div>
               <div class="anim-controls">
                 <button type="button" class="anim-btn primary" data-anim-play>Play</button>
@@ -669,7 +665,7 @@
                 <!-- Late Worker D (-32014) -->
                 <g id="gp-wd" class="node-anim" opacity="0.18">
                   <rect x="354" y="216" width="540" height="36" rx="8" fill="rgba(245,139,139,0.14)" stroke="#f58b8b" stroke-dasharray="4 3"/>
-                  <text x="372" y="239" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">tsk_D · Late Retry -> REJECTED -32014 (group_closed)</text>
+                  <text x="372" y="239" fill="#f58b8b" font-family="var(--mono)" font-size="11.5" font-weight="700">tsk_D · Late Retry → REJECTED -32014 (group_closed)</text>
                 </g>
               </svg>
             </div>
@@ -679,8 +675,8 @@
             </div>
           </div>
 
-          <!-- Quiz 3 -->
-          <div class="quiz-card" data-correct="0" data-explain="With expected_members: 2 and quorum: 2, as soon as the 1st member fails, completed (0) + active (1) < required (2). OASP §9.2 immediately transitions the group to failed (quorum_unreachable) and cancels the remaining sibling if cancel_on_fail is true.">
+          <!-- Quiz 4 -->
+          <div class="quiz-card" data-correct="0" data-explain="With expected_members: 2 and quorum: 2, as soon as the first member fails, completed (0) + active (1) < required (2). OASP §9.2 transitions the group to failed (quorum_unreachable) and cancels the remaining sibling if cancel_on_fail is true.">
             <div class="quiz-kicker">Checkpoint Quiz 4 / 5</div>
             <div class="quiz-q">A group has <code>policy: {"quorum": 2}</code>, <code>expected_members: 2</code>, and <code>cancel_on_fail: true</code>. Member 1 fails while Member 2 is still decoding. What does an OASP server do?</div>
             <div class="quiz-opts">
@@ -694,14 +690,14 @@
 
         <!-- CHAPTER 5 -->
         <section id="ch5">
-          <div class="chapter-badge">Chapter 5 <span class="time-pill">~2 min</span></div>
-          <h2><span class="sec-num">05</span> Fault Tolerance: Memory Tiering &amp; Atomic Replay</h2>
+          <div class="chapter-badge">Chapter 5 <span class="time-pill">Tiering &amp; Fault Tolerance</span></div>
+          <h2><span class="sec-num">05</span> Fault Tolerance: Memory Tiering and Atomic Replay</h2>
           <p>
-            Real agent runs last minutes or hours. Two real-world realities happen constantly:
+            Long-running agent sessions encounter two recurring operational events:
           </p>
           <ol>
-            <li><strong>Slow External Tools (<code>tool_wait</code>):</strong> When your coding agent runs <code>cargo test</code> or <code>pytest</code> for 10 seconds, keeping its 2 GB KV cache pinned in GPU VRAM wastes precious memory. OASP lets the agent whisper <code>ctx.hint({ state: "tool_wait", eta_ms: 8000 })</code> to proactively demote KV from <strong>L1 GPU → L1.5 Host RAM</strong>, then whisper <code>ctx.hint({ state: "prefetch" })</code> right before the tool finishes so KV climbs back to L1 asynchronously!</li>
-            <li><strong>Dropped Sockets &amp; Restarts:</strong> Every <code>task/event</code> carries a strictly monotonic 1-based <code>seq</code> buffered in a bounded ring (<code>2,048</code> events / <code>300 s</code>). Reconnecting via <code>task.attach(task_id, after_seq)</code> acquires the task lock, snapshots <code>(after_seq, latest]</code>, sets a live watermark <code>min_live_seq = latest</code>, and delivers <strong>zero gaps and zero duplicates</strong>—even switching from UDS to WebSocket! If the engine process actually restarted, <code>oasp/hello</code> advertises a brand-new <code>engine_epoch_id</code> so clients cleanly rebuild handles (with L2 NVMe auto-restoring the prefix).</li>
+            <li><strong>Slow External Tools (<code>tool_wait</code>):</strong> When a coding agent runs <code>cargo test</code> or <code>pytest</code> for 10 seconds, holding 2 GB of idle KV cache in GPU VRAM blocks other active tasks. The client sends <code>ctx.hint({ state: "tool_wait", eta_ms: 8000 })</code> to demote KV from <strong>L1 GPU VRAM to L1.5 Host RAM</strong>, then sends <code>ctx.hint({ state: "prefetch" })</code> shortly before the tool finishes so KV promotes back to L1 asynchronously.</li>
+            <li><strong>Dropped Connections and Restarts:</strong> Every <code>task/event</code> carries a monotonic 1-based <code>seq</code> buffered in a bounded ring (<code>2,048</code> events / <code>300 s</code>). Reconnecting via <code>task.attach(task_id, after_seq)</code> acquires the task mutex, snapshots <code>(after_seq, latest]</code>, sets a live watermark <code>min_live_seq = latest</code>, and transitions to live delivery with <strong>zero gaps and zero duplicates</strong>—even when switching from UDS to WebSocket. After a full process restart, <code>oasp/hello</code> advertises a new <code>engine_epoch_id</code> so clients rebuild handles while L2 NVMe restores cached prefixes.</li>
           </ol>
 
           <!-- ANIMATION 4: TIERING & ATOMIC REPLAY -->
@@ -709,7 +705,7 @@
             <div class="anim-head">
               <div class="anim-title">
                 <span class="pill warn">ANIMATION 4</span>
-                <span>Cooperative <code>L1 ↔ L1.5</code> Tiering &amp; Atomic <code>task.attach</code> Replay</span>
+                <span>Cooperative <code>L1 ↔ L1.5</code> Tiering and Atomic <code>task.attach</code> Replay</span>
               </div>
               <div class="anim-controls">
                 <button type="button" class="anim-btn primary" data-anim-play>Play</button>
@@ -732,7 +728,7 @@
                 <text x="42" y="134" fill="#a9b6ef" font-family="var(--mono)" font-size="10.5" font-weight="700">L1.5 · Striped Host RAM (~5 ms)</text>
 
                 <rect x="30" y="174" width="298" height="48" rx="7" fill="#191c21" stroke="#2d323a"/>
-                <text x="42" y="194" fill="#f0c97a" font-family="var(--mono)" font-size="10.5" font-weight="700">L2 · Striped NVMe SSD (~28 ms · Survives Restart)</text>
+                <text x="42" y="194" fill="#f0c97a" font-family="var(--mono)" font-size="10.5" font-weight="700">L2 · Striped NVMe SSD (~28 ms · Persistent)</text>
 
                 <!-- Moving KV Slab Indicator -->
                 <g id="rp-kv-block" class="pkt-anim" transform="translate(0, 0)">
@@ -742,7 +738,7 @@
 
                 <!-- Right: Event Ring Buffer & Reconnect -->
                 <rect x="362" y="14" width="544" height="236" rx="10" fill="#15181d" stroke="#2d323a"/>
-                <text x="378" y="38" fill="#a8adb7" font-family="var(--mono)" font-size="11.5" font-weight="700">BOUNDED EVENT RING BUFFER (2,048 ev / 300s)</text>
+                <text x="378" y="38" fill="#a8adb7" font-family="var(--mono)" font-size="11.5" font-weight="700">BOUNDED EVENT RING BUFFER (2,048 ev / 300 s)</text>
 
                 <g font-family="var(--mono)" font-size="11" font-weight="700" text-anchor="middle">
                   <rect id="rp-seq-1" class="node-anim" x="378" y="58" width="56" height="44" rx="6" fill="#191c21" stroke="#2d323a"/><text x="406" y="84" fill="#f4f1ea">seq 1</text>
@@ -763,8 +759,8 @@
                 <rect id="rp-conn-box" class="node-anim" x="378" y="148" width="508" height="44" rx="8" fill="#191c21" stroke="#a9b6ef" stroke-width="1.5"/>
                 <text id="rp-conn-lbl" x="632" y="175" text-anchor="middle" fill="#f4f1ea" font-family="var(--mono)" font-size="12" font-weight="700">UDS Connected · received seq 1..4</text>
 
-                <text x="378" y="218" fill="#a8adb7" font-family="var(--mono)" font-size="10.8">If after_seq fell behind ring buffer -> deterministic -32013 (replay_cursor_expired)</text>
-                <text x="378" y="236" fill="#a8adb7" font-family="var(--mono)" font-size="10.8">If engine process restarted -> new engine_epoch_id -> recreate ctx (L2 NVMe hit!)</text>
+                <text x="378" y="218" fill="#a8adb7" font-family="var(--mono)" font-size="10.8">If after_seq fell behind ring buffer → deterministic -32013 (replay_cursor_expired)</text>
+                <text x="378" y="236" fill="#a8adb7" font-family="var(--mono)" font-size="10.8">If engine process restarted → new engine_epoch_id → recreate ctx (L2 NVMe hit)</text>
               </svg>
             </div>
             <div class="anim-foot">
@@ -773,10 +769,10 @@
             </div>
           </div>
 
-          <!-- Quiz 4 -->
-          <div class="quiz-card" data-correct="1" data-explain="Registering the subscriber with watermark min_live_seq = latest and snapshotting (after_seq, latest] INSIDE the same mutex lock makes it impossible for an event to slip between replay and live streaming or be delivered twice.">
+          <!-- Quiz 5 -->
+          <div class="quiz-card" data-correct="1" data-explain="Registering the subscriber with watermark min_live_seq = latest and snapshotting (after_seq, latest] under the same mutex prevents any event from slipping between replay and live delivery or being sent twice.">
             <div class="quiz-kicker">Checkpoint Quiz 5 / 5</div>
-            <div class="quiz-q">How does <code>task.attach</code> guarantee zero dropped events AND zero duplicate events during a live reconnect?</div>
+            <div class="quiz-q">How does <code>task.attach</code> guarantee zero dropped events and zero duplicate events during a live reconnect?</div>
             <div class="quiz-opts">
               <button type="button" class="quiz-opt">A. It pauses the entire GPU cluster for 1 second while replaying events.</button>
               <button type="button" class="quiz-opt">B. Under the task lock, it atomically snapshots <code>(after_seq, latest]</code> and registers live delivery with watermark <code>min_live_seq = latest</code>.</button>
@@ -788,12 +784,12 @@
 
         <!-- CHAPTER 6 -->
         <section id="ch6">
-          <div class="chapter-badge">Chapter 6 <span class="time-pill">~1.5 min</span></div>
-          <h2><span class="sec-num">06</span> Build Your First OASP Client in 45 Lines of Python</h2>
+          <div class="chapter-badge">Chapter 6 <span class="time-pill">Hands-On Code</span></div>
+          <h2><span class="sec-num">06</span> Build an OASP Client in ~50 Lines of Standard-Library Python</h2>
           <p>
-            Because OASP over Unix Domain Sockets is simply <strong>line-delimited JSON-RPC 2.0 (NDJSON)</strong>,
-            you do not even need a heavy SDK to talk to a local engine. Here is a complete, zero-dependency Python 3
-            script that performs the entire OASP lifecycle:
+            Over Unix Domain Sockets (UDS), OASP uses <strong>line-delimited JSON-RPC 2.0 (NDJSON)</strong>,
+            so no third-party SDK is required to talk to a local engine. The script below exercises the full
+            five-step session lifecycle:
           </p>
 
           <div class="code-wrap" style="margin-bottom:20px">
@@ -822,7 +818,7 @@ async def main():
                     raise RuntimeError(f"OASP error {msg['error']}")
                 return msg["result"]
 
-    # 1. Handshake & discover engine epoch + principal + limits
+    # 1. Handshake: resolve principal_id, engine_epoch_id, and limits
     hello = await rpc("oasp/hello", {
         "protocol": "oasp/1.0-draft",
         "profiles": ["oasp.core.v1", "oasp.sched.v1", "oasp.group.v1"],
@@ -857,35 +853,36 @@ async def main():
             print("\nDone:", p["type"])
             break
 
-    # 5. Clean up entire KV context subtree atomically
+    # 5. Release the entire KV context subtree atomically
     await rpc("ctx.drop", {"ctx_id": ctx["ctx_id"], "cascade": True})
     writer.close()
 
 asyncio.run(main())</pre>
           </div>
 
-          <h3>Hands-On Student Mini-Labs (Try Next!)</h3>
+          <h3>Hands-On Mini-Labs</h3>
           <div class="lab-grid">
             <article class="card">
               <span class="pill good" style="margin-bottom:8px">Lab 1 · Easy</span>
               <h3>Test Priority Clamping</h3>
-              <p>Open the <a href="index.html#sched-sim" style="color:var(--accent-bright)">Scheduler Simulator</a>, set Class to <code>batch</code>, Request Priority to <code>240</code>, and Principal Ceiling to <code>150</code>. Observe <code>clamped: true</code> and drag Wait Time to <code>10s</code> to trigger <code>wrr_floor</code>.</p>
+              <p>Open the <a href="index.html#sched-sim" style="color:var(--accent-bright)">Scheduler Simulator</a>, set Class to <code>batch</code>, Request Priority to <code>240</code>, and Principal Ceiling to <code>150</code>. Observe <code>clamped: true</code> and drag Wait Time to <code>10 s</code> to trigger <code>wrr_floor</code>.</p>
             </article>
             <article class="card">
               <span class="pill ref" style="margin-bottom:8px">Lab 2 · Medium</span>
               <h3>Build a 3-Way Race</h3>
-              <p>Extend <code>oasp_quickstart.py</code> with <code>group.create(policy:"race", expected_members:3)</code>, submit 3 different prompts sharing <code>ctx["ctx_id"]</code>, and log the <code>group.satisfied</code> + sibling <code>task.cancelled</code> events.</p>
+              <p>Extend <code>oasp_quickstart.py</code> with <code>group.create(policy: "race", expected_members: 3)</code>, submit 3 candidate prompts sharing <code>ctx["ctx_id"]</code>, and log the <code>group.satisfied</code> and sibling <code>task.cancelled</code> events.</p>
             </article>
             <article class="card">
               <span class="pill accent" style="margin-bottom:8px">Lab 3 · Challenge</span>
-              <h3>Simulate a Socket Crash</h3>
-              <p>Record the last <code>seq</code> after 5 deltas, deliberately call <code>writer.close()</code>, open a fresh socket, call <code>oasp/hello</code> + <code>task.attach(task_id, after_seq)</code>, and verify zero missing characters!</p>
+              <h3>Simulate a Socket Disconnect</h3>
+              <p>Record the last <code>seq</code> after 5 deltas, call <code>writer.close()</code>, open a fresh socket, send <code>oasp/hello</code> followed by <code>task.attach(task_id, after_seq)</code>, and verify zero missing characters.</p>
             </article>
           </div>
 
           <div class="callout good" style="margin-top:22px">
-            <strong>Course Complete!</strong> Ready to implement an engine or read the normative RFC clauses?
-            Jump into the <a href="spec.html" style="color:var(--ink);font-weight:700">Formal RFC 2119 Specification →</a> or explore all 18 methods in the <a href="schema.html" style="color:var(--ink);font-weight:700">Interactive Wire Reference →</a>.
+            <strong>Next Steps:</strong> Read every normative clause in the
+            <a href="spec.html" style="color:var(--ink);font-weight:700">Formal Specification →</a> or browse all 19 RPC methods in the
+            <a href="schema.html" style="color:var(--ink);font-weight:700">Interactive Wire Reference →</a>.
           </div>
         </section>
       </article>

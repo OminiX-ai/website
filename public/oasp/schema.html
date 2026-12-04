@@ -25,7 +25,7 @@
       </a>
       <nav aria-label="Primary">
         <a href="index.html">Overview</a>
-        <a href="tutorial.html">Course (16m)</a>
+        <a href="tutorial.html">Course</a>
         <a href="spec.html">Formal Spec</a>
         <a href="schema.html" aria-current="page">Wire Reference</a>
         <a href="#errors">Error Registry</a>
@@ -37,11 +37,12 @@
           <a href="zh/schema.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文</a>
         </div>
         <button type="button" class="btn-ghost" data-theme-toggle>Light</button>
-        <a class="btn-primary" href="spec.html">Read RFC Spec</a>
+        <a class="btn-primary" href="spec.html">Read Formal Spec</a>
       </div>
     </div>
     <div class="wrap mobile-nav" aria-label="Mobile navigation">
       <a href="index.html">Overview</a>
+      <a href="tutorial.html">Course</a>
       <a href="spec.html">Formal Spec</a>
       <a href="schema.html" aria-current="page">Wire Reference</a>
       <a href="#errors">Errors</a>
@@ -59,9 +60,9 @@
       </div>
       <h1 style="font-size:clamp(32px,4vw,48px);margin-block:14px 12px">Wire Reference &amp; Schemas</h1>
       <p class="hero-lead" style="max-width:720px">
-        Searchable reference for every JSON-RPC 2.0 method, server push notification, application error
-        code, and Milestone 1 conformance fixture in <code>oasp/1.0-draft</code>. Press <code>/</code>
-        anywhere to filter.
+        Searchable reference for all 19 JSON-RPC 2.0 methods (plus the <code>ctx.create</code> alias),
+        4 server push notifications, 12 application error codes, and 10 Milestone 1 conformance test cases
+        in <code>oasp/1.0-draft</code>. Press <code>/</code> anywhere to filter.
       </p>
     </div>
 
@@ -69,11 +70,11 @@
     <div class="grid-3" style="margin-bottom:34px">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="pill accent">RFC 2119 Markdown</span>
-          <span class="mono" style="font-size:11px;color:var(--quiet)">14 Sections</span>
+          <span class="pill accent">BCP 14 Markdown</span>
+          <span class="mono" style="font-size:11px;color:var(--quiet)">13 Sections + 2 Appendices</span>
         </div>
         <h3>Formal Specification</h3>
-        <p style="margin-bottom:14px">Complete normative Markdown specification ready for git versioning and RFC review.</p>
+        <p style="margin-bottom:14px">Complete normative Markdown specification ready for git versioning and standards review.</p>
         <a class="btn-outline" href="downloads/oasp-1.0-draft.md" download>Download oasp-1.0-draft.md ↓</a>
       </div>
 
@@ -83,7 +84,7 @@
           <span class="mono" style="font-size:11px;color:var(--quiet)">$defs</span>
         </div>
         <h3>Machine-Readable Schema</h3>
-        <p style="margin-bottom:14px">Strict Draft 2020-12 definitions for requests, results, errors, schedules, ACLs, and engine state.</p>
+        <p style="margin-bottom:14px">Draft 2020-12 definitions for requests, results, errors, schedules, ACLs, and engine state.</p>
         <a class="btn-outline" href="downloads/oasp-1.0-draft.schema.json" download>Download oasp-1.0-draft.schema.json ↓</a>
       </div>
 
@@ -92,8 +93,8 @@
           <span class="pill good">Milestone 1 Suite</span>
           <span class="mono" style="font-size:11px;color:var(--quiet)">10 Cases</span>
         </div>
-        <h3>Conformance Fixtures</h3>
-        <p style="margin-bottom:14px">Machine-checked protocol test suite covering hello, idempotency, ACL clamping, replay, and groups.</p>
+        <h3>Conformance Suite</h3>
+        <p style="margin-bottom:14px">Machine-checked protocol test cases covering handshake, idempotency, ACL clamping, replay, and groups.</p>
         <a class="btn-outline" href="downloads/conformance-phase1.json" download>Download conformance-phase1.json ↓</a>
       </div>
     </div>
@@ -137,7 +138,7 @@
         <div class="section-head" style="margin-bottom:16px">
           <div>
             <h2>Server Push Notifications</h2>
-            <p>Full-duplex notifications omit <code>"id"</code> and interleave freely with pipelined RPC responses.</p>
+            <p>Full-duplex notifications omit <code>"id"</code> and interleave with pipelined RPC responses.</p>
           </div>
           <span class="tag">Server → Client</span>
         </div>
@@ -172,8 +173,12 @@
       <section style="scroll-margin-top:80px" id="conformance">
         <div class="section-head" style="margin-bottom:16px">
           <div>
-            <h2>Milestone 1 Conformance Fixtures</h2>
-            <p>Every independent engine claiming <code>oasp/1.0</code> must pass all 10 conformance cases in <a href="downloads/conformance-phase1.json" download style="color:var(--accent-bright)">conformance-phase1.json</a>.</p>
+            <h2>Milestone 1 Conformance Suite</h2>
+            <p>
+              Implementations claiming <code>oasp/1.0</code> <span class="kw">MUST</span> pass all <code>oasp.core.v1</code>
+              cases in <a href="downloads/conformance-phase1.json" download style="color:var(--accent-bright)">conformance-phase1.json</a>,
+              plus every case tagged with any L1 profile they advertise (<code>oasp.sched.v1</code>, <code>oasp.group.v1</code>).
+            </p>
           </div>
           <span class="tag">10 Normative Cases</span>
         </div>
@@ -181,7 +186,7 @@
           <table>
             <thead>
               <tr>
-                <th>Fixture ID</th>
+                <th>Case ID</th>
                 <th>Profile</th>
                 <th>Verification Contract</th>
               </tr>
@@ -201,6 +206,7 @@
       </div>
       <div class="foot-links">
         <a href="index.html">Overview</a>
+        <a href="tutorial.html">Course</a>
         <a href="spec.html">Formal Spec</a>
         <a href="zh/schema.html" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文参考</a>
         <a href="downloads/oasp-1.0-draft.md" download>Spec Markdown ↓</a>

@@ -134,7 +134,7 @@
         "class": { "$ref": "#/$defs/WorkloadClass", "default": "agent" },
         "priority": { "type": "integer", "minimum": 0, "maximum": 255 },
         "ttft_deadline_ms": { "type": ["integer", "null"], "minimum": 1 },
-        "deadline_ms": { "type": ["integer", "null"], "minimum": 1, "description": "Alias for ttft_deadline_ms when omitted." },
+        "deadline_ms": { "type": ["integer", "null"], "minimum": 1, "description": "Legacy alias used when ttft_deadline_ms is omitted." },
         "completion_deadline_ms": { "type": ["integer", "null"], "minimum": 1 },
         "deadline_policy": { "$ref": "#/$defs/DeadlinePolicy", "default": "best_effort" },
         "preemptible": { "type": "boolean" },

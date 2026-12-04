@@ -1,257 +1,381 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:05.413
+00:00:00.000 --> 00:00:05.609
 Welcome to OASP 101: Operating Systems for Local LLM Agents.
 
 2
-00:00:05.693 --> 00:00:12.494
-If you have taken an undergraduate Operating Systems or Computer Networks class, you already know half of this architecture.
+00:00:05.889 --> 00:00:12.342
+If you have taken undergraduate Operating Systems or Computer Networks, you already know half of this design.
 
 3
-00:00:12.774 --> 00:00:24.475
-In the open agent stack today, OUP and AG-UI standardize Agent-to-UI, MCP standardizes Agent-to-Tools, and A2A standardizes Agent-to-Agent.
+00:00:12.622 --> 00:00:22.536
+Today, OUP and AG-UI standardize Agent-to-UI, MCP covers Agent-to-Tools, and A2A covers Agent-to-Agent.
 
 4
-00:00:24.755 --> 00:00:39.556
-Yet the fourth boundary — Agent to Inference Engine — has lacked an open session and scheduling protocol. Over the next eleven minutes, you will learn why OASP exists, how it compares to Chat Completions and Responses, and how every primitive works under the hood.
+00:00:22.816 --> 00:00:28.691
+The fourth boundary — Agent to Inference Engine — has lacked an open session and scheduling protocol.
 
 5
-00:00:40.406 --> 00:00:48.902
-Imagine trying to run twenty programs on Linux if the kernel had no virtual memory, no process priorities, no preemption, and no SIGKILL.
+00:00:28.971 --> 00:00:37.002
+In this lecture, you will learn why OASP exists, how it compares to Chat Completions and Responses, and how each primitive works.
 
 6
-00:00:49.182 --> 00:00:57.840
-Every time a program paused for disk I/O, it would discard its RAM and recompute from scratch. A background backup script would freeze your keyboard for seconds.
+00:00:37.852 --> 00:00:45.108
+Consider running twenty programs on Linux with no virtual memory, no priorities, no preemption, and no SIGKILL.
 
 7
-00:00:58.120 --> 00:01:06.083
-That is exactly what happens when multi-agent software talks to a local GPU cluster over stateless HTTP completion endpoints.
+00:00:45.388 --> 00:00:50.888
+Every time a program waited for disk I/O, it would discard its RAM and recompute from scratch.
 
 8
-00:01:06.363 --> 00:01:25.991
-OASP brings proven OS primitives to inference: Copy-on-Write page tables become KV context trees; mlock and madvise become ctx.pin and ctx.hint; CFS and EDF become priority queues with preemption and a starvation floor; and process groups become correlated task groups.
+00:00:51.168 --> 00:00:55.936
+A background backup job would stall your interactive keyboard input for several seconds.
 
 9
-00:01:26.841 --> 00:01:36.014
-To understand why OASP is necessary, let us trace the three generations of LLM protocols — asking who built each one and what exact problem they were solving.
+00:00:56.216 --> 00:01:03.598
+That is what happens when multi-agent systems call local GPU clusters over stateless HTTP completion endpoints.
 
 10
-00:01:36.294 --> 00:01:45.497
-Generation 1 is slash v1 slash chat slash completions, built in 2023 for cloud model providers and web chatbot apps talking over the public internet.
+00:01:03.878 --> 00:01:13.556
+OASP maps classic OS tools to inference: Copy-on-Write page tables become KV context trees, and mlock becomes ctx.pin.
 
 11
-00:01:45.777 --> 00:01:58.859
-Its core problem was horizontal cloud scaling and simple per-token billing. Because the client sends the entire messages array on every POST, any load balancer can send turn five to any random server with zero session state.
+00:01:13.836 --> 00:01:21.311
+Priority queues with preemption and a starvation floor schedule tasks, while process groups become correlated task groups.
 
 12
-00:01:59.139 --> 00:02:14.023
-Its hidden assumption was that every request is isolated and talks to an infinite cloud pool. For a 40-turn coding agent or a 6-subagent swarm, resending megabytes of JSON and running blind FIFO queues causes massive redundant prefill and stalls live users.
+00:01:22.161 --> 00:01:28.859
+To understand why OASP exists, let us trace three generations of LLM protocols by audience and goal.
 
 13
-00:02:14.873 --> 00:02:25.770
-Generation 2 is OpenAI's /v1/responses API, introduced in 2025 for single-threaded cloud agents using provider-hosted tools like web search and code interpreter.
+00:01:29.139 --> 00:01:36.610
+Generation 1 is /v1/chat/completions, built in 2023 for cloud providers and web chat apps.
 
 14
-00:02:26.050 --> 00:02:37.704
-It solved a real pain point: previous_response_id lets a linear conversation chain stay on the server instead of resending history, while prompt_cache_key offers a cache hint and background mode supports polling.
+00:01:36.890 --> 00:01:41.670
+It solved horizontal cloud scaling and simple per-token billing over the public internet.
 
 15
-00:02:37.984 --> 00:02:47.904
-But /v1/responses still makes a cloud-provider assumption: one agent equals one linear chain talking to an opaque SaaS box where you only pick a coarse billing tier.
+00:01:41.950 --> 00:01:49.385
+Because clients resend the full messages array on every POST, any load balancer can route turn five to any server.
 
 16
-00:02:48.184 --> 00:03:03.608
-On your own finite GPUs, four critical gaps remain: no branching KV prefix trees or tool-wait swap hints, no workload classes or chunk preemption, no multi-agent race or quorum cancellation, and no live hardware queue or KV residency telemetry.
+00:01:49.665 --> 00:01:54.573
+Its hidden assumption was isolated requests talking to an unbounded remote cloud pool.
 
 17
-00:03:04.458 --> 00:03:15.506
-Generation 3 is OASP — the Open Agentic Session Protocol — designed jointly for agent runtime authors and on-premise inference engine builders running finite local or RDMA clusters.
+00:01:54.853 --> 00:02:03.631
+For 40-turn coding agents or parallel subagents, resending megabytes of JSON and FIFO queues cause heavy recomputation and stalls.
 
 18
-00:03:15.786 --> 00:03:30.944
-OASP speaks full-duplex multiplexed JSON-RPC 2.0 over protected same-host Unix Domain Sockets — achieving 117 microseconds median round-trip latency — or LAN WebSockets with optional binary frames.
+00:02:04.481 --> 00:02:12.451
+Generation 2 is OpenAI's /v1/responses API, introduced in 2025 for single-threaded cloud agents.
 
 19
-00:03:31.224 --> 00:03:45.096
-Its architecture uses a clean Split Control Plane. Gateways like OminiX-API own identity, handle ACLs, privilege ceilings, cross-replica KV affinity routing, and OpenAI compatibility adapters.
+00:02:12.731 --> 00:02:18.579
+It solved a real limitation: previous_response_id keeps one linear history chain on the server.
 
 20
-00:03:45.376 --> 00:04:00.183
-Meanwhile, hardware engines like dsv41-serve, OminiX-MLX, SGLang, or vLLM own sub-millisecond scheduling, chunk preemption, L1 to L2 KV slab tiering, and tensor-parallel RDMA collectives.
+00:02:18.859 --> 00:02:23.872
+It also added prompt_cache_key for cache hints and background mode for asynchronous polling.
 
 21
-00:04:01.033 --> 00:04:06.774
-Let us put all three protocols through the exact same real-world collision on one local GPU cluster.
+00:02:24.152 --> 00:02:31.649
+However, /v1/responses still assumes one linear thread calling an opaque cloud service with coarse billing tiers.
 
 22
-00:04:07.054 --> 00:04:21.355
-At t equals zero, three things happen at once: a 40,000-token background compaction job begins, three coding subagents inspect the same repository, and a human speaks a live voice query expecting first token under 300 milliseconds.
+00:02:31.929 --> 00:02:40.247
+On finite local GPUs, four gaps remain: no branching KV trees, no tool-wait swap hints, and no chunk preemption.
 
 23
-00:04:21.635 --> 00:04:38.311
-Under Chat Completions, blind FIFO traps the human voice turn for over four seconds while the three subagents recompute the repo prefix three times. Under Responses, one linear thread avoids resending history, yet voice still stalls behind the 40K background prefill!
+00:02:40.527 --> 00:02:47.107
+It also lacks multi-agent race or quorum cancellation and provides no live queue or KV residency telemetry.
 
 24
-00:04:38.591 --> 00:04:54.424
-Under OASP, the shared repo warms once via ctx.fork, the interactive voice turn preempts background prefill at the next 4K chunk boundary for a 185-millisecond first token, and losing swarm branches are killed in-engine immediately.
+00:02:47.957 --> 00:02:54.093
+Generation 3 is OASP, designed for both agent runtime authors and local inference engine builders.
 
 25
-00:04:55.274 --> 00:05:01.073
-Now let us zoom into Primitive 1 — Context trees — starting from Transformer hardware physics.
+00:02:54.373 --> 00:03:03.737
+OASP uses full-duplex multiplexed JSON-RPC 2.0 over protected same-host Unix Domain Sockets or LAN WebSockets.
 
 26
-00:05:01.353 --> 00:05:15.106
-LLM inference has two very different phases. Phase A is Prefill: the GPU crunches every input token in parallel to compute Key and Value matrices for every Transformer layer and stores them in VRAM. Prefill is heavily compute-bound.
+00:03:04.017 --> 00:03:12.193
+Same-host control calls achieve 117 microseconds median round-trip latency, with optional binary frames for media.
 
 27
-00:05:15.386 --> 00:05:28.113
-Phase B is Decode: generating each new token only attends to the already-cached Key and Value tensors plus one single token. If your prefix's KV cache already sits in L1 VRAM, you skip almost all of Phase A.
+00:03:12.473 --> 00:03:16.940
+Its architecture separates responsibilities across a Split Control Plane.
 
 28
-00:05:28.393 --> 00:05:39.944
-That is why treating KV caches as explicit, named, hierarchical handles — instead of accidental side effects of string hashing — unlocks enormous speedups for multi-turn and multi-branch agents.
+00:03:17.220 --> 00:03:27.417
+Gateways like OminiX-API own principal identity, handle ACLs, privilege ceilings, KV-affinity routing, and OpenAI adapters.
 
 29
-00:05:40.794 --> 00:05:53.754
-Watch three subagents inspect the same 14,000-token codebase dossier. Under stateless HTTP, the GPU computes 42,900 prefill tokens — burning three times the energy and time.
+00:03:27.697 --> 00:03:40.558
+Inference engines like dsv41-serve, OminiX-MLX, SGLang, or vLLM own priority queues, chunk preemption, L1 to L2 KV tiering, and RDMA collectives.
 
 30
-00:05:54.034 --> 00:06:14.770
-With OASP, the orchestrator calls ctx.fork once with warm set to eager, producing ctx_91 with exact engine token_count. Each child forks from ctx_91 in 117 microseconds and prefills only its 300-token delta — 14,900 total tokens, cutting compute by 65 percent!
+00:03:41.408 --> 00:03:47.533
+Now let us place all three protocols under the exact same mixed workload on one local GPU cluster.
 
 31
-00:06:15.050 --> 00:06:27.919
-Notice one subtle compiler-level detail mandated by Section 7.1: Byte-Pair Encoding tokenizers can merge the final character of the root prompt with the first character of a child prompt, invalidating the cache boundary.
+00:03:47.813 --> 00:03:55.530
+At t equals zero, a 40,000-token background compaction starts alongside three coding subagents reading the same repository.
 
 32
-00:06:28.199 --> 00:06:41.555
-So OASP requires engines to trim any trailing merge boundary token during eager warm-up, guaranteeing 99 percent plus L1 prefix hits. When done, ctx.drop with cascade true frees the entire subtree atomically.
+00:03:55.810 --> 00:04:02.471
+In the same instant, a user asks a live voice question expecting time-to-first-token under 300 milliseconds.
 
 33
-00:06:42.405 --> 00:06:54.315
-Primitive 2 is Task — schedulable execution. Not every LLM prompt has the same urgency, so OASP standardizes five workload classes spanning priorities zero through 255.
+00:04:02.751 --> 00:04:10.769
+Under Chat Completions, FIFO queueing stalls voice for over four seconds while three subagents recompute the prefix three times.
 
 34
-00:06:54.595 --> 00:07:10.835
-Interactive defaults to 220 for live chat and voice; control defaults to 190 for tiny routers and guardrails that skip KV writes to avoid polluting cache; agent sits at 140; preemptible batch sits at 80; and background compaction sits at 20.
+00:04:11.049 --> 00:04:19.219
+Under Responses, a linear thread avoids history resends, yet the voice turn still waits behind the 40K background prefill.
 
 35
-00:07:11.115 --> 00:07:26.861
-Waiting tasks are ordered by effective priority: base priority plus two points per second of queue wait, plus 25 for group stragglers, plus 20 for tight deadline slack — capped at 199 for non-interactive classes so aging never disrupts live humans.
+00:04:19.499 --> 00:04:31.836
+Under OASP, ctx.fork warms the repo once, voice pauses background at a 4K chunk boundary for 185 ms TTFT, and race cancels losing branches.
 
 36
-00:07:27.141 --> 00:07:38.591
-What stops a rogue batch script from asking for priority 255? Server-enforced principal ceilings transparently clamp over-privileged requests and return effective_schedule clamped equals true.
+00:04:32.686 --> 00:04:39.006
+Now let us examine Primitive 1, Context trees, starting from Transformer execution phases.
 
 37
-00:07:39.441 --> 00:07:44.348
-Now watch how the scheduler handles real contention on a two-slot GPU timeline.
+00:04:39.286 --> 00:04:43.519
+LLM inference splits into two phases with opposite hardware bottlenecks.
 
 38
-00:07:44.628 --> 00:08:01.056
-A 40,000-token background prefill runs in 4,096-token chunks on Slot 0. When an interactive task arrives mid-prefill with priority delta at least 30, the engine pauses the background reader right at the chunk boundary — emitting task.preempted with zero wasted compute.
+00:04:43.799 --> 00:04:51.556
+Phase A is Prefill: the GPU processes all input tokens in parallel and writes Key and Value tensors per layer into VRAM.
 
 39
-00:08:01.336 --> 00:08:19.118
-Interactive executes immediately on Slot 1, finishing in 1.66 seconds on our 4-Mac Studio cluster while the background job resumes cleanly right where it left off. In Level 2 cluster mode, checkpoint_l15 even swaps partial state to host RAM for 100 percent slot reclamation.
+00:04:51.836 --> 00:04:56.362
+Prefill is heavily compute-bound, scaling with prompt length across every layer.
 
 40
-00:08:19.398 --> 00:08:37.340
-And for hard real-time budgets, OASP splits ttft_deadline_ms from completion_deadline_ms. Under drop_if_missed, if estimated wait already exceeds a 50-millisecond deadline, admission rejects it in 28 milliseconds with error -32020 before consuming a single GPU slot!
+00:04:56.642 --> 00:05:02.797
+Phase B is Decode: generating each new token reads cached Key and Value tensors plus one new token.
 
 41
-00:08:38.190 --> 00:08:44.213
-Every Operating Systems textbook warns about a classic trap in strict priority queues: starvation.
+00:05:03.077 --> 00:05:11.171
+When a shared prefix already sits in L1 VRAM, Phase A is skipped for those tokens — making explicit context handles essential.
 
 42
-00:08:44.493 --> 00:08:57.655
-Remember that non-interactive tasks cap at effective priority 199. If interactive users keep sending requests at priority 220 back-to-back, a batch evaluation job could sit in the waiting queue forever.
+00:05:12.021 --> 00:05:18.859
+Consider three subagents reading the same 14,000-token codebase dossier before inspecting separate modules.
 
 43
-00:08:57.935 --> 00:09:17.113
-OASP solves this cleanly with starvation_policy set to wrr_floor. Once any waiting task has waited at least starvation_ms — ten seconds by default — and no starvation promotion occurred in the previous window, the scheduler grants one guaranteed promotion above the cap to effective priority 255.
+00:05:19.139 --> 00:05:27.029
+Under stateless HTTP, the GPU computes 42,900 prefill tokens across three redundant passes.
 
 44
-00:09:17.393 --> 00:09:28.886
-The engine increments starvation_promotions_total in engine/state so operators can observe fairness in real time, while clusters needing strict non-work-conserving priority can explicitly opt out and advertise strict_priority.
+00:05:27.309 --> 00:05:36.170
+With OASP, the orchestrator calls ctx.fork once with warm set to eager, creating ctx_91 with exact engine token_count.
 
 45
-00:09:29.736 --> 00:09:35.981
-Primitive 3 is Group — turning independent HTTP calls into coordinated multi-agent execution.
+00:05:36.450 --> 00:05:49.114
+Each child forks from ctx_91 in 117 microseconds and prefills only its 300-token delta — 14,900 total tokens, saving 65 percent compute.
 
 46
-00:09:36.261 --> 00:09:50.118
-OASP supports three policies: all for map-reduce barriers with automatic straggler_boost once 75 percent complete; quorum k for consensus voting with instant quorum_unreachable fail-fast; and race for speculative Best-of-N.
+00:05:49.394 --> 00:05:57.988
+Section 7.1 also guards against a Byte-Pair Encoding edge case: BPE can merge the last parent character with the first child character.
 
 47
-00:09:50.398 --> 00:10:03.903
-Why does OASP require explicit membership boundaries via expected_members or group.seal? Without a seal barrier, if Worker 1 finishes in 20 milliseconds before Worker 2 reaches the server, a naive all-group falsely completes early!
+00:05:58.268 --> 00:06:07.289
+Trimming trailing boundary tokens during eager warm-up preserves 99 percent plus L1 alignment, and ctx.drop cascade frees the entire subtree.
 
 48
-00:10:04.183 --> 00:10:23.286
-Watch our race group in action: Workers A, B, and C fan out on shared ctx_91. The microsecond Worker B completes, the engine emits group.satisfied, cancels Workers A and C on the very next decode step, and rejects any late Worker D retry with -32014 group_closed!
+00:06:08.139 --> 00:06:14.535
+Primitive 2 is Task, representing schedulable execution across five standardized workload classes.
 
 49
-00:10:24.136 --> 00:10:30.332
-Real coding agents spend more time running compilers, git commands, and pytest than generating tokens.
+00:06:14.815 --> 00:06:23.914
+Interactive defaults to priority 220 for live chat and voice, while control sits at 190 for short routers and skips KV writes.
 
 50
-00:10:30.612 --> 00:10:43.172
-If an agent waits 10 seconds for a test suite, holding 2 gigabytes of KV tensors idle in L1 GPU VRAM starves other users, while letting random LRU evict it causes a painful multi-second cold re-prefill.
+00:06:24.194 --> 00:06:32.584
+Agent tasks default to 140 for multi-turn tool loops, preemptible batch sits at 80, and background compaction sits at 20.
 
 51
-00:10:43.452 --> 00:11:01.754
-OASP solves this cooperatively. As pytest starts, the agent whispers ctx.hint with state tool_wait — demoting KV slabs cleanly from L1 VRAM to L1.5 striped host RAM. Half a second before pytest exits, ctx.hint prefetch promotes them right back to L1 asynchronously.
+00:06:32.864 --> 00:06:41.260
+Waiting tasks are ordered by effective priority: base priority plus two points per wait second, straggler boost, and deadline slack.
 
 52
-00:11:02.034 --> 00:11:14.837
-Even if the entire inference engine crashes and restarts, content-addressed L2 striped NVMe slabs survive on disk — restoring nearly 4,000 tokens in just 28 milliseconds on our reference Mac Studio cluster!
+00:06:41.540 --> 00:06:47.782
+Non-interactive classes cap at 199 so routine aging never disrupts interactive users.
 
 53
-00:11:15.687 --> 00:11:26.087
-In distributed systems, socket drops mid-stream are a matter of when, not if. Classic SSE loses tokens or forces blind retries that create duplicate LLM calls.
+00:06:48.062 --> 00:06:55.515
+To prevent priority abuse, server-enforced principal ceilings clamp over-privileged requests and report clamped equals true.
 
 54
-00:11:26.367 --> 00:11:39.296
-OASP gives every submission an optional principal-scoped idempotency_key and stamps every task/event with a strictly monotonic 1-based sequence number stored in a bounded ring buffer of 2,048 events for 300 seconds.
+00:06:56.365 --> 00:07:00.976
+Watch how the scheduler resolves contention on a two-slot GPU timeline.
 
 55
-00:11:39.576 --> 00:11:59.221
-Suppose a UDS socket drops after sequence 4 while the engine keeps generating 5, 6, and 7. When the client reconnects — even over LAN WebSocket — it calls task.attach with after_seq 4. Inside the task mutex, the server snapshots 5 and 6 and registers live delivery starting strictly after 6.
+00:07:01.256 --> 00:07:07.255
+A 40,000-token background prefill runs in 4,096-token chunks on Slot 0.
 
 56
-00:11:59.501 --> 00:12:14.625
-That atomic lock guarantees zero dropped tokens and zero duplicates. If after_seq fell off the buffer, the server fails deterministically with -32013; and if the process restarted, a new engine_epoch_id tells the client to rebuild cleanly.
+00:07:07.535 --> 00:07:15.386
+When an interactive turn arrives with priority delta at least 30, background pauses right at the chunk boundary with zero wasted compute.
 
 57
-00:12:15.475 --> 00:12:21.018
-Because context and task handles live in shared engine memory, security cannot be an afterthought.
+00:07:15.666 --> 00:07:24.417
+Interactive runs on Slot 1 and finishes in 1.66 seconds on our 4-Mac Studio cluster, then background resumes from its exact chunk.
 
 58
-00:12:21.298 --> 00:12:38.232
-Every OASP listener resolves a caller principal_id — from OS kernel SO_PEERCRED on Unix sockets, or Bearer and mTLS credentials on gateways. Every handle enforces ownership and explicit acl.share_with whitelists, returning -32003 on unauthorized access.
+00:07:24.697 --> 00:07:33.239
+In Level 2 cluster profiles, checkpoint_l15 swaps partial prefill state to host RAM for full GPU slot reclamation.
 
 59
-00:12:38.512 --> 00:12:49.597
-At the same time, Primitive 4 pushes live engine/state and kv/residency notifications so smart orchestrators know per-class TTFT estimates and overload status before submitting work.
+00:07:33.519 --> 00:07:45.878
+OASP also splits ttft_deadline_ms from completion_deadline_ms: under drop_if_missed, unachievable tasks fail in 28 ms with -32020 before taking a slot.
 
 60
-00:12:49.877 --> 00:13:06.333
-Best of all, adoption is completely incremental: OminiX-API lowers /v1/responses directly onto OASP using an orthogonal store by cache.write matrix, and engines adopt OASP progressively from Level 0 Core to Level 1 Scheduling and Level 2 Cluster.
+00:07:46.728 --> 00:07:53.284
+Every Operating Systems textbook highlights a classic failure mode in strict priority queues: starvation.
 
 61
-00:13:07.183 --> 00:13:10.915
-Let us wrap up with concrete code and real measured hardware results.
+00:07:53.564 --> 00:08:03.994
+Because non-interactive tasks cap at effective priority 199, continuous priority-220 interactive traffic can block batch jobs indefinitely.
 
 62
-00:13:11.195 --> 00:13:32.877
-Because OASP over Unix Domain Sockets is plain line-delimited JSON-RPC 2.0, you can write a full async client in 45 lines of standard-library Python: step 1 oasp/hello, step 2 ctx.fork eager, step 3 task.submit with priority and deadline, step 4 stream task/event deltas, and step 5 ctx.drop cascade.
+00:08:04.274 --> 00:08:09.261
+OASP prevents starvation with starvation_policy set to wrr_floor.
 
 63
-00:13:33.157 --> 00:13:58.913
-On our live 4-node Mac Studio M5 Ultra cluster running DeepSeek-V4.1-Flash, Phase 1 achieves 117 microsecond UDS round-trips, 28 millisecond L2 NVMe restores across full restarts, 28.3 millisecond deadline fast-fail, and 94.5 to 98.4 percent KV cache hit rates across 4,213 live agent requests with zero failures.
+00:08:09.541 --> 00:08:19.133
+Once a queued task waits at least ten seconds and no starvation promotion ran in the previous admission window, it promotes to effective priority 255.
 
 64
-00:13:59.193 --> 00:14:11.589
-Right below this video, try the interactive diagrams, take all five checkpoint quizzes, play with the live Scheduler Simulator, and complete the three Python mini-labs. Thanks for watching OASP 101!
+00:08:19.413 --> 00:08:26.052
+The engine increments starvation_promotions_total in engine/state so operators can verify fairness in real time.
+
+65
+00:08:26.332 --> 00:08:34.202
+Clusters requiring strict priority without a starvation floor can set starvation_ms to zero and advertise strict_priority.
+
+66
+00:08:35.052 --> 00:08:40.751
+Primitive 3 is Group, coordinating parallel multi-agent fan-out inside the inference engine.
+
+67
+00:08:41.031 --> 00:08:48.502
+OASP defines three group policies: all for map-reduce barriers, quorum k for voting, and race for Best-of-N.
+
+68
+00:08:48.782 --> 00:08:57.097
+Once 75 percent of a sealed all-group completes, straggler_boost automatically promotes remaining active tasks to reduce tail latency.
+
+69
+00:08:57.377 --> 00:09:04.897
+Explicit boundaries via expected_members or group.seal prevent a classic race where Worker 1 finishes before Worker 2 arrives.
+
+70
+00:09:05.177 --> 00:09:15.147
+In a race group over shared ctx_91, as soon as Worker B completes, the engine emits group.satisfied and cancels Workers A and C at the next decode step.
+
+71
+00:09:15.427 --> 00:09:23.771
+Any late retry submitting Worker D after seal or termination is rejected immediately with -32014 group_closed.
+
+72
+00:09:24.621 --> 00:09:30.261
+Coding agents frequently spend more wall time running compilers and pytest than generating tokens.
+
+73
+00:09:30.541 --> 00:09:37.851
+During a 10-second test run, holding 2 gigabytes of idle KV cache in L1 VRAM restricts other concurrent tasks.
+
+74
+00:09:38.131 --> 00:09:44.892
+Yet letting an uncontrolled LRU policy evict that prefix forces a multi-second cold prefill on the next turn.
+
+75
+00:09:45.172 --> 00:09:52.992
+OASP coordinates tier transitions explicitly: as pytest starts, the client sends ctx.hint with state tool_wait.
+
+76
+00:09:53.272 --> 00:10:02.280
+The engine demotes KV slabs from L1 VRAM to L1.5 host RAM, and promotes them back asynchronously when ctx.hint prefetch arrives.
+
+77
+00:10:02.560 --> 00:10:11.066
+Even across a full engine restart, content-addressed L2 striped NVMe slabs restore nearly 4,000 tokens in 28 milliseconds.
+
+78
+00:10:11.916 --> 00:10:16.116
+In networked agent systems, mid-stream disconnects happen routinely.
+
+79
+00:10:16.396 --> 00:10:23.155
+Standard SSE drops in-flight tokens, while naive client retries can launch duplicate generations.
+
+80
+00:10:23.435 --> 00:10:31.568
+OASP attaches a principal-scoped idempotency_key to submissions and stamps every task/event with a 1-based monotonic seq.
+
+81
+00:10:31.848 --> 00:10:36.988
+Events stay buffered in a bounded ring of 2,048 entries for 300 seconds.
+
+82
+00:10:37.268 --> 00:10:45.624
+After a UDS disconnect at seq 4, a client can reconnect over LAN WebSocket and call task.attach with after_seq 4.
+
+83
+00:10:45.904 --> 00:10:58.473
+Under one task mutex, the server snapshots 5 and 6 and sets watermark min_live_seq to 6 — guaranteeing zero gaps, zero duplicates, or deterministic -32013.
+
+84
+00:10:59.323 --> 00:11:06.560
+Because context and task handles reside in shared engine memory, OASP builds access control into every RPC.
+
+85
+00:11:06.840 --> 00:11:15.099
+Unix sockets resolve caller principal_id from kernel SO_PEERCRED, while gateways derive it from Bearer tokens or mTLS.
+
+86
+00:11:15.379 --> 00:11:22.934
+Every handle enforces ownership and explicit acl.share_with lists, returning -32003 on unauthorized access.
+
+87
+00:11:23.214 --> 00:11:32.425
+Meanwhile, Primitive 4 pushes engine/state and kv/residency so orchestrators read per-class TTFT and overload flags before submitting work.
+
+88
+00:11:32.705 --> 00:11:42.751
+Migration is incremental: gateways translate /v1/responses onto OASP using the orthogonal store by cache.write matrix in Section 12.1.
+
+89
+00:11:43.031 --> 00:11:49.994
+Engines can adopt OASP progressively from Level 0 Core to Level 1 Scheduling and Level 2 Cluster profiles.
+
+90
+00:11:50.844 --> 00:11:54.668
+Let us close with runnable client code and measured hardware results.
+
+91
+00:11:54.948 --> 00:12:03.266
+Over Unix Domain Sockets, OASP is line-delimited JSON-RPC 2.0, requiring no third-party SDK.
+
+92
+00:12:03.546 --> 00:12:14.872
+Roughly 50 lines of standard-library Python complete all five steps: oasp/hello, ctx.fork eager, task.submit, streaming task/event, and ctx.drop cascade.
+
+93
+00:12:15.152 --> 00:12:25.015
+On our 4-node Mac Studio M5 Ultra cluster running DeepSeek-V4.1-Flash, UDS round-trips measure 117 microseconds median.
+
+94
+00:12:25.295 --> 00:12:42.613
+L2 NVMe restores 3,918 tokens in 28 milliseconds after restart, deadline fast-fail rejects in 28.3 ms, and 4,213 agent requests achieve 94.5 to 98.4 percent KV hit rate.
+
+95
+00:12:42.893 --> 00:12:52.661
+Below this video, step through the five interactive animations, answer the checkpoint quizzes, test the Scheduler Simulator, and try the three Python mini-labs.

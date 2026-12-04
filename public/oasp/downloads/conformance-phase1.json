@@ -63,7 +63,7 @@
     {
       "id": "task-attach-atomic-handoff",
       "profile": "oasp.core.v1",
-      "description": "Cross-transport task.attach replays (after_seq, latest_seq] and seamlessly forwards live events with seq > latest_seq with zero gaps and zero duplicates.",
+      "description": "Cross-transport task.attach replays (after_seq, latest_seq] and transitions to live delivery for seq > latest_seq with zero gaps and zero duplicates.",
       "expect_invariant": "strictly_monotonic_contiguous_seq"
     },
     {
